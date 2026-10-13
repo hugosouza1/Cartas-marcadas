@@ -1,9 +1,10 @@
 [gd_scene format=3 uid="uid://wcbqvdk0fuip"]
 
 [ext_resource type="Texture2D" uid="uid://dknusc7gy4hbq" path="res://assets/sprites/enemy/topera.png" id="1_g01sw"]
+[ext_resource type="Script" uid="uid://ca401kj1bq136" path="res://battle/enemy/enemy.gd" id="1_umwho"]
 
 [node name="Enemy" type="Control" unique_id=1893816936]
-custom_minimum_size = Vector2(200, 280)
+custom_minimum_size = Vector2(120, 200)
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -11,6 +12,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 size_flags_vertical = 4
+script = ExtResource("1_umwho")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=946124502]
 layout_mode = 1
@@ -26,9 +28,11 @@ size_flags_vertical = 3
 texture = ExtResource("1_g01sw")
 expand_mode = 1
 
-[node name="Label" type="Label" parent="VBoxContainer" unique_id=1935843750]
+[node name="Nome" type="Label" parent="VBoxContainer" unique_id=1935843750]
+unique_name_in_owner = true
 layout_mode = 2
 
-[node name="ProgressBar" type="ProgressBar" parent="VBoxContainer" unique_id=1757075884]
+[node name="Vida" type="ProgressBar" parent="VBoxContainer" unique_id=1757075884]
+unique_name_in_owner = true
 layout_mode = 2
 value = 100.0

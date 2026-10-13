@@ -1,22 +1,44 @@
 extends Control
 
 @export var cena_carta: PackedScene      # arraste card.tscn no inspetor
+
 @export var cena_inimigo: PackedScene    # arraste enemy.tscn
+
+@export var cena_lista: PackedScene
 
 @onready var _cartas: HBoxContainer = $Layout/DeckCard
 @onready var _inimigos: HBoxContainer = $Layout/AreaInimigos
 
-func _ready() -> void:	
-	var baralho := _criar_baralho()
-	baralho.shuffle()
-	
-	for d in baralho.slice(0, 8):
+@onready var Vida
+
+
+const TAM_MAO := 8
+
+var _baralho: Array[CardData] = []
+
+var _selecionadas: Array[CardData] = []
+
+func _ready() -> void:
+	_baralho = _criar_baralho()
+	_baralho.shuffle()
+	_comprar(TAM_MAO)
+
+	for i in 3:
+		var e = cena_inimigo.instantiate()
+		_inimigos.add_child(e)
+		e.configurar("Inimigo %d" % (i + 1), 100)
+
+	$Layout/BotoesEstruturas/btnLista.pressed.connect(_ao_apertar_lista)
+
+func _comprar(qtd: int) -> void:
+	for i in qtd:
+		if _baralho.is_empty():
+			return
+		var d: CardData = _baralho.pop_back()
 		var c = cena_carta.instantiate()
 		_cartas.add_child(c)
 		c.configurar(d)
-		
-	for i in 3:
-		_inimigos.add_child(cena_inimigo.instantiate())
+		c.alternada.connect(_ao_alternar_carta)
 
 
 func _criar_baralho() -> Array[CardData]:
@@ -25,7 +47,46 @@ func _criar_baralho() -> Array[CardData]:
 	for naipe in CardData.Naipe.values():
 		for valor in range(1, 14):
 			var d := CardData.new()
-			d.valor = valor
+			d.valor = valor 
 			d.naipe = naipe
 			b.append(d)
 	return b
+
+
+func _ao_alternar_carta(carta: Control, marcada: bool) -> void:
+	if marcada:
+		_selecionadas.append(carta.dados)
+	else:
+		_selecionadas.erase(carta.dados)
+
+func _ao_apertar_lista() -> void:
+	if _selecionadas.is_empty():
+		return
+
+	for c in _cartas.get_children():
+		if c.dados in _selecionadas:
+			c.visible = false                     # some completamente
+
+	var view = cena_lista.instantiate()
+	add_child(view)
+	view.z_index = 10                             # garante ficar acima de tudo
+	view._abrir(_selecionadas)
+	var arranjo = await view.concluida
+	view.queue_free()
+
+	_aplicar_dano(ListaEncadeada.calcular(arranjo))
+
+	for c in _cartas.get_children():
+		if c.dados in arranjo:
+			c.queue_free()                        # saem da mão de vez
+	_selecionadas.clear()
+	_comprar(arranjo.size())                      # entram cartas novas
+
+func _aplicar_dano(valor: int) -> void:
+	var alvos := _inimigos.get_children()
+	if alvos.is_empty():
+		return
+
+	#for e in _inimigos.get_children():
+		#e.receber_dano(valor)
+	alvos[0].receber_dano(valor)

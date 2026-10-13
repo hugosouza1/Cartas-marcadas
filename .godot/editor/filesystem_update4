@@ -1,7 +1,6 @@
-res://battle/battle.gd
 res://battle/battle.tscn
-res://cards/card.tscn
-res://cards/card.gd
-res://cards/card_data.gd
+res://battle/battle.gd
+res://structure/listaEncad/listEncad_view.gd
+res://structure/listaEncad/lista_view.tscn
 res://battle/enemy/enemy.tscn
 res://battle/enemy/enemy.gd

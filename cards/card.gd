@@ -6,7 +6,6 @@ const ELEVACAO := -20.0
 const ESCALA := 1.1
 const TAM_PIP := 28.0
 
-
 const L := 0.0
 const C := 0.5
 const R := 1.0

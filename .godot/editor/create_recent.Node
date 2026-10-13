@@ -1,7 +1,9 @@
-TextureRect
+HBoxContainer
+Button
 Label
 VBoxContainer
-Control
-Button
+Panel
+CenterContainer
 ColorRect
-HBoxContainer
+TextureRect
+Control

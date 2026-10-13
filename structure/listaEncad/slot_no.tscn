@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://bpsv04ecq4huq"]
+
+[ext_resource type="Script" uid="uid://bo2khnbe3acbx" path="res://structure/listaEncad/slot_no.gd" id="1_ae2u4"]
+
+[node name="SlotNo" type="Control" unique_id=1823210585]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_ae2u4")
