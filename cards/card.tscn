@@ -1,6 +1,13 @@
 [gd_scene format=3 uid="uid://8reojybbsmly"]
 
 [ext_resource type="Script" uid="uid://drfwdbe2ggqh6" path="res://cards/card.gd" id="1_ivai2"]
+[ext_resource type="Texture2D" uid="uid://b1q67ugb88l2u" path="res://assets/sprites/cards/fundoCarta.jpg" id="2_nwofj"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_4k7q8"]
+font_color = Color(1, 0.089999974, 0.089999974, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_nwofj"]
+font_color = Color(0.5826717, 0.00058074563, 0.6539364, 1)
 
 [node name="Card" type="Control" unique_id=1548874114]
 custom_minimum_size = Vector2(100, 140)
@@ -12,7 +19,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_ivai2")
 
-[node name="Painel" type="Panel" parent="." unique_id=918051351]
+[node name="Visual" type="Control" parent="." unique_id=1649673751]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -20,19 +27,73 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Margem" type="MarginContainer" parent="Painel" unique_id=168516563]
+[node name="Fundo" type="TextureRect" parent="Visual" unique_id=2052802417]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+texture = ExtResource("2_nwofj")
+expand_mode = 1
 
-[node name="Caixa" type="VBoxContainer" parent="Painel/Margem" unique_id=2076640811]
+[node name="Arte" type="TextureRect" parent="Visual" unique_id=1782270063]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+expand_mode = 1
+
+[node name="Pips" type="Control" parent="Visual" unique_id=263316441]
+layout_mode = 1
+anchor_left = 0.25
+anchor_top = 0.12
+anchor_right = 0.75
+anchor_bottom = 0.88
+mouse_filter = 2
+
+[node name="CantoSup" type="VBoxContainer" parent="Visual" unique_id=846383624]
+layout_mode = 1
+offset_right = 40.0
+offset_bottom = 40.0
+mouse_filter = 2
+
+[node name="Valor" type="Label" parent="Visual/CantoSup" unique_id=1208564012]
+layout_mode = 2
+label_settings = SubResource("LabelSettings_4k7q8")
+
+[node name="NaipeMini" type="TextureRect" parent="Visual/CantoSup" unique_id=1789608830]
 layout_mode = 2
 
-[node name="Valor" type="Label" parent="Painel/Margem/Caixa" unique_id=1256192960]
+[node name="CantoInf" type="VBoxContainer" parent="Visual" unique_id=25416178]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -40.0
+offset_top = -40.0
+grow_horizontal = 0
+grow_vertical = 0
+rotation = 3.1415927
+mouse_filter = 2
+
+[node name="Valor" type="Label" parent="Visual/CantoInf" unique_id=986745034]
+layout_mode = 2
+label_settings = SubResource("LabelSettings_nwofj")
+
+[node name="NaipeMini" type="TextureRect" parent="Visual/CantoInf" unique_id=597431958]
 layout_mode = 2
 
-[node name="Naipe" type="Label" parent="Painel/Margem/Caixa" unique_id=986177538]
-layout_mode = 2
+[node name="Botao" type="Button" parent="Visual" unique_id=676936446]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 0
+flat = true

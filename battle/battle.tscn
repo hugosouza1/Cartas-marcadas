@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://bj03u3tdnnyav" path="res://battle/battle.gd" id="1_tiqy5"]
 [ext_resource type="PackedScene" uid="uid://8reojybbsmly" path="res://cards/card.tscn" id="2_qubjc"]
 [ext_resource type="PackedScene" uid="uid://wcbqvdk0fuip" path="res://battle/enemy/enemy.tscn" id="3_qubjc"]
+[ext_resource type="Texture2D" uid="uid://lrpd0prlewm3" path="res://assets/sprites/battle/wind.png" id="4_6hnvb"]
 
 [node name="Battle" type="Control" unique_id=443625533]
 layout_mode = 3
@@ -15,49 +16,60 @@ script = ExtResource("1_tiqy5")
 cena_carta = ExtResource("2_qubjc")
 cena_inimigo = ExtResource("3_qubjc")
 
-[node name="Fundo" type="ColorRect" parent="." unique_id=175575940]
+[node name="Fundo" type="TextureRect" parent="." unique_id=1026738843]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.15244243, 0.03314217, 0.02385644, 1)
+texture = ExtResource("4_6hnvb")
 
 [node name="Layout" type="VBoxContainer" parent="." unique_id=1397212923]
 custom_minimum_size = Vector2(20, 20)
-layout_mode = 0
-offset_right = 40.0
-offset_bottom = 40.0
-
-[node name="AreaInimigos" type="HBoxContainer" parent="Layout" unique_id=1748278669]
-layout_mode = 2
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+offset_transform_enabled = true
+offset_transform_position = Vector2(0, -25)
 alignment = 1
 
 [node name="BarraJoker" type="HBoxContainer" parent="Layout" unique_id=856364387]
+custom_minimum_size = Vector2(20, 20)
 layout_mode = 2
 
-[node name="DeckCard" type="HBoxContainer" parent="Layout" unique_id=1614817607]
-custom_minimum_size = Vector2(10, 10)
+[node name="AreaInimigos" type="HBoxContainer" parent="Layout" unique_id=1748278669]
 layout_mode = 2
+size_flags_vertical = 3
 theme_override_constants/separation = 4
 alignment = 1
 
-[node name="Botoes" type="HBoxContainer" parent="Layout" unique_id=113542009]
+[node name="DeckCard" type="HBoxContainer" parent="Layout" unique_id=1762088702]
 layout_mode = 2
+size_flags_vertical = 8
+localize_numeral_system = false
+theme_override_constants/separation = 4
+alignment = 1
 
-[node name="btnLista" type="Button" parent="Layout/Botoes" unique_id=1508540115]
+[node name="Botoes" type="HBoxContainer" parent="Layout/DeckCard" unique_id=113542009]
+layout_mode = 2
+size_flags_vertical = 6
+
+[node name="btnLista" type="Button" parent="Layout/DeckCard/Botoes" unique_id=1508540115]
 layout_mode = 2
 text = "Lista"
 
-[node name="btnHash" type="Button" parent="Layout/Botoes" unique_id=1292067694]
+[node name="btnHash" type="Button" parent="Layout/DeckCard/Botoes" unique_id=1292067694]
 layout_mode = 2
 text = "Hash"
 
-[node name="btnArv" type="Button" parent="Layout/Botoes" unique_id=1237561078]
+[node name="btnArv" type="Button" parent="Layout/DeckCard/Botoes" unique_id=1237561078]
 layout_mode = 2
 text = "Arvore"
 
-[node name="btnPilha" type="Button" parent="Layout/Botoes" unique_id=478346583]
+[node name="btnPilha" type="Button" parent="Layout/DeckCard/Botoes" unique_id=478346583]
 layout_mode = 2
 text = "Pilha"
