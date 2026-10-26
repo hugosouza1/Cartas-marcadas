@@ -29,6 +29,7 @@ func _ready() -> void:
 		e.configurar("Inimigo %d" % (i + 1), 100)
 
 	$Layout/BotoesEstruturas/btnLista.pressed.connect(_ao_apertar_lista)
+	$Layout/BotoesEstruturas/btnHash.pressed.connect(_ao_apertar_hash)
 
 func _comprar(qtd: int) -> void:
 	for i in qtd:
@@ -81,6 +82,33 @@ func _ao_apertar_lista() -> void:
 			c.queue_free()                        # saem da mão de vez
 	_selecionadas.clear()
 	_comprar(arranjo.size())                      # entram cartas novas
+	
+func _ao_apertar_hash() -> void:
+	if _selecionadas.is_empty():
+		return
+
+	for c in _cartas.get_children():
+		if c.dados in _selecionadas:
+			c.visible = false
+
+	var view = preload("res://structure/hash/hash_view.tscn").instantiate()
+	add_child(view)
+	view.z_index = 10
+	view._abrir(_selecionadas)
+	var arranjo = await view.concluida
+	view.queue_free()
+
+	var resultado = HashCalc.calcular(arranjo)
+	print("Hash calculada - Tamanho do grupo: ", resultado["tamanho_hash"])
+
+	if not resultado["cartas_validas"].is_empty():
+		_aplicar_dano(resultado["cartas_validas"].size() * 15)
+
+	for c in _cartas.get_children():
+		if c.dados in arranjo:
+			c.queue_free()
+	_selecionadas.clear()
+	_comprar(arranjo.size())
 
 func _aplicar_dano(valor: int) -> void:
 	var alvos := _inimigos.get_children()

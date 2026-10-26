@@ -1,6 +1,3 @@
-res://battle/battle.tscn
+res://structure/hash/hash_view.tscn
+res://structure/hash/hash.gd
 res://battle/battle.gd
-res://structure/listaEncad/listEncad_view.gd
-res://structure/listaEncad/lista_view.tscn
-res://battle/enemy/enemy.tscn
-res://battle/enemy/enemy.gd

@@ -1,0 +1,59 @@
+[gd_scene format=3 uid="uid://doqswysqve1gd"]
+
+[ext_resource type="Script" uid="uid://d2tewde0bhtx" path="res://structure/hash/hash_view.gd" id="1_3klf7"]
+[ext_resource type="PackedScene" uid="uid://8reojybbsmly" path="res://cards/card.tscn" id="2_j6q4o"]
+[ext_resource type="PackedScene" uid="uid://bpsv04ecq4huq" path="res://structure/listaEncad/slot_no.tscn" id="3_fm352"]
+
+[node name="ListaView" type="Control" unique_id=2080770387]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_3klf7")
+cena_carta = ExtResource("2_j6q4o")
+cena_slot = ExtResource("3_fm352")
+
+[node name="Escurecer" type="ColorRect" parent="." unique_id=301850353]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+offset_transform_enabled = true
+color = Color(0, 0, 0, 0.87200004)
+
+[node name="Centro" type="CenterContainer" parent="." unique_id=1796561015]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Painel" type="Panel" parent="Centro" unique_id=950555105]
+layout_mode = 2
+
+[node name="Caixa" type="VBoxContainer" parent="Centro/Painel" unique_id=258022683]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="Titulo" type="Label" parent="Centro/Painel/Caixa" unique_id=1287970196]
+layout_mode = 2
+text = "Hash"
+
+[node name="Trilho" type="HBoxContainer" parent="Centro/Painel/Caixa" unique_id=826643555]
+custom_minimum_size = Vector2(0, 160)
+layout_mode = 2
+alignment = 1
+
+[node name="Botoes" type="HBoxContainer" parent="Centro/Painel/Caixa" unique_id=902442711]
+layout_mode = 2
+alignment = 1
+
+[node name="BtnConfirmar" type="Button" parent="Centro/Painel/Caixa/Botoes" unique_id=685278656]
+layout_mode = 2
+text = "Jogar"
