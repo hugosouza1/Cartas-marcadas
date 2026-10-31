@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://digchj4pxhckj"
-path="res://.godot/imported/gelo.png-72ec66d19676f1472849f071d59be62a.ctex"
+uid="uid://ch1fgmlipesv3"
+path="res://.godot/imported/lightning.png-ffc2eaf71234edf9c1d2697822a662bc.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/suits/gelo.png"
-dest_files=["res://.godot/imported/gelo.png-72ec66d19676f1472849f071d59be62a.ctex"]
+source_file="res://assets/sprites/suits/lightning.png"
+dest_files=["res://.godot/imported/lightning.png-ffc2eaf71234edf9c1d2697822a662bc.ctex"]
 
 [params]
 

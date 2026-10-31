@@ -56,8 +56,10 @@ mouse_filter = 2
 
 [node name="CantoSup" type="VBoxContainer" parent="Visual" unique_id=846383624]
 layout_mode = 1
-offset_right = 40.0
-offset_bottom = 40.0
+offset_left = 1.5
+offset_top = 1.0
+offset_right = 41.5
+offset_bottom = 41.0
 mouse_filter = 2
 
 [node name="Valor" type="Label" parent="Visual/CantoSup" unique_id=1208564012]
@@ -65,6 +67,7 @@ layout_mode = 2
 label_settings = SubResource("LabelSettings_4k7q8")
 
 [node name="NaipeMini" type="TextureRect" parent="Visual/CantoSup" unique_id=1789608830]
+custom_minimum_size = Vector2(16, 16)
 layout_mode = 2
 
 [node name="CantoInf" type="VBoxContainer" parent="Visual" unique_id=25416178]
@@ -74,8 +77,10 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -40.0
-offset_top = -40.0
+offset_left = -1053.0
+offset_top = -508.0
+offset_right = -1021.0
+offset_bottom = -476.0
 grow_horizontal = 0
 grow_vertical = 0
 rotation = 3.1415927
@@ -84,8 +89,10 @@ mouse_filter = 2
 [node name="Valor" type="Label" parent="Visual/CantoInf" unique_id=986745034]
 layout_mode = 2
 label_settings = SubResource("LabelSettings_nwofj")
+vertical_alignment = 1
 
 [node name="NaipeMini" type="TextureRect" parent="Visual/CantoInf" unique_id=597431958]
+custom_minimum_size = Vector2(16, 16)
 layout_mode = 2
 
 [node name="Botao" type="Button" parent="Visual" unique_id=676936446]

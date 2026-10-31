@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://vwf5ipusilot"
-path="res://.godot/imported/raio.png-b138afc266ed42dd7ba3b1f93e638767.ctex"
+uid="uid://dxcbq6bdf7t52"
+path="res://.godot/imported/wind.png-deb00b7ed4a2bca84d64f90ec1e1322b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/suits/raio.png"
-dest_files=["res://.godot/imported/raio.png-b138afc266ed42dd7ba3b1f93e638767.ctex"]
+source_file="res://assets/sprites/suits/wind.png"
+dest_files=["res://.godot/imported/wind.png-deb00b7ed4a2bca84d64f90ec1e1322b.ctex"]
 
 [params]
 

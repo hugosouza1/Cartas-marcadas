@@ -3,8 +3,8 @@ extends Control
 signal alternada(carta: Control, selecionada: bool)
 
 const ELEVACAO := -20.0
-const ESCALA := 1.1
-const TAM_PIP := 28.0
+const ESCALA := 1.2
+const TAM_PIP := 16.0
 
 const L := 0.0
 const C := 0.5
@@ -24,10 +24,10 @@ const LAYOUT_PIPS := {
 }
 
 const ICONES := {
-	CardData.Naipe.VENTO: preload("res://assets/sprites/suits/vento.png"),
-	CardData.Naipe.RAIO:  preload("res://assets/sprites/suits/raio.png"),
-	CardData.Naipe.FOGO:  preload("res://assets/sprites/suits/fogo.png"),
-	CardData.Naipe.GELO:  preload("res://assets/sprites/suits/gelo.png"),
+	CardData.Naipe.VENTO: preload("res://assets/sprites/suits/wind.png"),
+	CardData.Naipe.RAIO:  preload("res://assets/sprites/suits/lightning.png"),
+	CardData.Naipe.FOGO:  preload("res://assets/sprites/suits/fire.png"),
+	CardData.Naipe.GELO:  preload("res://assets/sprites/suits/ice.png"),
 }
 
 @onready var _visual: Control = $Visual
@@ -48,14 +48,25 @@ func configurar(d: CardData) -> void:
 
 	for canto in _cantos:
 		canto.get_node("Valor").text = _rotulo(d.valor)
-		canto.get_node("NaipeMini").texture = icone
+		
+		var naipe_mini: TextureRect = canto.get_node("NaipeMini")
+		naipe_mini.texture = icone
+		naipe_mini.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		naipe_mini.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		naipe_mini.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		
+		var é_carta_numerica_comum := d.valor >= 2 and d.valor <= 10
+		naipe_mini.visible = not é_carta_numerica_comum
 
-	var arte := _buscar_arte(d)
-	_arte.texture = arte
-	_arte.visible = arte != null
-	_pips.visible = arte == null
-	if arte == null:
-		_montar_pips(d.valor, icone)
+		var arte := _buscar_arte(d)
+		_arte.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_arte.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		_arte.texture = arte
+		_arte.visible = arte != null
+		_pips.visible = arte == null
+		
+		if arte == null:
+			_montar_pips(d.valor, icone)
 
 func _rotulo(valor: int) -> String:
 	match valor:
@@ -87,11 +98,12 @@ func _montar_pips(valor: int, icone: Texture2D) -> void:
 		pip.offset_top = -TAM_PIP / 2
 		pip.offset_bottom = TAM_PIP / 2
 		pip.pivot_offset = Vector2(TAM_PIP, TAM_PIP) / 2
-		if pos.y > 0.5:
-			pip.rotation = PI
+		
 		_pips.add_child(pip)
 
 func _ao_apertar() -> void:
+	print("Tamanho atual do _visual: ", _visual.size)
+	print("Tamanho mínimo configurado (Custom Minimum Size): ", _visual.custom_minimum_size)
 	selecionada = not selecionada
 	_visual.pivot_offset = _visual.size / 2
 	_visual.position.y = ELEVACAO if selecionada else 0.0

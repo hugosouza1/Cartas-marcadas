@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cnqpajah1wvxf"
-path="res://.godot/imported/fogo.png-173f514f55ac0c1685756b80a70a0904.ctex"
+uid="uid://bc60mdxsrx70m"
+path="res://.godot/imported/wave.png-392468a73b6c88a57ae922378e49b439.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/suits/fogo.png"
-dest_files=["res://.godot/imported/fogo.png-173f514f55ac0c1685756b80a70a0904.ctex"]
+source_file="res://assets/sprites/suits/wave.png"
+dest_files=["res://.godot/imported/wave.png-392468a73b6c88a57ae922378e49b439.ctex"]
 
 [params]
 
