@@ -94,15 +94,15 @@ func _ao_apertar_hash() -> void:
 	var view = preload("res://structure/hash/hash_view.tscn").instantiate()
 	add_child(view)
 	view.z_index = 10
-	view._abrir(_selecionadas)
+	view._abrir(12, _selecionadas)
 	var arranjo = await view.concluida
 	view.queue_free()
 
 	var resultado = HashCalc.calcular(arranjo)
-	print("Hash calculada - Tamanho do grupo: ", resultado["tamanho_hash"])
+	print("Hash calculada - Tamanho do grupo: ", resultado["dano_total"])
 
-	if not resultado["cartas_validas"].is_empty():
-		_aplicar_dano(resultado["cartas_validas"].size() * 15)
+	if resultado["dano_total"]:
+		_aplicar_dano(resultado["dano_total"])
 
 	for c in _cartas.get_children():
 		if c.dados in arranjo:

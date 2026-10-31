@@ -7,7 +7,7 @@
 font_color = Color(1, 0.089999974, 0.089999974, 1)
 
 [sub_resource type="LabelSettings" id="LabelSettings_nwofj"]
-font_color = Color(0.5826717, 0.00058074563, 0.6539364, 1)
+font_color = Color(1, 0, 0, 1)
 
 [node name="Card" type="Control" unique_id=1548874114]
 custom_minimum_size = Vector2(100, 140)
@@ -56,10 +56,10 @@ mouse_filter = 2
 
 [node name="CantoSup" type="VBoxContainer" parent="Visual" unique_id=846383624]
 layout_mode = 1
-offset_left = 1.5
+offset_left = 5.0
 offset_top = 1.0
-offset_right = 41.5
-offset_bottom = 41.0
+offset_right = 45.0
+offset_bottom = 44.0
 mouse_filter = 2
 
 [node name="Valor" type="Label" parent="Visual/CantoSup" unique_id=1208564012]
@@ -77,10 +77,8 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -1053.0
-offset_top = -508.0
-offset_right = -1021.0
-offset_bottom = -476.0
+offset_left = -32.0
+offset_top = -43.0
 grow_horizontal = 0
 grow_vertical = 0
 rotation = 3.1415927

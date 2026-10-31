@@ -1,2 +1,5 @@
-res://cards/card.gd
 res://cards/card.tscn
+res://cards/card.gd
+res://structure/hash/hash_view.gd
+res://structure/hash/hash.gd
+res://battle/battle.gd
