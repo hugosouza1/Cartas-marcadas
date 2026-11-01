@@ -95,8 +95,12 @@ func _ao_apertar_hash() -> void:
 	add_child(view)
 	view.z_index = 10
 	view._abrir(12, _selecionadas)
-	var arranjo = await view.concluida
+	var arranjo: Dictionary = await view.concluida
 	view.queue_free()
+
+	var usadas: Array[CardData] = []
+	for chave in arranjo.keys():
+		usadas.append_array(arranjo[chave])
 
 	var resultado = HashCalc.calcular(arranjo)
 	print("Hash calculada - Tamanho do grupo: ", resultado["dano_total"])
@@ -105,10 +109,10 @@ func _ao_apertar_hash() -> void:
 		_aplicar_dano(resultado["dano_total"])
 
 	for c in _cartas.get_children():
-		if c.dados in arranjo:
+		if c.dados in usadas:
 			c.queue_free()
 	_selecionadas.clear()
-	_comprar(arranjo.size())
+	_comprar(usadas.size())
 
 func _aplicar_dano(valor: int) -> void:
 	var alvos := _inimigos.get_children()

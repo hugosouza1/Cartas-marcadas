@@ -15,7 +15,7 @@ static func calcular(trilhos_cartas: Dictionary) -> Dictionary:
 			var dano_carta := float(c.valor)
 			
 			if tem_colisao:
-				dano_carta *= 1.01
+				dano_carta *= 1.5
 				
 			dano_trilho += dano_carta
 			
