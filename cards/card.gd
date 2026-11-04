@@ -2,6 +2,11 @@ extends Control
 
 signal alternada(carta: Control, selecionada: bool)
 
+enum Suit { VENTO, RAIO, FOGO, GELO }  # a ordem aqui define a ordem do sort
+
+var suit: Suit
+var value: int  # 1 a 13 (Ás = 1, ou 14 se quiser Ás alto)
+
 const ELEVACAO := -20.0
 const ESCALA := 1.0
 const TAM_PIP := 16.0

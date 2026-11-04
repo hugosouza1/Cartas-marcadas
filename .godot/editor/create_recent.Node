@@ -1,7 +1,7 @@
 HBoxContainer
 Button
-Label
 VBoxContainer
+Label
 Panel
 CenterContainer
 ColorRect

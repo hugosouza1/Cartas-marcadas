@@ -1,2 +1,3 @@
+res://battle/battle.tscn
 res://battle/battle.gd
-res://structure/hash/hash.gd
+res://cards/card.gd

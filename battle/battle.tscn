@@ -61,6 +61,7 @@ text = "Jogar"
 [node name="BotoesEstruturas" type="HBoxContainer" parent="Layout" unique_id=113542009]
 layout_mode = 2
 size_flags_vertical = 6
+size_flags_stretch_ratio = 0.25
 alignment = 1
 
 [node name="btnLista" type="Button" parent="Layout/BotoesEstruturas" unique_id=1508540115]
@@ -76,6 +77,7 @@ layout_mode = 2
 text = "Arvore"
 
 [node name="btnPilha" type="Button" parent="Layout/BotoesEstruturas" unique_id=478346583]
+visible = false
 layout_mode = 2
 text = "Pilha"
 
@@ -85,3 +87,23 @@ size_flags_vertical = 8
 localize_numeral_system = false
 theme_override_constants/separation = 4
 alignment = 1
+
+[node name="BotoesSort" type="HBoxContainer" parent="Layout" unique_id=2058578113]
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 0.25
+alignment = 1
+
+[node name="SortSuitButton" type="Button" parent="Layout/BotoesSort" unique_id=985180131]
+z_as_relative = false
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 6
+text = "Elemento"
+
+[node name="SortValueButton" type="Button" parent="Layout/BotoesSort" unique_id=2026595996]
+z_as_relative = false
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 6
+text = "Valor"

@@ -18,6 +18,26 @@ var _baralho: Array[CardData] = []
 
 var _selecionadas: Array[CardData] = []
 
+
+func _on_sort_suit_pressed() -> void:
+	_sort_hand(func(a, b):
+		if a.dados.naipe != b.dados.naipe:
+			return a.dados.naipe < b.dados.naipe
+		return a.dados.valor < b.dados.valor)
+
+func _on_sort_value_pressed() -> void:
+	_sort_hand(func(a, b):
+		if a.dados.valor != b.dados.valor:
+			return a.dados.valor < b.dados.valor
+		return a.dados.naipe < b.dados.naipe)
+
+func _sort_hand(compare: Callable) -> void:
+	var cards := _cartas.get_children()
+	cards.sort_custom(compare)
+	for i in cards.size():
+		_cartas.move_child(cards[i], i)
+
+
 func _ready() -> void:
 	_baralho = _criar_baralho()
 	_baralho.shuffle()
@@ -30,6 +50,8 @@ func _ready() -> void:
 
 	$Layout/BotoesEstruturas/btnLista.pressed.connect(_ao_apertar_lista)
 	$Layout/BotoesEstruturas/btnHash.pressed.connect(_ao_apertar_hash)
+	$Layout/BotoesSort/SortSuitButton.pressed.connect(_on_sort_suit_pressed)
+	$Layout/BotoesSort/SortValueButton.pressed.connect(_on_sort_value_pressed)
 
 func _comprar(qtd: int) -> void:
 	for i in qtd:
@@ -40,6 +62,8 @@ func _comprar(qtd: int) -> void:
 		_cartas.add_child(c)
 		c.configurar(d)
 		c.alternada.connect(_ao_alternar_carta)
+	_on_sort_suit_pressed()
+	_on_sort_value_pressed()
 
 
 func _criar_baralho() -> Array[CardData]:
