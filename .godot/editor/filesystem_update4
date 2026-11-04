@@ -1,3 +1,5 @@
 res://battle/battle.tscn
 res://battle/battle.gd
 res://cards/card.gd
+res://battle/enemy/enemy.gd
+res://battle/enemy/enemy.tscn

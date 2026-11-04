@@ -1,23 +1,74 @@
 extends Control
 
-@export var cena_carta: PackedScene      # arraste card.tscn no inspetor
-
-@export var cena_inimigo: PackedScene    # arraste enemy.tscn
-
+@export var cena_carta: PackedScene
+@export var cena_inimigo: PackedScene
 @export var cena_lista: PackedScene
 
 @onready var _cartas: HBoxContainer = $Layout/DeckCard
-@onready var _inimigos: HBoxContainer = $Layout/AreaInimigos
+@onready var _inimigos: HBoxContainer = $Layout/Arena/AreaInimigos
 
 @onready var Vida
 
+@onready var _area_jogador: HBoxContainer = $Layout/Arena/Heroi
+@export var textura_jogador: Texture2D
+var _jogador
+
+
+@export var textura_vitoria: Texture2D
+@export var textura_derrota: Texture2D
+@onready var _tela_fim: Control = $TelaFim
+@onready var _imagem_fim: TextureRect = $TelaFim/Imagem
+
+var _terminou := false
 
 const TAM_MAO := 8
-
 var _baralho: Array[CardData] = []
-
 var _selecionadas: Array[CardData] = []
 
+
+func _ready() -> void:
+	_baralho = _criar_baralho()
+	_baralho.shuffle()
+	_comprar(TAM_MAO)
+
+	_jogador = cena_inimigo.instantiate()
+	_area_jogador.add_child(_jogador)
+	_jogador.configurar("Jogador", 50, textura_jogador)
+	_jogador.morreu.connect(_ao_jogador_morrer)
+
+	$TelaFim/BtnReiniciar.pressed.connect(get_tree().reload_current_scene)
+	for i in 3:
+		var e = cena_inimigo.instantiate()
+		_inimigos.add_child(e)
+		e.configurar("Inimigo %d" % (i + 1), 100)
+		e.morreu.connect(_ao_inimigo_morrer.bind(e))
+
+	$Layout/BotoesEstruturas/btnLista.pressed.connect(_ao_apertar_lista)
+	$Layout/BotoesEstruturas/btnHash.pressed.connect(_ao_apertar_hash)
+	$Layout/BotoesSort/SortSuitButton.pressed.connect(_on_sort_suit_pressed)
+	$Layout/BotoesSort/SortValueButton.pressed.connect(_on_sort_value_pressed)
+
+func _ao_inimigo_morrer(e: Node) -> void:
+	_inimigos.remove_child(e) 
+	e.queue_free()
+	if _inimigos.get_child_count() == 0:
+		_mostrar_fim(textura_vitoria)
+
+func _ao_jogador_morrer() -> void:
+	_mostrar_fim(textura_derrota)
+
+func _mostrar_fim(textura: Texture2D) -> void:
+	_terminou = true
+	_imagem_fim.texture = textura
+	_tela_fim.visible = true
+
+
+
+func _turno_inimigos() -> void:
+	if _terminou:
+		return
+	for e in _inimigos.get_children():
+		_jogador.receber_dano(e.ataque)
 
 func _on_sort_suit_pressed() -> void:
 	_sort_hand(func(a, b):
@@ -38,20 +89,6 @@ func _sort_hand(compare: Callable) -> void:
 		_cartas.move_child(cards[i], i)
 
 
-func _ready() -> void:
-	_baralho = _criar_baralho()
-	_baralho.shuffle()
-	_comprar(TAM_MAO)
-
-	for i in 3:
-		var e = cena_inimigo.instantiate()
-		_inimigos.add_child(e)
-		e.configurar("Inimigo %d" % (i + 1), 100)
-
-	$Layout/BotoesEstruturas/btnLista.pressed.connect(_ao_apertar_lista)
-	$Layout/BotoesEstruturas/btnHash.pressed.connect(_ao_apertar_hash)
-	$Layout/BotoesSort/SortSuitButton.pressed.connect(_on_sort_suit_pressed)
-	$Layout/BotoesSort/SortValueButton.pressed.connect(_on_sort_value_pressed)
 
 func _comprar(qtd: int) -> void:
 	for i in qtd:
@@ -90,11 +127,11 @@ func _ao_apertar_lista() -> void:
 
 	for c in _cartas.get_children():
 		if c.dados in _selecionadas:
-			c.visible = false                     # some completamente
+			c.visible = false                    
 
 	var view = cena_lista.instantiate()
 	add_child(view)
-	view.z_index = 10                             # garante ficar acima de tudo
+	view.z_index = 10
 	view._abrir(_selecionadas)
 	var arranjo = await view.concluida
 	view.queue_free()
@@ -103,9 +140,10 @@ func _ao_apertar_lista() -> void:
 
 	for c in _cartas.get_children():
 		if c.dados in arranjo:
-			c.queue_free()                        # saem da mão de vez
+			c.queue_free()                        
 	_selecionadas.clear()
-	_comprar(arranjo.size())                      # entram cartas novas
+	_comprar(arranjo.size())            
+	_turno_inimigos()          
 	
 func _ao_apertar_hash() -> void:
 	if _selecionadas.is_empty():
@@ -137,12 +175,13 @@ func _ao_apertar_hash() -> void:
 			c.queue_free()
 	_selecionadas.clear()
 	_comprar(usadas.size())
+	_turno_inimigos()
 
 func _aplicar_dano(valor: int) -> void:
 	var alvos := _inimigos.get_children()
 	if alvos.is_empty():
 		return
 
-	#for e in _inimigos.get_children():
-		#e.receber_dano(valor)
-	alvos[0].receber_dano(valor)
+	for e in _inimigos.get_children():
+		e.receber_dano(valor)
+	#alvos[0].receber_dano(valor)

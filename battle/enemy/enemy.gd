@@ -2,22 +2,25 @@ extends Control
 
 signal morreu(inimigo: Control)
 
-@onready var _barra: ProgressBar = %Vida
 @onready var _nome: Label = %Nome
+@onready var _imagem: TextureRect = $VBoxContainer/Imagem
+@onready var _barra: ProgressBar = %Vida
 
-var vida_max := 100
-var vida := 100
+var _vida: int
+var _vida_max: int
+var ataque := 60   # dano que ele causa por turno (só faz sentido nos inimigos)
 
-func configurar(nome: String, vida_maxima: int) -> void:
+func configurar(nome: String, vida: int, textura: Texture2D = null) -> void:
+	_vida_max = vida
+	_vida = vida
 	_nome.text = nome
-	vida_max = vida_maxima
-	vida = vida_maxima
-	_barra.max_value = vida_maxima
+	_barra.max_value = vida
 	_barra.value = vida
+	if textura:
+		_imagem.texture = textura
 
 func receber_dano(valor: int) -> void:
-	vida = max(vida - valor, 0)
-	_barra.value = vida
-	if vida == 0:
-		morreu.emit(self)
-		queue_free()
+	_vida = max(_vida - valor, 0)
+	_barra.value = _vida
+	if _vida == 0:
+		morreu.emit()

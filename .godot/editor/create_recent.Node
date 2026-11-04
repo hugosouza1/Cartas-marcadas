@@ -1,9 +1,10 @@
-HBoxContainer
 Button
+TextureRect
+Control
+HBoxContainer
+ProgressBar
 VBoxContainer
 Label
 Panel
 CenterContainer
 ColorRect
-TextureRect
-Control
