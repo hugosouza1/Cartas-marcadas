@@ -1,0 +1,32 @@
+[gd_scene format=3 uid="uid://dukuna0swutbs"]
+
+[ext_resource type="Script" uid="uid://dlbywpcfbc6qy" path="res://loja/loja.gd" id="1_vreun"]
+
+[node name="Loja" type="Control" unique_id=1318296234]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1_vreun")
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=1126093710]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="Layout" type="VBoxContainer" parent="." unique_id=1274937665]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="Titulo" type="Label" parent="Layout" unique_id=201530831]
+layout_mode = 2
+text = "Loja
+"
+
+[node name="LabelDinheiro" type="Label" parent="Layout" unique_id=80270075]
+layout_mode = 2
+
+[node name="Itens" type="HBoxContainer" parent="Layout" unique_id=730374260]
+layout_mode = 2
+
+[node name="Voltar" type="Button" parent="Layout" unique_id=2028938999]
+layout_mode = 2

@@ -9,6 +9,8 @@ extends Control
 
 @onready var Vida
 
+var _venceu := false
+
 @onready var _area_jogador: HBoxContainer = $Layout/Arena/Heroi
 @export var textura_jogador: Texture2D
 var _jogador
@@ -27,6 +29,10 @@ var _selecionadas: Array[CardData] = []
 
 
 func _ready() -> void:
+	var p: Dictionary = Run.params_batalha
+	if p.is_empty():  # permite rodar a batalha direto com F6
+		p = {"vida_inimigo": 30, "inimigos": 1, "recompensa": 10}
+
 	_baralho = _criar_baralho()
 	_baralho.shuffle()
 	_comprar(TAM_MAO)
@@ -36,11 +42,12 @@ func _ready() -> void:
 	_jogador.configurar("Jogador", 50, textura_jogador)
 	_jogador.morreu.connect(_ao_jogador_morrer)
 
-	$TelaFim/BtnReiniciar.pressed.connect(get_tree().reload_current_scene)
-	for i in 3:
+	$TelaFim/BtnReiniciar.pressed.connect(_ao_apertar_fim)
+
+	for i in range(p["inimigos"]):
 		var e = cena_inimigo.instantiate()
 		_inimigos.add_child(e)
-		e.configurar("Inimigo %d" % (i + 1), 100)
+		e.configurar("Inimigo %d" % (i + 1), p["vida_inimigo"])
 		e.morreu.connect(_ao_inimigo_morrer.bind(e))
 
 	$Layout/BotoesEstruturas/btnLista.pressed.connect(_ao_apertar_lista)
@@ -49,18 +56,28 @@ func _ready() -> void:
 	$Layout/BotoesSort/SortValueButton.pressed.connect(_on_sort_value_pressed)
 
 func _ao_inimigo_morrer(e: Node) -> void:
-	_inimigos.remove_child(e) 
+	_inimigos.remove_child(e)
 	e.queue_free()
 	if _inimigos.get_child_count() == 0:
-		_mostrar_fim(textura_vitoria)
+		_mostrar_fim(textura_vitoria, true)
 
 func _ao_jogador_morrer() -> void:
-	_mostrar_fim(textura_derrota)
+	_mostrar_fim(textura_derrota, false)
 
-func _mostrar_fim(textura: Texture2D) -> void:
+
+func _mostrar_fim(textura: Texture2D, venceu: bool) -> void:
+	if _terminou:
+		return
 	_terminou = true
+	_venceu = venceu
 	_imagem_fim.texture = textura
+	$TelaFim/BtnReiniciar.text = "Continuar" if venceu else "Voltar ao início"
 	_tela_fim.visible = true
+
+func _ao_apertar_fim() -> void:
+	Run.fim_batalha(_venceu)
+
+
 
 
 
@@ -122,6 +139,9 @@ func _ao_alternar_carta(carta: Control, marcada: bool) -> void:
 		_selecionadas.erase(carta.dados)
 
 func _ao_apertar_lista() -> void:
+	if _terminou or _selecionadas.is_empty():
+		return
+		
 	if _selecionadas.is_empty():
 		return
 
@@ -146,6 +166,9 @@ func _ao_apertar_lista() -> void:
 	_turno_inimigos()          
 	
 func _ao_apertar_hash() -> void:
+	if _terminou or _selecionadas.is_empty():
+		return
+		
 	if _selecionadas.is_empty():
 		return
 

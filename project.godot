@@ -11,9 +11,13 @@ config_version=5
 [application]
 
 config/name="cartas-marcadas"
-run/main_scene="uid://b2mor4yvaxyfp"
+run/main_scene="uid://v8y5h3o8qe05"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
+
+[autoload]
+
+Run="*uid://dktiw2hcq8wk5"
 
 [display]
 

@@ -8,7 +8,7 @@ signal morreu(inimigo: Control)
 
 var _vida: int
 var _vida_max: int
-var ataque := 60   # dano que ele causa por turno (só faz sentido nos inimigos)
+var ataque := 2   # dano que ele causa por turno (só faz sentido nos inimigos)
 
 func configurar(nome: String, vida: int, textura: Texture2D = null) -> void:
 	_vida_max = vida

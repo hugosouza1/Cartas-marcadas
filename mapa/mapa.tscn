@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://biaq4ev0x427k"]
+
+[ext_resource type="Script" uid="uid://cet8qsieuqvru" path="res://mapa/mapa.gd" id="1_u657f"]
+
+[node name="Mapa" type="Node2D" unique_id=1831598404]
+script = ExtResource("1_u657f")
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1356534675]
+
+[node name="Nos" type="Node2D" parent="." unique_id=1044784994]
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=300774789]
+
+[node name="LabelDinheiro" type="Label" parent="HUD" unique_id=887479521]
+offset_right = 40.0
+offset_bottom = 23.0

@@ -1,5 +1,12 @@
-res://battle/battle.tscn
+res://cards/card.tscn
+res://Run.gd
+res://mapa/gerador_mapa.gd
+res://mapa/mapa.gd
+res://mapa/no_mapa.gd
+res://inicio/inicio.gd
+res://mapa/mapa.tscn
 res://battle/battle.gd
-res://cards/card.gd
+res://loja/loja.gd
+res://inicio/inicio.tscn
+res://loja/loja.tscn
 res://battle/enemy/enemy.gd
-res://battle/enemy/enemy.tscn

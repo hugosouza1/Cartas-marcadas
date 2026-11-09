@@ -2,7 +2,7 @@ extends Control
 
 signal alternada(carta: Control, selecionada: bool)
 
-enum Suit { VENTO, RAIO, FOGO, GELO }  # a ordem aqui define a ordem do sort
+enum Suit { VENTO, RAIO, GELO, FOGO }  # a ordem aqui define a ordem do sort
 
 var suit: Suit
 var value: int  # 1 a 13 (Ás = 1, ou 14 se quiser Ás alto)
@@ -31,8 +31,8 @@ const LAYOUT_PIPS := {
 const ICONES := {
 	CardData.Naipe.VENTO: preload("res://assets/sprites/suits/wind.png"),
 	CardData.Naipe.RAIO:  preload("res://assets/sprites/suits/lightning.png"),
-	CardData.Naipe.FOGO:  preload("res://assets/sprites/suits/fire.png"),
 	CardData.Naipe.GELO:  preload("res://assets/sprites/suits/ice.png"),
+	CardData.Naipe.FOGO:  preload("res://assets/sprites/suits/fire.png"),
 }
 
 @onready var _visual: Control = $Visual
