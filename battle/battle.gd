@@ -4,9 +4,10 @@ extends Control
 @export var cena_inimigo: PackedScene
 @export var cena_lista: PackedScene
 
+@onready var _jokers: HBoxContainer = $Layout/BarraJoker
+
 @onready var _cartas: HBoxContainer = $Layout/DeckCard
 @onready var _inimigos: HBoxContainer = $Layout/Arena/AreaInimigos
-
 @onready var Vida
 
 var _venceu := false
@@ -27,8 +28,27 @@ const TAM_MAO := 8
 var _baralho: Array[CardData] = []
 var _selecionadas: Array[CardData] = []
 
+var _maos_jogadas := 0
+var _turnos_sem_ataque := 0
+
+const NOMES_NAIPE := {
+	CardData.Naipe.FOGO: &"FOGO", 
+	CardData.Naipe.GELO: &"GELO",
+	CardData.Naipe.RAIO: &"RAIO",
+	CardData.Naipe.VENTO: &"VENTO",
+}
 
 func _ready() -> void:
+	Run.iniciar_fase()
+	
+	if Run.dinheiro == 0:
+		Run.dinheiro = 100
+		
+	if Run.slots.is_empty():
+		Run.equipar(JokersDB.get_joker(&"open_source"))
+	
+	_montar_barra_jokers()
+	
 	var p: Dictionary = Run.params_batalha
 	if p.is_empty():  # permite rodar a batalha direto com F6
 		p = {"vida_inimigo": 30, "inimigos": 1, "recompensa": 10}
@@ -64,7 +84,6 @@ func _ao_inimigo_morrer(e: Node) -> void:
 func _ao_jogador_morrer() -> void:
 	_mostrar_fim(textura_derrota, false)
 
-
 func _mostrar_fim(textura: Texture2D, venceu: bool) -> void:
 	if _terminou:
 		return
@@ -75,14 +94,30 @@ func _mostrar_fim(textura: Texture2D, venceu: bool) -> void:
 	_tela_fim.visible = true
 
 func _ao_apertar_fim() -> void:
-	Run.fim_batalha(_venceu)
+	Run.fim_batalha(_venceu, _maos_jogadas)
 
-
-
-
+func _ao_apertar_descartar() -> void:
+	if _terminou or _selecionadas.is_empty():
+		return
+	var descartadas := _selecionadas.duplicate()
+	var alvo = _inimigos.get_child(0) if _inimigos.get_child_count() > 0 else null
+	Run.descartou(descartadas, {"inimigo": alvo})
+	for c in _cartas.get_children():
+		if c.dados in descartadas:
+			c.queue_free()
+	_selecionadas.clear()
+	_comprar(descartadas.size())
+	# sem _turno_inimigos(): descartar não gasta o turno (decisão sua)
 
 func _turno_inimigos() -> void:
 	if _terminou:
+		return
+	if _turnos_sem_ataque > 0:
+		_turnos_sem_ataque -= 1
+		return
+	var ctx := {"eh_chefe": Run.tipo_batalha == NoMapa.Tipo.BOSS}
+	if not Run.inimigo_pode_atacar(ctx):
+		_turnos_sem_ataque = ctx.get("turnos_seguidos", 1) - 1
 		return
 	for e in _inimigos.get_children():
 		_jogador.receber_dano(e.ataque)
@@ -105,8 +140,6 @@ func _sort_hand(compare: Callable) -> void:
 	for i in cards.size():
 		_cartas.move_child(cards[i], i)
 
-
-
 func _comprar(qtd: int) -> void:
 	for i in qtd:
 		if _baralho.is_empty():
@@ -119,7 +152,6 @@ func _comprar(qtd: int) -> void:
 	_on_sort_suit_pressed()
 	_on_sort_value_pressed()
 
-
 func _criar_baralho() -> Array[CardData]:
 	var b: Array[CardData] = []
 	
@@ -130,7 +162,6 @@ func _criar_baralho() -> Array[CardData]:
 			d.naipe = naipe
 			b.append(d)
 	return b
-
 
 func _ao_alternar_carta(carta: Control, marcada: bool) -> void:
 	if marcada:
@@ -156,7 +187,7 @@ func _ao_apertar_lista() -> void:
 	var arranjo = await view.concluida
 	view.queue_free()
 
-	_aplicar_dano(ListaEncadeada.calcular(arranjo))
+	_resolver_jogada(arranjo, ListaEncadeada.calcular(arranjo), &"lista")
 
 	for c in _cartas.get_children():
 		if c.dados in arranjo:
@@ -189,9 +220,10 @@ func _ao_apertar_hash() -> void:
 
 	var resultado = HashCalc.calcular(arranjo)
 	print("Hash calculada - Tamanho do grupo: ", resultado["dano_total"])
+	
 
 	if resultado["dano_total"]:
-		_aplicar_dano(resultado["dano_total"])
+		_resolver_jogada(usadas, resultado["dano_total"], &"hash")
 
 	for c in _cartas.get_children():
 		if c.dados in usadas:
@@ -200,11 +232,70 @@ func _ao_apertar_hash() -> void:
 	_comprar(usadas.size())
 	_turno_inimigos()
 
-func _aplicar_dano(valor: int) -> void:
-	var alvos := _inimigos.get_children()
-	if alvos.is_empty():
-		return
+func _resolver_jogada(usadas: Array, dano_base: int, estrutura: StringName) -> void:
+	_maos_jogadas += 1
 
-	for e in _inimigos.get_children():
-		e.receber_dano(valor)
-	#alvos[0].receber_dano(valor)
+	var ctx := {
+		"estrutura": estrutura,
+		"valores": usadas.map(func(c): return c.valor),
+		"mao_restante": _mao_restante(usadas),
+		"maos_jogadas": _maos_jogadas,
+		"eh_chefe": Run.tipo_batalha == NoMapa.Tipo.BOSS,
+	}
+
+	Run.jogou_mao(ctx)
+	var dano := int(round(Run.dano_bruto(dano_base, ctx)))
+	ctx["dano_bruto"] = dano
+	var naipe := _naipe_puro(usadas)
+
+	for e in _inimigos.get_children():   # dano em todos, como no seu _aplicar_dano
+		ctx["inimigo"] = e
+		e.receber_dano(dano)
+		if naipe != &"":
+			Run.mao_pura(naipe, ctx)
+		if is_instance_valid(e) and e._vida > 0 \
+				and Run.inimigo_executado(e._vida, e._vida_max, ctx):
+			e.receber_dano(e.vida)   # BSOD
+
+func _mao_restante(usadas: Array) -> Array:
+	return _cartas.get_children().filter(func(c): return not (c.dados in usadas))
+
+func _naipe_puro(cartas: Array) -> StringName:
+	if cartas.is_empty():
+		return &""
+	var n = cartas[0].naipe
+	for c in cartas:
+		if c.naipe != n:
+			return &""
+	return NOMES_NAIPE.get(n, &"")
+
+
+func _montar_barra_jokers() -> void:
+	for f in _jokers.get_children():
+		f.queue_free()
+	for j in Run.slots:
+		_jokers.add_child(_criar_joker_ui(j))
+
+func _criar_joker_ui(j: JokerData) -> Control:
+	var tooltip := "%s\n%s" % [j.nome, j.desc]
+	var tam := Vector2(80, 110)
+
+	if j.arte:
+		var img := TextureRect.new()
+		img.texture = j.arte
+		img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		img.custom_minimum_size = tam
+		img.tooltip_text = tooltip
+		img.mouse_filter = Control.MOUSE_FILTER_STOP   # sem isso o tooltip não aparece
+		return img
+
+	# sem arte ainda: mostra o nome num painel
+	var painel := PanelContainer.new()
+	painel.custom_minimum_size = tam
+	painel.tooltip_text = tooltip
+	var lbl := Label.new()
+	lbl.text = j.nome
+	lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	painel.add_child(lbl)
+	return painel

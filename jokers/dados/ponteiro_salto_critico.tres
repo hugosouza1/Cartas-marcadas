@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="JokerData" format=3 uid="uid://bp3ba6kfxvxpy"]
+
+[ext_resource type="Script" uid="uid://bmiippr1icmyt" path="res://jokers/joker_efeito.gd" id="1_40noy"]
+[ext_resource type="Script" uid="uid://rw05nj0mfojq" path="res://jokers/joker_data.gd" id="2_1ae62"]
+
+[sub_resource type="Resource" id="Resource_40noy"]
+script = ExtResource("1_40noy")
+
+[resource]
+script = ExtResource("2_1ae62")
+id = &"ponteiro_salto_critico"
+nome = "Ponteiro de Salto Crítico"
+desc = "Lista Encadeada: aumenta o dano bruto conforme a simetria das lacunas entre as cartas da mão."
+preco = 50
+efeito = SubResource("Resource_40noy")

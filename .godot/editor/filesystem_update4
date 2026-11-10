@@ -1,12 +1,6 @@
-res://cards/card.tscn
-res://Run.gd
-res://mapa/gerador_mapa.gd
-res://mapa/mapa.gd
-res://mapa/no_mapa.gd
-res://inicio/inicio.gd
-res://mapa/mapa.tscn
+res://battle/battle.tscn
 res://battle/battle.gd
+res://jokers/efeitos/efeito_memory_leak.gd
+res://Run.gd
 res://loja/loja.gd
-res://inicio/inicio.tscn
-res://loja/loja.tscn
-res://battle/enemy/enemy.gd
+res://jokers/jokers_db.gd

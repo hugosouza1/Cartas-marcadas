@@ -1,5 +1,6 @@
 extends Node
 
+
 const CENA_INICIO := "res://inicio/inicio.tscn"
 const CENA_MAPA   := "res://mapa/mapa.tscn"
 const CENA_BATALHA := "res://battle/battle.tscn"
@@ -22,14 +23,103 @@ var tipo_batalha := NoMapa.Tipo.FACIL
 
 
 
-var jokers: Array[String] = []   # ids dos itens comprados
 
+const MAX_SLOTS := 5
+var slots: Array[JokerData] = []
+
+func equipar(j: JokerData) -> bool:
+	if slots.size() >= MAX_SLOTS: return false
+	var copia := j.duplicate()
+	copia.efeito = j.efeito.duplicate()
+	slots.append(copia)
+	return true
+	
+
+
+# --- Ganchos dos Jokers ---
+
+func _efeitos() -> Array:
+	var lista := []
+	for j in slots:
+		if j.efeito:
+			lista.append(j)
+	return lista
+
+# Início da fase: zera o estado temporário (Memory Leak, Deadlock).
+func iniciar_fase(ctx: Dictionary = {}) -> void:
+	for j in _efeitos():
+		j.efeito.ao_iniciar_fase(ctx)
+
+# Fim da fase: soma as moedas extras (Algoritmo Otimizado).
+# ctx precisa de "maos_jogadas".
+func bonus_moedas(ctx: Dictionary) -> int:
+	var total := 0
+	for j in _efeitos():
+		total += j.efeito.bonus_moedas_fim_fase(ctx)
+	return total
+
+# Ao jogar uma mão, ANTES de calcular o dano (Memory Leak, Deadlock).
+func jogou_mao(ctx: Dictionary) -> void:
+	for j in _efeitos():
+		j.efeito.ao_jogar_mao(ctx)
+
+# Dano bruto: passa pelo efeito de cada Joker em cadeia (hash, lista, Memory Leak).
+func dano_bruto(base: float, ctx: Dictionary) -> float:
+	var d := base
+	for j in _efeitos():
+		d = j.efeito.modificar_dano_bruto(d, ctx)
+	return d * ctx.get("multiplicador_dano", 1.0)   # Deadlock pode ter posto 0.5 aqui
+
+# Mão de um único naipe: &"fogo", &"gelo", &"raio" ou &"vento".
+func mao_pura(naipe: StringName, ctx: Dictionary) -> void:
+	for j in _efeitos():
+		j.efeito.ao_mao_pura(naipe, ctx)
+
+# Garbage Collector (você já tinha esse, agora com o guard).
+func descartou(cartas: Array, ctx: Dictionary) -> void:
+	for j in _efeitos():
+		j.efeito.ao_descartar(cartas, ctx)
+
+func inimigo_pode_atacar(ctx: Dictionary) -> bool:
+	var pode := true
+	for j in _efeitos():
+		if not j.efeito.ao_ataque_inimigo(ctx):
+			pode = false
+	return pode
+
+func inimigo_executado(vida_atual: float, vida_max: float, ctx: Dictionary) -> bool:
+	for j in _efeitos():
+		if j.efeito.ao_vida_inimigo(vida_atual, vida_max, ctx):
+			if j.consumivel:
+				slots.erase(j)
+			return true
+	return false
+
+# Loja
+func rerolls_gratis() -> int:
+	var total := 0
+	for j in _efeitos():
+		total += j.efeito.rerolls_gratis()
+	return total
+
+#= ===== = = = 
+
+func modulo(base: int) -> int:
+	var m := base
+	for j in slots:
+		if j.efeito: m = j.efeito.modificar_modulo(m)
+	return m
+
+func preco_final(preco: int) -> int:
+	var p := preco
+	for j in slots: p = j.efeito.preco_loja(p)
+	return p
 
 func nova_run() -> void:
 	mapa = GeradorMapa.gerar(randi())
 	no_atual = 0
 	dinheiro = 0
-	jokers.clear()
+	slots.clear()
 	get_tree().change_scene_to_file(CENA_MAPA)
 
 func entrar_no(no: NoMapa) -> void:
@@ -39,15 +129,17 @@ func entrar_no(no: NoMapa) -> void:
 			get_tree().change_scene_to_file(CENA_LOJA)
 		_:
 			tipo_batalha = no.tipo
-			params_batalha = PARAMS[no.tipo] 
-			get_tree().change_scene_to_file(CENA_BATALHA)  # ← aqui vai pra batalha
+			params_batalha = PARAMS[no.tipo]
+			iniciar_fase()                         # novo
+			get_tree().change_scene_to_file(CENA_BATALHA)
 
-func fim_batalha(vitoria: bool) -> void:
+func fim_batalha(vitoria: bool, maos_jogadas: int = 99) -> void:   # parâmetro novo
 	if not vitoria or tipo_batalha == NoMapa.Tipo.BOSS:
 		get_tree().change_scene_to_file(CENA_INICIO)
 		return
 	mapa[no_atual].visitado = true
 	dinheiro += params_batalha["recompensa"]
+	dinheiro += bonus_moedas({"maos_jogadas": maos_jogadas})   # novo
 	get_tree().change_scene_to_file(CENA_MAPA)
 
 

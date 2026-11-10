@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="JokerData" format=3 uid="uid://boyw7wunpobx5"]
+
+[ext_resource type="Script" uid="uid://bmiippr1icmyt" path="res://jokers/joker_efeito.gd" id="1_33nos"]
+[ext_resource type="Script" uid="uid://rw05nj0mfojq" path="res://jokers/joker_data.gd" id="2_1lcqq"]
+
+[sub_resource type="Resource" id="Resource_33nos"]
+script = ExtResource("1_33nos")
+
+[resource]
+script = ExtResource("2_1lcqq")
+id = &"bsod"
+nome = "Tela Azul da Morte (BSOD)"
+desc = "Uso único: executa o deus na hora se a vida dele cair abaixo de 10% (3% se for chefe)."
+preco = 25
+consumivel = true
+efeito = SubResource("Resource_33nos")

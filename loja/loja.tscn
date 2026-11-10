@@ -8,14 +8,17 @@ anchors_preset = 0
 script = ExtResource("1_vreun")
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=1126093710]
-layout_mode = 0
-offset_right = 40.0
-offset_bottom = 40.0
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 
 [node name="Layout" type="VBoxContainer" parent="." unique_id=1274937665]
 layout_mode = 0
 offset_right = 40.0
-offset_bottom = 40.0
+offset_bottom = 92.0
 
 [node name="Titulo" type="Label" parent="Layout" unique_id=201530831]
 layout_mode = 2

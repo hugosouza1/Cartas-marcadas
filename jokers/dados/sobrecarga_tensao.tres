@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="JokerData" format=3 uid="uid://bi1bqaghu7v0h"]
+
+[ext_resource type="Script" uid="uid://bmiippr1icmyt" path="res://jokers/joker_efeito.gd" id="1_345ru"]
+[ext_resource type="Script" uid="uid://rw05nj0mfojq" path="res://jokers/joker_data.gd" id="2_xd2l0"]
+
+[sub_resource type="Resource" id="Resource_345ru"]
+script = ExtResource("1_345ru")
+
+[resource]
+script = ExtResource("2_xd2l0")
+id = &"sobrecarga_tensao"
+nome = "Sobrecarga de Tensão"
+desc = "Mão pura de raio: atrasa o próximo ataque do deus em 1 rodada."
+preco = 40
+efeito = SubResource("Resource_345ru")

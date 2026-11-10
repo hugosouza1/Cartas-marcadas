@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="JokerData" format=3 uid="uid://dvq4y3ixt76ak"]
+
+[ext_resource type="Script" uid="uid://bmiippr1icmyt" path="res://jokers/joker_efeito.gd" id="1_d2pxh"]
+[ext_resource type="Script" uid="uid://rw05nj0mfojq" path="res://jokers/joker_data.gd" id="2_pfy3u"]
+
+[sub_resource type="Resource" id="Resource_d2pxh"]
+script = ExtResource("1_d2pxh")
+
+[resource]
+script = ExtResource("2_pfy3u")
+id = &"overclock_nucleo"
+nome = "Overclock de Núcleo"
+desc = "Mão pura de fogo: dano explosivo e queimadura residual por turno."
+preco = 40
+efeito = SubResource("Resource_d2pxh")
