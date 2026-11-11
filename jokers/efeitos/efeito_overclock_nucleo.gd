@@ -1,5 +1,8 @@
+# efeito_overclock_nucleo.gd
 class_name EfeitoOverclockNucleo
 extends JokerEfeito
+
+const BURST := 1.0   # dano extra = dano_bruto x BURST
 
 func ao_mao_pura(naipe: StringName, ctx: Dictionary) -> void:
 	if naipe != &"fogo":
@@ -7,5 +10,5 @@ func ao_mao_pura(naipe: StringName, ctx: Dictionary) -> void:
 	var inimigo = ctx.get("inimigo")
 	if inimigo == null:
 		return
-	inimigo.receber_dano(ctx.get("dano_bruto", 10.0))   # burst
-	inimigo.queimar(5.0, 3)                              # dano por turno, turnos
+	inimigo.receber_dano(int(ctx.get("dano_bruto", 10) * BURST))
+	pedir_status(ctx, inimigo, &"queimar", {"dano": 5, "turnos": 3})

@@ -1,10 +1,11 @@
 [gd_resource type="Resource" script_class="JokerData" format=3 uid="uid://fa1kgnh3n5lm"]
 
-[ext_resource type="Script" uid="uid://bmiippr1icmyt" path="res://jokers/joker_efeito.gd" id="1_vvwls"]
+[ext_resource type="Script" uid="uid://b6ap5ifwg0v5" path="res://jokers/efeitos/efeito_memory_leak.gd" id="1_vvwls"]
 [ext_resource type="Script" uid="uid://rw05nj0mfojq" path="res://jokers/joker_data.gd" id="2_uktd4"]
 
-[sub_resource type="Resource" id="Resource_vvwls"]
+[sub_resource type="Resource" id="Resource_7iqth"]
 script = ExtResource("1_vvwls")
+metadata/_custom_type_script = "uid://b6ap5ifwg0v5"
 
 [resource]
 script = ExtResource("2_uktd4")
@@ -12,4 +13,4 @@ id = &"memory_leak"
 nome = "Memory Leak"
 desc = "Acumula multiplicador de dano a cada carta guardada na mão sem usar."
 preco = 45
-efeito = SubResource("Resource_vvwls")
+efeito = SubResource("Resource_7iqth")

@@ -1,10 +1,11 @@
 [gd_resource type="Resource" script_class="JokerData" format=3 uid="uid://dns8wvp7onkor"]
 
-[ext_resource type="Script" uid="uid://bmiippr1icmyt" path="res://jokers/joker_efeito.gd" id="1_3q0cs"]
+[ext_resource type="Script" uid="uid://dd2hquor1b553" path="res://jokers/efeitos/efeito_algoritmo_otimizado.gd" id="1_3q0cs"]
 [ext_resource type="Script" uid="uid://rw05nj0mfojq" path="res://jokers/joker_data.gd" id="2_ey7ek"]
 
-[sub_resource type="Resource" id="Resource_3q0cs"]
+[sub_resource type="Resource" id="Resource_nbnwj"]
 script = ExtResource("1_3q0cs")
+metadata/_custom_type_script = "uid://dd2hquor1b553"
 
 [resource]
 script = ExtResource("2_ey7ek")
@@ -12,4 +13,4 @@ id = &"algoritmo_otimizado"
 nome = "Algoritmo Otimizado (O(1))"
 desc = "Quanto menos mãos você gastar na fase, mais moedas ganha."
 preco = 40
-efeito = SubResource("Resource_3q0cs")
+efeito = SubResource("Resource_nbnwj")

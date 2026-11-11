@@ -10,12 +10,13 @@ extends Control
 @onready var _inimigos: HBoxContainer = $Layout/Arena/AreaInimigos
 @onready var Vida
 
+const MODULO_BASE := 12
+
 var _venceu := false
 
 @onready var _area_jogador: HBoxContainer = $Layout/Arena/Heroi
 @export var textura_jogador: Texture2D
 var _jogador
-
 
 @export var textura_vitoria: Texture2D
 @export var textura_derrota: Texture2D
@@ -32,11 +33,14 @@ var _maos_jogadas := 0
 var _turnos_sem_ataque := 0
 
 const NOMES_NAIPE := {
-	CardData.Naipe.FOGO: &"FOGO", 
-	CardData.Naipe.GELO: &"GELO",
-	CardData.Naipe.RAIO: &"RAIO",
-	CardData.Naipe.VENTO: &"VENTO",
+	CardData.Naipe.FOGO: &"fogo",
+	CardData.Naipe.GELO: &"gelo",
+	CardData.Naipe.RAIO: &"raio",
+	CardData.Naipe.VENTO: &"vento",
 }
+
+
+var _status := {}   # inimigo -> dicionário de status
 
 func _ready() -> void:
 	Run.iniciar_fase()
@@ -45,9 +49,18 @@ func _ready() -> void:
 		Run.dinheiro = 100
 		
 	if Run.slots.is_empty():
-		Run.equipar(JokersDB.get_joker(&"open_source"))
+		Run.equipar(JokersDB.get_joker(&"zero_absoluto"))
+		Run.equipar(JokersDB.get_joker(&"ciclone"))
+		Run.equipar(JokersDB.get_joker(&"overclock_nucleo"))
+		Run.equipar(JokersDB.get_joker(&"sobrecarga_tensao"))
 	
 	_montar_barra_jokers()
+	
+	print("slots: ", Run.slots.size())
+	for j in Run.slots:
+		var s = j.efeito.get_script() if j.efeito else null
+		print(j.id, " | script do efeito: ", s.resource_path if s else "NENHUM")
+	print("modulo: ", Run.modulo(MODULO_BASE))
 	
 	var p: Dictionary = Run.params_batalha
 	if p.is_empty():  # permite rodar a batalha direto com F6
@@ -76,6 +89,7 @@ func _ready() -> void:
 	$Layout/BotoesSort/SortValueButton.pressed.connect(_on_sort_value_pressed)
 
 func _ao_inimigo_morrer(e: Node) -> void:
+	_status.erase(e)
 	_inimigos.remove_child(e)
 	e.queue_free()
 	if _inimigos.get_child_count() == 0:
@@ -108,19 +122,6 @@ func _ao_apertar_descartar() -> void:
 	_selecionadas.clear()
 	_comprar(descartadas.size())
 	# sem _turno_inimigos(): descartar não gasta o turno (decisão sua)
-
-func _turno_inimigos() -> void:
-	if _terminou:
-		return
-	if _turnos_sem_ataque > 0:
-		_turnos_sem_ataque -= 1
-		return
-	var ctx := {"eh_chefe": Run.tipo_batalha == NoMapa.Tipo.BOSS}
-	if not Run.inimigo_pode_atacar(ctx):
-		_turnos_sem_ataque = ctx.get("turnos_seguidos", 1) - 1
-		return
-	for e in _inimigos.get_children():
-		_jogador.receber_dano(e.ataque)
 
 func _on_sort_suit_pressed() -> void:
 	_sort_hand(func(a, b):
@@ -210,7 +211,9 @@ func _ao_apertar_hash() -> void:
 	var view = preload("res://structure/hash/hash_view.tscn").instantiate()
 	add_child(view)
 	view.z_index = 10
-	view._abrir(12, _selecionadas)
+	
+	view._abrir(Run.modulo(MODULO_BASE), _selecionadas)
+	
 	var arranjo: Dictionary = await view.concluida
 	view.queue_free()
 
@@ -228,6 +231,7 @@ func _ao_apertar_hash() -> void:
 	for c in _cartas.get_children():
 		if c.dados in usadas:
 			c.queue_free()
+			
 	_selecionadas.clear()
 	_comprar(usadas.size())
 	_turno_inimigos()
@@ -241,34 +245,49 @@ func _resolver_jogada(usadas: Array, dano_base: int, estrutura: StringName) -> v
 		"mao_restante": _mao_restante(usadas),
 		"maos_jogadas": _maos_jogadas,
 		"eh_chefe": Run.tipo_batalha == NoMapa.Tipo.BOSS,
+		"status": [],
 	}
 
 	Run.jogou_mao(ctx)
 	var dano := int(round(Run.dano_bruto(dano_base, ctx)))
 	ctx["dano_bruto"] = dano
 	var naipe := _naipe_puro(usadas)
+	
+	Run.dbg("jogada %s | cartas=%d | base=%d | final=%d | naipe_puro=%s" % [estrutura, usadas.size(), dano_base, dano, naipe])
 
-	for e in _inimigos.get_children():   # dano em todos, como no seu _aplicar_dano
+	for e in _inimigos.get_children():
+		var antes = e._vida
 		ctx["inimigo"] = e
 		e.receber_dano(dano)
+		Run.dbg("%s levou %d (vida %d -> %d)" % [e.name, dano, antes, e._vida])
 		if naipe != &"":
 			Run.mao_pura(naipe, ctx)
 		if is_instance_valid(e) and e._vida > 0 \
 				and Run.inimigo_executado(e._vida, e._vida_max, ctx):
 			e.receber_dano(e.vida)   # BSOD
+			
+		_aplicar_status(ctx["status"])
+
+	_turnos_sem_ataque += ctx.get("turnos_sem_ataque", 0)
 
 func _mao_restante(usadas: Array) -> Array:
 	return _cartas.get_children().filter(func(c): return not (c.dados in usadas))
 
 func _naipe_puro(cartas: Array) -> StringName:
+	if cartas.size() < 3:
+		return &""
+		
 	if cartas.is_empty():
 		return &""
 	var n = cartas[0].naipe
 	for c in cartas:
 		if c.naipe != n:
 			return &""
-	return NOMES_NAIPE.get(n, &"")
-
+			
+	var nome = NOMES_NAIPE.get(n, &"")
+	if nome == &"":
+		Run.dbg("naipe %s não está no NOMES_NAIPE" % n)
+	return nome
 
 func _montar_barra_jokers() -> void:
 	for f in _jokers.get_children():
@@ -299,3 +318,75 @@ func _criar_joker_ui(j: JokerData) -> Control:
 	lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	painel.add_child(lbl)
 	return painel
+
+func _status_de(e: Node) -> Dictionary:
+	if not _status.has(e):
+		_status[e] = {"congelado": 0, "atraso": 0, "fraco": false,
+				"queima_dano": 0, "queima_turnos": 0}
+	return _status[e]
+
+func _aplicar_status(pedidos: Array) -> void:
+	for p in pedidos:
+		Run.dbg("aplicando %s em %s" % [p["tipo"], p["alvo"]])
+		var e = p["alvo"]
+		if not is_instance_valid(e) or e.get_parent() != _inimigos:
+			continue   # morreu no meio da jogada
+		var st := _status_de(e)
+		var d: Dictionary = p["dados"]
+		match p["tipo"]:
+			&"congelar":
+				st.congelado = maxi(st.congelado, d.get("turnos", 1))   # não acumula
+			&"atrasar":
+				st.atraso += d.get("rodadas", 1)                        # acumula
+			&"enfraquecer":
+				st.fraco = true
+			&"queimar":
+				st.queima_dano = d.get("dano", 5)
+				st.queima_turnos = d.get("turnos", 3)                   # renova
+
+func _aplicar_queimaduras() -> void:
+	for e in _inimigos.get_children():
+		var st := _status_de(e)
+		if st.queima_turnos > 0:
+			st.queima_turnos -= 1
+			e.receber_dano(st.queima_dano)
+
+func _turno_inimigos() -> void:
+	if _terminou:
+		return
+	
+	_aplicar_queimaduras()
+	
+	if _terminou:   # a queimadura pode ter matado o último inimigo
+		return
+		
+	if _turnos_sem_ataque > 0:
+		Run.dbg("rodada pulada (sem ataque), restam %d" % _turnos_sem_ataque)
+		_turnos_sem_ataque -= 1
+		return
+		
+	var ctx := {"eh_chefe": Run.tipo_batalha == NoMapa.Tipo.BOSS}
+	if not Run.inimigo_pode_atacar(ctx):
+		_turnos_sem_ataque = ctx.get("turnos_seguidos", 1) - 1
+		return
+		
+	for e in _inimigos.get_children():
+		var st := _status_de(e)
+		Run.dbg("%s status: %s" % [e.name, st])
+		
+		if st.congelado > 0:
+			Run.dbg("%s congelado, não ataca" % e.name)
+			st.congelado -= 1
+			continue
+			
+		if st.atraso > 0:
+			st.atraso -= 1
+			continue
+			
+		var dano: int = e.ataque
+		if st.fraco:
+			dano = int(dano * 0.5)
+			st.fraco = false
+			
+		Run.dbg("%s ataca o jogador com %d" % [e.name, dano])
+		_jogador.receber_dano(dano)

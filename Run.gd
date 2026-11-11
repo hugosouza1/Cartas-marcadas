@@ -1,6 +1,5 @@
 extends Node
 
-
 const CENA_INICIO := "res://inicio/inicio.tscn"
 const CENA_MAPA   := "res://mapa/mapa.tscn"
 const CENA_BATALHA := "res://battle/battle.tscn"
@@ -15,14 +14,18 @@ const PARAMS := {
 	NoMapa.Tipo.BOSS:    {"vida_inimigo": 300, "inimigos": 1, "recompensa": 0},
 }
 
+const DEBUG := true
+
+func dbg(msg: String) -> void:
+	if DEBUG:
+		print("[JOKER] ", msg)
+
+
 var mapa: Array[NoMapa] = []
 var no_atual := 0
 var dinheiro := 0
 var params_batalha := {}
 var tipo_batalha := NoMapa.Tipo.FACIL
-
-
-
 
 const MAX_SLOTS := 5
 var slots: Array[JokerData] = []
@@ -33,8 +36,6 @@ func equipar(j: JokerData) -> bool:
 	copia.efeito = j.efeito.duplicate()
 	slots.append(copia)
 	return true
-	
-
 
 # --- Ganchos dos Jokers ---
 
@@ -67,12 +68,17 @@ func jogou_mao(ctx: Dictionary) -> void:
 func dano_bruto(base: float, ctx: Dictionary) -> float:
 	var d := base
 	for j in _efeitos():
+		var antes := d
 		d = j.efeito.modificar_dano_bruto(d, ctx)
-	return d * ctx.get("multiplicador_dano", 1.0)   # Deadlock pode ter posto 0.5 aqui
-
+		if d != antes:
+			dbg("%s mudou o dano: %s -> %s" % [j.id, antes, d])   # novo
+	return d * ctx.get("multiplicador_dano", 1.0)
+	
+	
 # Mão de um único naipe: &"fogo", &"gelo", &"raio" ou &"vento".
 func mao_pura(naipe: StringName, ctx: Dictionary) -> void:
 	for j in _efeitos():
+		dbg("mao_pura %s -> %s" % [naipe, j.id])                  # novo
 		j.efeito.ao_mao_pura(naipe, ctx)
 
 # Garbage Collector (você já tinha esse, agora com o guard).
@@ -85,7 +91,9 @@ func inimigo_pode_atacar(ctx: Dictionary) -> bool:
 	for j in _efeitos():
 		if not j.efeito.ao_ataque_inimigo(ctx):
 			pode = false
+			dbg("%s cancelou o ataque" % j.id)                     
 	return pode
+
 
 func inimigo_executado(vida_atual: float, vida_max: float, ctx: Dictionary) -> bool:
 	for j in _efeitos():
@@ -106,8 +114,8 @@ func rerolls_gratis() -> int:
 
 func modulo(base: int) -> int:
 	var m := base
-	for j in slots:
-		if j.efeito: m = j.efeito.modificar_modulo(m)
+	for j in _efeitos():
+		m = j.efeito.modificar_modulo(m)
 	return m
 
 func preco_final(preco: int) -> int:

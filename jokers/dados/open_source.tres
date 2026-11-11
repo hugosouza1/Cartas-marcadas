@@ -1,10 +1,11 @@
 [gd_resource type="Resource" script_class="JokerData" format=3 uid="uid://be0qk4kesra1a"]
 
-[ext_resource type="Script" uid="uid://bmiippr1icmyt" path="res://jokers/joker_efeito.gd" id="1_sct8t"]
+[ext_resource type="Script" uid="uid://cqfom1xx6fn6r" path="res://jokers/efeitos/efeito_open_source.gd" id="1_sct8t"]
 [ext_resource type="Script" uid="uid://rw05nj0mfojq" path="res://jokers/joker_data.gd" id="2_rt4rj"]
 
-[sub_resource type="Resource" id="Resource_sct8t"]
+[sub_resource type="Resource" id="Resource_525tg"]
 script = ExtResource("1_sct8t")
+metadata/_custom_type_script = "uid://cqfom1xx6fn6r"
 
 [resource]
 script = ExtResource("2_rt4rj")
@@ -12,4 +13,4 @@ id = &"open_source"
 nome = "Licença Open Source"
 desc = "25% de desconto na loja e 1 reroll grátis por loja."
 preco = 30
-efeito = SubResource("Resource_sct8t")
+efeito = SubResource("Resource_525tg")

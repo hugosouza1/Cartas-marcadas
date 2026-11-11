@@ -1,10 +1,11 @@
 [gd_resource type="Resource" script_class="JokerData" format=3 uid="uid://de3nmom1mtved"]
 
-[ext_resource type="Script" uid="uid://bmiippr1icmyt" path="res://jokers/joker_efeito.gd" id="1_u7o82"]
+[ext_resource type="Script" uid="uid://bo20o0wqvabet" path="res://jokers/efeitos/efeito_ciclone.gd" id="1_u7o82"]
 [ext_resource type="Script" uid="uid://rw05nj0mfojq" path="res://jokers/joker_data.gd" id="2_ggigx"]
 
-[sub_resource type="Resource" id="Resource_u7o82"]
+[sub_resource type="Resource" id="Resource_2av1r"]
 script = ExtResource("1_u7o82")
+metadata/_custom_type_script = "uid://bo20o0wqvabet"
 
 [resource]
 script = ExtResource("2_ggigx")
@@ -12,4 +13,4 @@ id = &"ciclone"
 nome = "Ciclone"
 desc = "Mão pura de vento: corta o poder do próximo ataque do deus pela metade."
 preco = 40
-efeito = SubResource("Resource_u7o82")
+efeito = SubResource("Resource_2av1r")

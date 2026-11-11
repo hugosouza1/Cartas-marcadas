@@ -1,9 +1,8 @@
+# efeito_zero_absoluto.gd
 class_name EfeitoZeroAbsoluto
 extends JokerEfeito
 
 func ao_mao_pura(naipe: StringName, ctx: Dictionary) -> void:
 	if naipe != &"gelo":
 		return
-	var inimigo = ctx.get("inimigo")
-	if inimigo:
-		inimigo.congelar(1)
+	pedir_status(ctx, ctx.get("inimigo"), &"congelar", {"turnos": 1})

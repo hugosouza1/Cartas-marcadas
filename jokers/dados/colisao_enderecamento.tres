@@ -1,15 +1,16 @@
 [gd_resource type="Resource" script_class="JokerData" format=3 uid="uid://f3085ogqyubw"]
 
-[ext_resource type="Script" uid="uid://bmiippr1icmyt" path="res://jokers/joker_efeito.gd" id="1_fgdig"]
+[ext_resource type="Script" uid="uid://dsnkacwtt7q8f" path="res://jokers/efeitos/efeito_colisao_enderecamento.gd" id="1_fgdig"]
 [ext_resource type="Script" uid="uid://rw05nj0mfojq" path="res://jokers/joker_data.gd" id="2_nbnwj"]
 
-[sub_resource type="Resource" id="Resource_fgdig"]
+[sub_resource type="Resource" id="Resource_iorop"]
 script = ExtResource("1_fgdig")
+metadata/_custom_type_script = "uid://dsnkacwtt7q8f"
 
 [resource]
 script = ExtResource("2_nbnwj")
 id = &"colisao_enderecamento"
 nome = "Colisão de Endereçamento"
-desc = "Tabela Hash: multiplica o dano bruto conforme as repetições e a proximidade das cartas jogadas."
+desc = "Tabela Hash: reduz o modulo da tabela hash."
 preco = 50
-efeito = SubResource("Resource_fgdig")
+efeito = SubResource("Resource_iorop")

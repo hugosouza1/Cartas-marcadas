@@ -1,10 +1,11 @@
 [gd_resource type="Resource" script_class="JokerData" format=3 uid="uid://dfcv6nlxinwcx"]
 
-[ext_resource type="Script" uid="uid://bmiippr1icmyt" path="res://jokers/joker_efeito.gd" id="1_8exxq"]
+[ext_resource type="Script" uid="uid://61d1jmcddwvf" path="res://jokers/efeitos/efeito_garbage_collector.gd" id="1_8exxq"]
 [ext_resource type="Script" uid="uid://rw05nj0mfojq" path="res://jokers/joker_data.gd" id="2_4n215"]
 
-[sub_resource type="Resource" id="Resource_8exxq"]
+[sub_resource type="Resource" id="Resource_supic"]
 script = ExtResource("1_8exxq")
+metadata/_custom_type_script = "uid://61d1jmcddwvf"
 
 [resource]
 script = ExtResource("2_4n215")
@@ -12,4 +13,4 @@ id = &"garbage_collector"
 nome = "Garbage Collector"
 desc = "Converte as cartas descartadas em dano residual direto na vida do deus."
 preco = 35
-efeito = SubResource("Resource_8exxq")
+efeito = SubResource("Resource_supic")

@@ -1,4 +1,3 @@
-# res://jokers/joker_efeito.gd
 class_name JokerEfeito
 extends Resource
 
@@ -51,3 +50,15 @@ func preco_loja(preco: int) -> int: return preco
 
 # Open Source: rerolls gratuitos por loja.
 func rerolls_gratis() -> int: return 0
+
+
+# Hash: altera o módulo da tabela.
+func modificar_modulo(m: int) -> int: return m
+
+
+# Pede à batalha que aplique um status (a batalha guarda e consome).
+func pedir_status(ctx: Dictionary, alvo: Object, tipo: StringName, dados: Dictionary = {}) -> void:
+	Run.dbg("status pedido: %s em %s" % [tipo, alvo])
+	var lista: Array = ctx.get("status", [])
+	lista.append({"alvo": alvo, "tipo": tipo, "dados": dados})
+	ctx["status"] = lista

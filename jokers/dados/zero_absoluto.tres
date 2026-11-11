@@ -1,10 +1,11 @@
 [gd_resource type="Resource" script_class="JokerData" format=3 uid="uid://bx6863wwakxma"]
 
-[ext_resource type="Script" uid="uid://bmiippr1icmyt" path="res://jokers/joker_efeito.gd" id="1_p8o70"]
+[ext_resource type="Script" uid="uid://c112vb35vw82r" path="res://jokers/efeitos/efeito_zero_absoluto.gd" id="1_p8o70"]
 [ext_resource type="Script" uid="uid://rw05nj0mfojq" path="res://jokers/joker_data.gd" id="2_4dblc"]
 
-[sub_resource type="Resource" id="Resource_p8o70"]
+[sub_resource type="Resource" id="Resource_5lgeb"]
 script = ExtResource("1_p8o70")
+metadata/_custom_type_script = "uid://c112vb35vw82r"
 
 [resource]
 script = ExtResource("2_4dblc")
@@ -12,4 +13,4 @@ id = &"zero_absoluto"
 nome = "Zero Absoluto"
 desc = "Mão pura de gelo: congela o deus por 1 turno completo."
 preco = 40
-efeito = SubResource("Resource_p8o70")
+efeito = SubResource("Resource_5lgeb")

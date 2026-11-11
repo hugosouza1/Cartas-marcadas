@@ -1,10 +1,11 @@
 [gd_resource type="Resource" script_class="JokerData" format=3 uid="uid://bsr7d1eeg8af7"]
 
-[ext_resource type="Script" uid="uid://bmiippr1icmyt" path="res://jokers/joker_efeito.gd" id="1_t73xf"]
+[ext_resource type="Script" uid="uid://crx1nd04o145f" path="res://jokers/efeitos/efeito_deadlock.gd" id="1_t73xf"]
 [ext_resource type="Script" uid="uid://rw05nj0mfojq" path="res://jokers/joker_data.gd" id="2_ulnpg"]
 
-[sub_resource type="Resource" id="Resource_t73xf"]
+[sub_resource type="Resource" id="Resource_xrhxy"]
 script = ExtResource("1_t73xf")
+metadata/_custom_type_script = "uid://crx1nd04o145f"
 
 [resource]
 script = ExtResource("2_ulnpg")
@@ -12,4 +13,4 @@ id = &"deadlock"
 nome = "Deadlock"
 desc = "Cancela o primeiro ataque do deus. Você ganha dois turnos seguidos, ambos com metade do dano."
 preco = 50
-efeito = SubResource("Resource_t73xf")
+efeito = SubResource("Resource_xrhxy")
