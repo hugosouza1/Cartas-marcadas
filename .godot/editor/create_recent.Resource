@@ -1,2 +1,0 @@
-JokerData
-Resource
