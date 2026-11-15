@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://exnfeoeuqnvm"]
+
+[ext_resource type="Texture2D" uid="uid://bx5444b6g6ftf" path="res://assets/sprites/enemy/red.png" id="1_bnk10"]
+[ext_resource type="Script" uid="uid://bum7arsxu7e2m" path="res://battle/enemy/enemy_data.gd" id="2_jc2po"]
+
+[resource]
+script = ExtResource("2_jc2po")
+id = &"inimigo_pesado"
+nome = "Inimigo Pesado"
+vida_max = 110
+ataque = 6
+arte = ExtResource("1_bnk10")
+tipo_sala = 3

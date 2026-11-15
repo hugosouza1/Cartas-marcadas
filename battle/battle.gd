@@ -4,7 +4,7 @@ extends Control
 @export var cena_inimigo: PackedScene
 @export var cena_lista: PackedScene
 
-@onready var _jokers: HBoxContainer = $BarraLateral/JokerContainer
+@onready var _jokers: GridContainer = $BarraLateral/JokerContainer
 @onready var _cartas: HBoxContainer = $GameContainer/DeckCard
 @onready var _inimigos: HBoxContainer = $GameContainer/InimigosContainer
 @onready var _area_estrutura: Control = $GameContainer/AreaEstrutura
@@ -41,8 +41,6 @@ const NOMES_NAIPE := {
 	CardData.Naipe.VENTO: &"vento",
 }
 
-var _status := {}   # inimigo -> dicionário de status
-
 func _ready() -> void:
 	Run.iniciar_fase()
 	
@@ -68,6 +66,7 @@ func _ready() -> void:
 	_jogador = cena_inimigo.instantiate()
 	_area_jogador.add_child(_jogador)
 	_jogador.configurar("Jogador", 50, textura_jogador)
+	_jogador.definir_intencao("")
 	_jogador.morreu.connect(_ao_jogador_morrer)
 
 	$TelaFim/BtnReiniciar.pressed.connect(_ao_apertar_fim)
@@ -75,11 +74,7 @@ func _ready() -> void:
 	if _jogar_btn:
 		_jogar_btn.pressed.connect(_ao_apertar_jogar)
 
-	for i in range(p["inimigos"]):
-		var e = cena_inimigo.instantiate()
-		_inimigos.add_child(e)
-		e.configurar("Inimigo %d" % (i + 1), p["vida_inimigo"])
-		e.morreu.connect(_ao_inimigo_morrer.bind(e))
+	_instanciar_inimigos(p)
 
 	$BarraLateral/BotoesEstruturas/btnLista.pressed.connect(func(): _mudar_estrutura(&"lista"))
 	$BarraLateral/BotoesEstruturas/btnHash.pressed.connect(func(): _mudar_estrutura(&"hash"))
@@ -87,6 +82,26 @@ func _ready() -> void:
 	$GameContainer/BotoesSort/SortValueButton.pressed.connect(_on_sort_value_pressed)
 	
 	_mudar_estrutura(&"lista")
+
+func _instanciar_inimigos(p: Dictionary) -> void:
+	var tipo_sala := Run.tipo_batalha
+	if tipo_sala == NoMapa.Tipo.INICIO:
+		tipo_sala = NoMapa.Tipo.FACIL
+
+	var candidatos: Array[EnemyData] = EnemiesDB.por_tipo_sala(tipo_sala)
+	if candidatos.is_empty():
+		candidatos.assign(EnemiesDB.todos())
+
+	for i in range(p["inimigos"]):
+		var e = cena_inimigo.instantiate()
+		_inimigos.add_child(e)
+		if not candidatos.is_empty():
+			var escolhido: EnemyData = candidatos.pick_random()
+			e.configurar_com_dados(escolhido)
+		else:
+			e.configurar("Inimigo %d" % (i + 1), p["vida_inimigo"])
+			e.definir_intencao("Atacar (%d)" % e.ataque)
+		e.morreu.connect(_ao_inimigo_morrer.bind(e))
 
 func _mudar_estrutura(nova_estrutura: StringName) -> void:
 	if _estrutura_atual == nova_estrutura and _view_atual != null:
@@ -113,7 +128,6 @@ func _mudar_estrutura(nova_estrutura: StringName) -> void:
 		_view_atual.z_index = 5
 		_atualizar_view_estrutura()
 
-# Atualiza a view em tempo real conforme seleciona/desmarca as cartas na mão
 func _atualizar_view_estrutura() -> void:
 	if not is_instance_valid(_view_atual):
 		return
@@ -178,7 +192,6 @@ func _ao_alternar_carta(carta: Control, marcada: bool) -> void:
 	_atualizar_view_estrutura()
 
 func _ao_inimigo_morrer(e: Node) -> void:
-	_status.erase(e)
 	_inimigos.remove_child(e)
 	e.queue_free()
 	if _inimigos.get_child_count() == 0:
@@ -268,6 +281,8 @@ func _resolver_jogada(usadas: Array, dano_base: int, estrutura: StringName) -> v
 	_maos_jogadas += 1
 
 	var ctx := {
+		"batalha": self,
+		"jogador": _jogador,
 		"estrutura": estrutura,
 		"valores": usadas.map(func(c): return c.valor),
 		"mao_restante": _mao_restante(usadas),
@@ -286,15 +301,17 @@ func _resolver_jogada(usadas: Array, dano_base: int, estrutura: StringName) -> v
 	for e in _inimigos.get_children():
 		var antes = e._vida
 		ctx["inimigo"] = e
-		e.receber_dano(dano)
+		e.receber_dano(dano, ctx)
 		Run.dbg("%s levou %d (vida %d -> %d)" % [e.name, dano, antes, e._vida])
 		if naipe != &"":
 			Run.mao_pura(naipe, ctx)
 		if is_instance_valid(e) and e._vida > 0 \
 				and Run.inimigo_executado(e._vida, e._vida_max, ctx):
-			e.receber_dano(e.vida)   # BSOD
+			e.receber_dano(e._vida)   # BSOD
 			
 		_aplicar_status(ctx["status"])
+		if is_instance_valid(e) and e.comportamento:
+			e.comportamento.ao_fim_jogada_jogador(e, ctx)
 
 	_turnos_sem_ataque += ctx.get("turnos_sem_ataque", 0)
 
@@ -344,37 +361,28 @@ func _criar_joker_ui(j: JokerData) -> Control:
 	painel.add_child(lbl)
 	return painel
 
-func _status_de(e: Node) -> Dictionary:
-	if not _status.has(e):
-		_status[e] = {"congelado": 0, "atraso": 0, "fraco": false,
-				"queima_dano": 0, "queima_turnos": 0}
-	return _status[e]
-
 func _aplicar_status(pedidos: Array) -> void:
 	for p in pedidos:
 		Run.dbg("aplicando %s em %s" % [p["tipo"], p["alvo"]])
 		var e = p["alvo"]
 		if not is_instance_valid(e) or e.get_parent() != _inimigos:
 			continue
-		var st := _status_de(e)
 		var d: Dictionary = p["dados"]
 		match p["tipo"]:
 			&"congelar":
-				st.congelado = maxi(st.congelado, d.get("turnos", 1))
+				e.congelar(d.get("turnos", 1))
 			&"atrasar":
-				st.atraso += d.get("rodadas", 1)
+				e.atrasar_ataque(d.get("rodadas", 1))
 			&"enfraquecer":
-				st.fraco = true
+				e.enfraquecer_proximo_ataque(0.5)
 			&"queimar":
-				st.queima_dano = d.get("dano", 5)
-				st.queima_turnos = d.get("turnos", 3)
+				e.queimar(d.get("dano", 5), d.get("turnos", 3))
 
 func _aplicar_queimaduras() -> void:
 	for e in _inimigos.get_children():
-		var st := _status_de(e)
-		if st.queima_turnos > 0:
-			st.queima_turnos -= 1
-			e.receber_dano(st.queima_dano)
+		if e.status.queima_turnos > 0:
+			e.status.queima_turnos -= 1
+			e.receber_dano(e.status.queima_dano)
 
 func _turno_inimigos() -> void:
 	if _terminou:
@@ -390,13 +398,17 @@ func _turno_inimigos() -> void:
 		_turnos_sem_ataque -= 1
 		return
 		
-	var ctx := {"eh_chefe": Run.tipo_batalha == NoMapa.Tipo.BOSS}
+	var ctx := {
+		"batalha": self,
+		"jogador": _jogador,
+		"eh_chefe": Run.tipo_batalha == NoMapa.Tipo.BOSS,
+	}
 	if not Run.inimigo_pode_atacar(ctx):
 		_turnos_sem_ataque = ctx.get("turnos_seguidos", 1) - 1
 		return
 		
 	for e in _inimigos.get_children():
-		var st := _status_de(e)
+		var st: Dictionary = e.status
 		Run.dbg("%s status: %s" % [e.name, st])
 		
 		if st.congelado > 0:
@@ -408,9 +420,12 @@ func _turno_inimigos() -> void:
 			st.atraso -= 1
 			continue
 			
+		if e.comportamento and not e.comportamento.ao_agir(e, _jogador, ctx):
+			continue
+			
 		var dano: int = e.ataque
 		if st.fraco:
-			dano = int(dano * 0.5)
+			dano = int(dano * st.fator_fraco)
 			st.fraco = false
 			
 		Run.dbg("%s ataca o jogador com %d" % [e.name, dano])

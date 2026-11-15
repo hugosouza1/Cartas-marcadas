@@ -50,3 +50,8 @@ grow_horizontal = 2
 grow_vertical = 2
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="Intencao" type="Label" parent="VBoxContainer" unique_id=1010076045]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1

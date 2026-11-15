@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://d2o23p0r0d65p"]
+
+[ext_resource type="Texture2D" uid="uid://bx5444b6g6ftf" path="res://assets/sprites/enemy/red.png" id="1_buw6x"]
+[ext_resource type="Script" uid="uid://bum7arsxu7e2m" path="res://battle/enemy/enemy_data.gd" id="2_plv02"]
+
+[resource]
+script = ExtResource("2_plv02")
+id = &"inimigo_regen"
+nome = "Inimigo Regenerador"
+vida_max = 65
+ataque = 5
+arte = ExtResource("1_buw6x")
+tipo_sala = 2
