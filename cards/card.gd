@@ -38,8 +38,8 @@ const ICONES := {
 @onready var _visual: Control = $Visual
 @onready var _botao: Button = $Visual/Botao
 @onready var _arte: TextureRect = $Visual/Arte
-@onready var _pips: Control = $Visual/Pips
-@onready var _cantos := [$Visual/CantoSup, $Visual/CantoInf]
+@onready var _pips: Control = $Visual/Container/PipesMargin/Pips
+@onready var _cantos := [$Visual/Container/CantoSup, $Visual/Container/EspacoCantoInf/CantoInf]
 
 var dados: CardData
 var selecionada := false
@@ -69,17 +69,7 @@ func configurar(d: CardData) -> void:
 			naipe_mini.modulate = Color(1, 1, 1, 0.0)
 		else:
 			naipe_mini.modulate = Color(1, 1, 1, 1.0)
-
-	var canto_inf := $Visual/CantoInf as Control
-	canto_inf.anchor_left = 1.0
-	canto_inf.anchor_top = 1.0
-	canto_inf.anchor_right = 1.0
-	canto_inf.anchor_bottom = 1.0
-	
-	canto_inf.offset_left = 0.0
-	canto_inf.offset_top = 0.0
-	canto_inf.offset_right = 28.0
-	canto_inf.offset_bottom = 40.0
+			
 
 	var arte := _buscar_arte(d)
 	_arte.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -106,21 +96,37 @@ func _buscar_arte(d: CardData) -> Texture2D:
 func _montar_pips(valor: int, icone: Texture2D) -> void:
 	for filho in _pips.get_children():
 		filho.queue_free()
-	for pos: Vector2 in LAYOUT_PIPS.get(valor, []):
+		
+	var layout = LAYOUT_PIPS.get(valor, [])
+	if layout.is_empty():
+		return
+		
+	var tamanho_container = _pips.size
+	if tamanho_container == Vector2.ZERO:
+		tamanho_container = Vector2(58, 96)
+	
+	for pos: Vector2 in layout:
 		var pip := TextureRect.new()
 		pip.texture = icone
 		pip.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		pip.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		pip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		pip.anchor_left = pos.x
-		pip.anchor_right = pos.x
-		pip.anchor_top = pos.y
-		pip.anchor_bottom = pos.y
-		pip.offset_left = -TAM_PIP / 2
-		pip.offset_right = TAM_PIP / 2
-		pip.offset_top = -TAM_PIP / 2
-		pip.offset_bottom = TAM_PIP / 2
-		pip.pivot_offset = Vector2(TAM_PIP, TAM_PIP) / 2
+		
+		pip.custom_minimum_size = Vector2(TAM_PIP, TAM_PIP)
+		var margem_x = TAM_PIP / 2
+		var margem_y = TAM_PIP / 2
+		var posX = lerp(margem_x, tamanho_container.x - margem_x, pos.x)
+		var posY = lerp(margem_y, tamanho_container.y - margem_y, pos.y)
+		pip.position = Vector2(posX - (TAM_PIP / 2), posY - (TAM_PIP / 2))
+		#pip.anchor_left = pos.x
+		#pip.anchor_right = pos.x
+		#pip.anchor_top = pos.y
+		#pip.anchor_bottom = pos.y
+		#pip.offset_left = -TAM_PIP / 2
+		#pip.offset_right = TAM_PIP / 2
+		#pip.offset_top = -TAM_PIP / 2
+		#pip.offset_bottom = TAM_PIP / 2
+		#pip.pivot_offset = Vector2(TAM_PIP, TAM_PIP) / 2
 		
 		_pips.add_child(pip)
 

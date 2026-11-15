@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bpsv04ecq4huq"]
 
-[ext_resource type="Script" uid="uid://bo2khnbe3acbx" path="res://structure/listaEncad/slot_no.gd" id="1_ae2u4"]
+[ext_resource type="Script" uid="uid://bo2khnbe3acbx" path="res://cards/slot_no.gd" id="1_ae2u4"]
 
 [node name="SlotNo" type="Control" unique_id=1823210585]
 layout_mode = 3

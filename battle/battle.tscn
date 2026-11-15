@@ -12,6 +12,22 @@
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rxlun"]
 bg_color = Color(0.87193346, 0.396, 0.88, 1)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jpt4w"]
+bg_color = Color(1, 0, 0, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0, 0, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_s4bef"]
+bg_color = Color(0, 0, 0, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0, 0, 1)
+
 [node name="Battle" type="Control" unique_id=443625533]
 layout_mode = 3
 anchors_preset = 15
@@ -35,94 +51,6 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("4_6hnvb")
-
-[node name="Layout" type="VBoxContainer" parent="." unique_id=1397212923]
-custom_minimum_size = Vector2(20, 20)
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-offset_transform_enabled = true
-offset_transform_position = Vector2(0, -25)
-alignment = 1
-
-[node name="BarraJoker" type="HBoxContainer" parent="Layout" unique_id=856364387]
-custom_minimum_size = Vector2(20, 20)
-layout_mode = 2
-alignment = 1
-
-[node name="Arena" type="HBoxContainer" parent="Layout" unique_id=1331773676]
-layout_mode = 2
-alignment = 1
-
-[node name="Heroi" type="HBoxContainer" parent="Layout/Arena" unique_id=1256970048]
-layout_mode = 2
-
-[node name="AreaInimigos" type="HBoxContainer" parent="Layout/Arena" unique_id=1748278669]
-layout_mode = 2
-size_flags_vertical = 3
-theme_override_constants/separation = 4
-alignment = 1
-
-[node name="BotaoJogo" type="HBoxContainer" parent="Layout" unique_id=729260362]
-layout_mode = 2
-alignment = 1
-
-[node name="jogar" type="Button" parent="Layout/BotaoJogo" unique_id=1989590808]
-layout_mode = 2
-text = "Jogar"
-
-[node name="BotoesEstruturas" type="HBoxContainer" parent="Layout" unique_id=113542009]
-layout_mode = 2
-size_flags_vertical = 6
-size_flags_stretch_ratio = 0.25
-alignment = 1
-
-[node name="btnLista" type="Button" parent="Layout/BotoesEstruturas" unique_id=1508540115]
-layout_mode = 2
-text = "Lista"
-
-[node name="btnHash" type="Button" parent="Layout/BotoesEstruturas" unique_id=1292067694]
-layout_mode = 2
-text = "Hash"
-
-[node name="btnArv" type="Button" parent="Layout/BotoesEstruturas" unique_id=1237561078]
-layout_mode = 2
-text = "Arvore"
-
-[node name="btnPilha" type="Button" parent="Layout/BotoesEstruturas" unique_id=478346583]
-visible = false
-layout_mode = 2
-text = "Pilha"
-
-[node name="DeckCard" type="HBoxContainer" parent="Layout" unique_id=1762088702]
-layout_mode = 2
-size_flags_vertical = 8
-localize_numeral_system = false
-theme_override_constants/separation = 4
-alignment = 1
-
-[node name="BotoesSort" type="HBoxContainer" parent="Layout" unique_id=2058578113]
-layout_mode = 2
-size_flags_vertical = 3
-size_flags_stretch_ratio = 0.25
-alignment = 1
-
-[node name="SortSuitButton" type="Button" parent="Layout/BotoesSort" unique_id=985180131]
-z_as_relative = false
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 6
-text = "Elemento"
-
-[node name="SortValueButton" type="Button" parent="Layout/BotoesSort" unique_id=2026595996]
-z_as_relative = false
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 6
-text = "Valor"
 
 [node name="TelaFim" type="Control" parent="." unique_id=909629203]
 visible = false
@@ -157,3 +85,142 @@ grow_horizontal = 2
 grow_vertical = 0
 theme_override_styles/normal = SubResource("StyleBoxFlat_rxlun")
 text = "Jogar Novamente"
+
+[node name="BarraLateral" type="Control" parent="." unique_id=941419897]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_right = 200.0
+grow_vertical = 2
+
+[node name="JokerContainer" type="HBoxContainer" parent="BarraLateral" unique_id=856364387]
+custom_maximum_size = Vector2(-1, 100)
+clip_contents = true
+layout_mode = 1
+anchors_preset = 14
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_top = -300.0
+offset_bottom = -200.0
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 1
+
+[node name="HeroiContainer" type="CenterContainer" parent="BarraLateral" unique_id=450157068]
+custom_minimum_size = Vector2(0, 150)
+custom_maximum_size = Vector2(-1, 150)
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.083000004
+anchor_right = 0.5
+anchor_bottom = 0.083000004
+offset_left = -100.0
+offset_top = -74.700005
+offset_right = 100.0
+offset_bottom = 75.299995
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="BotoesEstruturas" type="VBoxContainer" parent="BarraLateral" unique_id=186136450]
+layout_mode = 0
+offset_top = 459.0
+offset_right = 200.0
+offset_bottom = 560.0
+size_flags_vertical = 6
+size_flags_stretch_ratio = 0.25
+alignment = 1
+
+[node name="btnLista" type="Button" parent="BarraLateral/BotoesEstruturas" unique_id=1508540115]
+layout_mode = 2
+text = "Lista"
+
+[node name="btnHash" type="Button" parent="BarraLateral/BotoesEstruturas" unique_id=1292067694]
+layout_mode = 2
+text = "Hash"
+
+[node name="btnArv" type="Button" parent="BarraLateral/BotoesEstruturas" unique_id=1237561078]
+layout_mode = 2
+text = "Arvore"
+
+[node name="Jogar" type="Button" parent="BarraLateral" unique_id=1084016403]
+layout_mode = 0
+offset_top = 572.0
+offset_right = 200.0
+offset_bottom = 603.0
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hover_color = Color(1, 0, 0, 1)
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_jpt4w")
+theme_override_styles/hover = SubResource("StyleBoxFlat_s4bef")
+text = "JOGAR"
+
+[node name="GameContainer" type="Control" parent="." unique_id=52555677]
+custom_minimum_size = Vector2(20, 20)
+anchors_preset = 0
+offset_left = 200.0
+offset_right = 1599.0
+offset_bottom = 899.0
+offset_transform_enabled = true
+
+[node name="InimigosContainer" type="HBoxContainer" parent="GameContainer" unique_id=1748278669]
+custom_minimum_size = Vector2(0, 150)
+layout_mode = 1
+anchors_preset = 14
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_top = -449.5
+offset_bottom = -299.5
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="AreaEstrutura" type="Control" parent="GameContainer" unique_id=447703576]
+custom_minimum_size = Vector2(600, 200)
+anchors_preset = 0
+offset_top = 435.0
+offset_right = 1399.0
+offset_bottom = 635.0
+size_flags_vertical = 4
+
+[node name="DeckCard" type="HBoxContainer" parent="GameContainer" unique_id=1762088702]
+custom_minimum_size = Vector2(0, 150)
+custom_maximum_size = Vector2(-1, 150)
+layout_mode = 0
+offset_top = 650.0
+offset_right = 1399.0
+offset_bottom = 800.0
+size_flags_vertical = 4
+localize_numeral_system = false
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="BotoesSort" type="HBoxContainer" parent="GameContainer" unique_id=2058578113]
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 0
+offset_top = 800.0
+offset_right = 1399.0
+offset_bottom = 850.0
+size_flags_vertical = 10
+size_flags_stretch_ratio = 0.25
+alignment = 1
+
+[node name="SortSuitButton" type="Button" parent="GameContainer/BotoesSort" unique_id=985180131]
+z_as_relative = false
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 4
+text = "Elemento"
+
+[node name="SortValueButton" type="Button" parent="GameContainer/BotoesSort" unique_id=2026595996]
+z_as_relative = false
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 6
+text = "Valor"

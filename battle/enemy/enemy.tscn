@@ -5,12 +5,11 @@
 
 [node name="Enemy" type="Control" unique_id=1893816936]
 custom_minimum_size = Vector2(120, 200)
+custom_maximum_size = Vector2(120, 200)
 layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+anchors_preset = 0
+offset_right = 120.0
+offset_bottom = 200.0
 size_flags_vertical = 4
 script = ExtResource("1_umwho")
 
@@ -31,6 +30,8 @@ expand_mode = 1
 [node name="Nome" type="Label" parent="VBoxContainer" unique_id=1935843750]
 unique_name_in_owner = true
 layout_mode = 2
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Vida" type="ProgressBar" parent="VBoxContainer" unique_id=1757075884]
 unique_name_in_owner = true
