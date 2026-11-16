@@ -340,7 +340,7 @@ func _montar_barra_jokers() -> void:
 
 func _criar_joker_ui(j: JokerData) -> Control:
 	var tooltip := "%s\n%s" % [j.nome, j.desc]
-	var tam := Vector2(80, 110)
+	var tam := Vector2(88, 110)
 
 	if j.arte:
 		var img := TextureRect.new()
@@ -355,10 +355,22 @@ func _criar_joker_ui(j: JokerData) -> Control:
 	var painel := PanelContainer.new()
 	painel.custom_minimum_size = tam
 	painel.tooltip_text = tooltip
+
+	var margem := MarginContainer.new()
+	margem.add_theme_constant_override("margin_left", 6)
+	margem.add_theme_constant_override("margin_right", 6)
+	margem.add_theme_constant_override("margin_top", 6)
+	margem.add_theme_constant_override("margin_bottom", 6)
+	painel.add_child(margem)
+
 	var lbl := Label.new()
 	lbl.text = j.nome
-	lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	painel.add_child(lbl)
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	lbl.autowrap_mode = TextServer.AUTOWRAP_WORD
+	lbl.add_theme_font_size_override("font_size", 12)
+	margem.add_child(lbl)
+
 	return painel
 
 func _aplicar_status(pedidos: Array) -> void:
