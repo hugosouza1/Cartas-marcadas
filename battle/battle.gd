@@ -378,7 +378,14 @@ func obter_alvo() -> EnemySlot:
 func aplicar_dano(alvo: Entity, tipo: CardData.Naipe, quantidade: int, ctx: Dictionary = {}) -> void:
 	if not is_instance_valid(alvo):
 		return
-	alvo.receber_dano(Entity.DamageInfo.new(tipo, maxi(quantidade, 0)), ctx)
+	var mapa_tipo := {
+		CardData.Naipe.FOGO: Entity.TipoDano.FOGO,
+		CardData.Naipe.GELO: Entity.TipoDano.GELO,
+		CardData.Naipe.VENTO: Entity.TipoDano.VENTO,
+		CardData.Naipe.RAIO: Entity.TipoDano.RAIO,
+	}
+	var tipo_dano: Entity.TipoDano = mapa_tipo.get(tipo, Entity.TipoDano.FISICO)
+	alvo.receber_dano(Entity.DamageInfo.new(tipo_dano, maxi(quantidade, 0)), ctx)
 
 func aplicar_queimadura(alvo: Entity, quantidade: int, turnos: int = 3) -> void:
 	if is_instance_valid(alvo):
