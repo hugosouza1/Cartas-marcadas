@@ -138,7 +138,6 @@ func _mudar_estrutura(nova_estrutura: StringName) -> void:
 		_view_atual.z_index = 5
 		_atualizar_view_estrutura()
 
-# Atualiza a view em tempo real conforme seleciona/desmarca as cartas na mão
 func _atualizar_view_estrutura() -> void:
 	if not is_instance_valid(_view_atual):
 		return
@@ -182,7 +181,6 @@ func _ao_confirmar_hash(arranjo_hash: Dictionary) -> void:
 		await _resolver_jogada(usadas, int(round(dano_calculado)), &"hash")
 	_finalizar_jogada(usadas)
 
-# Parte comum depois de resolver a jogada: remove cartas, compra e passa o turno.
 func _finalizar_jogada(usadas: Array[CardData]) -> void:
 	for c in _cartas.get_children():
 		if c.dados in usadas:
@@ -204,7 +202,6 @@ func _ao_alternar_carta(carta: Control, marcada: bool) -> void:
 	_atualizar_view_estrutura()
 
 func _ao_inimigo_morrer(e: Entity) -> void:
-	# O slot já limpou sua referência ao inimigo; só falta liberar o nó.
 	e.queue_free()
 	if _inimigos.obter_inimigos().is_empty():
 		_mostrar_fim(textura_vitoria, true)
@@ -376,7 +373,6 @@ func _resolver_jogada(cartas_validas: Array[CardData], poder_base: int, estrutur
 func obter_alvo() -> EnemySlot:
 	return await _inimigos.obter_alvo()
 
-# --- Aplicação de efeitos (o estado vive em Entity) ---
 func aplicar_dano(alvo: Entity, tipo: CardData.Naipe, quantidade: int, ctx: Dictionary = {}) -> void:
 	if not is_instance_valid(alvo):
 		return
