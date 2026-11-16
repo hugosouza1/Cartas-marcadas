@@ -1,6 +1,15 @@
+class_name Entity
 extends Control
 
-signal morreu(inimigo: Control)
+signal morreu(entidade: Entity)
+
+class DamageInfo:
+	var tipo: CardData.Naipe = CardData.Naipe.FOGO
+	var quantidade: int = 0
+
+	func _init(elemento: CardData.Naipe, valor: int) -> void:
+		tipo = elemento
+		quantidade = valor
 
 @onready var _nome: Label = %Nome
 @onready var _imagem: TextureRect = $VBoxContainer/Imagem
@@ -45,10 +54,11 @@ func definir_intencao(texto: String) -> void:
 	if _lbl_intencao:
 		_lbl_intencao.text = texto
 
-func receber_dano(valor: int, ctx: Dictionary = {}) -> void:
+# Aceita DamageInfo (novo) ou int (jokers antigos que chamam receber_dano(valor, ctx)).
+func receber_dano(info, ctx: Dictionary = {}) -> void:
 	if _vida <= 0:
 		return
-	var dano_final := valor
+	var dano_final: int = info.quantidade if info is DamageInfo else int(info)
 	if comportamento:
 		dano_final = comportamento.ao_receber_dano(self, dano_final, ctx)
 	if armadura > 0:
@@ -58,7 +68,7 @@ func receber_dano(valor: int, ctx: Dictionary = {}) -> void:
 	_vida = maxi(_vida - dano_final, 0)
 	_atualizar_barra()
 	if _vida == 0:
-		morreu.emit()
+		morreu.emit(self)
 
 func curar(valor: int) -> void:
 	if _vida <= 0:
@@ -66,10 +76,22 @@ func curar(valor: int) -> void:
 	_vida = mini(_vida + valor, _vida_max)
 	_atualizar_barra()
 
-# --- Métodos chamados diretamente pelos Jokers elementais ---
+func adicionar_armadura(valor: int) -> void:
+	armadura += valor
+	_atualizar_barra()
+
+func zerar_armadura() -> void:
+	armadura = 0
+	_atualizar_barra()
+
+# Métodos chamados diretamente pelos Jokers elementais
 func queimar(dano: float, turnos: int) -> void:
 	status.queima_dano = int(dano)
 	status.queima_turnos = turnos
+
+func adicionar_queimadura(dano: int, turnos: int = 3) -> void:
+	status.queima_dano += dano
+	status.queima_turnos = maxi(status.queima_turnos, turnos)
 
 func congelar(turnos: int) -> void:
 	status.congelado = maxi(status.congelado, turnos)

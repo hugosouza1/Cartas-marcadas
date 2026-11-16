@@ -1,12 +1,13 @@
+class_name Battle
 extends Control
 
 @export var cena_carta: PackedScene
-@export var cena_inimigo: PackedScene
+@export var cena_inimigo: PackedScene   # enemy.tscn (script enemy.gd / Entity) - usada para inimigos e jogador
 @export var cena_lista: PackedScene
 
 @onready var _jokers: GridContainer = $BarraLateral/JokerContainer
 @onready var _cartas: HBoxContainer = $GameContainer/DeckCard
-@onready var _inimigos: HBoxContainer = $GameContainer/InimigosContainer
+@onready var _inimigos: EnemyContainer = $GameContainer/InimigosContainer
 @onready var _area_estrutura: Control = $GameContainer/AreaEstrutura
 @onready var _area_jogador: CenterContainer = $BarraLateral/HeroiContainer
 @onready var _tela_fim: Control = $TelaFim
@@ -20,7 +21,8 @@ extends Control
 
 var _terminou := false
 var _venceu := false
-var _jogador
+var _resolvendo := false   # impede nova jogada enquanto espera o clique no alvo
+var _jogador: Entity
 
 const TAM_MAO := 8
 const MODULO_BASE := 12
@@ -43,18 +45,18 @@ const NOMES_NAIPE := {
 
 func _ready() -> void:
 	Run.iniciar_fase()
-	
+
 	if Run.dinheiro == 0:
 		Run.dinheiro = 100
-		
+
 	if Run.slots.is_empty():
 		Run.equipar(JokersDB.get_joker(&"zero_absoluto"))
 		Run.equipar(JokersDB.get_joker(&"ciclone"))
 		Run.equipar(JokersDB.get_joker(&"overclock_nucleo"))
 		Run.equipar(JokersDB.get_joker(&"sobrecarga_tensao"))
-	
+
 	_montar_barra_jokers()
-	
+
 	var p: Dictionary = Run.params_batalha
 	if p.is_empty():  # permite rodar a batalha direto com F6
 		p = {"vida_inimigo": 30, "inimigos": 1, "recompensa": 10}
@@ -63,14 +65,14 @@ func _ready() -> void:
 	_baralho.shuffle()
 	_comprar(TAM_MAO)
 
-	_jogador = cena_inimigo.instantiate()
+	_jogador = cena_inimigo.instantiate() as Entity
 	_area_jogador.add_child(_jogador)
 	_jogador.configurar("Jogador", 50, textura_jogador)
 	_jogador.definir_intencao("")
 	_jogador.morreu.connect(_ao_jogador_morrer)
 
 	$TelaFim/BtnReiniciar.pressed.connect(_ao_apertar_fim)
-	
+
 	if _jogar_btn:
 		_jogar_btn.pressed.connect(_ao_apertar_jogar)
 
@@ -80,7 +82,7 @@ func _ready() -> void:
 	$BarraLateral/BotoesEstruturas/btnHash.pressed.connect(func(): _mudar_estrutura(&"hash"))
 	$GameContainer/BotoesSort/SortSuitButton.pressed.connect(_on_sort_suit_pressed)
 	$GameContainer/BotoesSort/SortValueButton.pressed.connect(_on_sort_value_pressed)
-	
+
 	_mudar_estrutura(&"lista")
 
 func _instanciar_inimigos(p: Dictionary) -> void:
@@ -93,45 +95,54 @@ func _instanciar_inimigos(p: Dictionary) -> void:
 		candidatos.assign(EnemiesDB.todos())
 
 	for i in range(p["inimigos"]):
-		var e = cena_inimigo.instantiate()
-		_inimigos.add_child(e)
+		var e := cena_inimigo.instantiate() as Entity
+
+		# O slot adiciona o inimigo na árvore; só depois dá para configurar (@onready).
+		if not _inimigos.adicionar_inimigo(e):
+			e.queue_free()
+			push_warning("Não foi possível adicionar o inimigo: limite de slots atingido.")
+			break
+
 		if not candidatos.is_empty():
 			var escolhido: EnemyData = candidatos.pick_random()
 			e.configurar_com_dados(escolhido)
 		else:
 			e.configurar("Inimigo %d" % (i + 1), p["vida_inimigo"])
 			e.definir_intencao("Atacar (%d)" % e.ataque)
-		e.morreu.connect(_ao_inimigo_morrer.bind(e))
+
+		# Conectado depois do slot (que limpa a referência primeiro).
+		e.morreu.connect(_ao_inimigo_morrer)
 
 func _mudar_estrutura(nova_estrutura: StringName) -> void:
 	if _estrutura_atual == nova_estrutura and _view_atual != null:
 		return
-		
+
 	_estrutura_atual = nova_estrutura
-	
+
 	if is_instance_valid(_view_atual):
 		_view_atual.queue_free()
 		_view_atual = null
-		
+
 	if _estrutura_atual == &"lista":
 		_view_atual = cena_lista.instantiate()
 		if _view_atual.has_signal("concluida"):
 			_view_atual.concluida.connect(_ao_confirmar_lista)
-			
+
 	elif _estrutura_atual == &"hash":
 		_view_atual = preload("res://structure/hash/hash_view.tscn").instantiate()
 		if _view_atual.has_signal("concluida"):
 			_view_atual.concluida.connect(_ao_confirmar_hash)
-		
+
 	if is_instance_valid(_view_atual):
 		_area_estrutura.add_child(_view_atual)
 		_view_atual.z_index = 5
 		_atualizar_view_estrutura()
 
+# Atualiza a view em tempo real conforme seleciona/desmarca as cartas na mão
 func _atualizar_view_estrutura() -> void:
 	if not is_instance_valid(_view_atual):
 		return
-		
+
 	if _estrutura_atual == &"lista":
 		if _view_atual.has_method("_abrir"):
 			_view_atual._abrir(_selecionadas)
@@ -140,24 +151,20 @@ func _atualizar_view_estrutura() -> void:
 			_view_atual._abrir(Run.modulo(MODULO_BASE), _selecionadas)
 
 func _ao_confirmar_lista(arranjo: Array) -> void:
-	if _terminou or arranjo.is_empty():
+	if _terminou or _resolvendo or arranjo.is_empty():
 		return
+	_resolvendo = true
 
-	var dano_calculado = ListaEncadeada.calcular(arranjo)
-	_resolver_jogada(arranjo, dano_calculado, &"lista")
+	# Cópia: _selecionadas pode mudar enquanto esperamos o clique no alvo.
+	var cartas_validas: Array[CardData] = []
+	cartas_validas.assign(arranjo)
 
-	for c in _cartas.get_children():
-		if c.dados in arranjo:
-			c.queue_free()
-			
-	var qtd = arranjo.size()
-	_selecionadas.clear()
-	_atualizar_view_estrutura()
-	_comprar(qtd)
-	_turno_inimigos()
+	var dano_calculado := ListaEncadeada.calcular(cartas_validas)
+	await _resolver_jogada(cartas_validas, dano_calculado, &"lista")
+	_finalizar_jogada(cartas_validas)
 
 func _ao_confirmar_hash(arranjo_hash: Dictionary) -> void:
-	if _terminou or arranjo_hash.is_empty():
+	if _terminou or _resolvendo or arranjo_hash.is_empty():
 		return
 
 	var usadas: Array[CardData] = []
@@ -166,38 +173,43 @@ func _ao_confirmar_hash(arranjo_hash: Dictionary) -> void:
 
 	if usadas.is_empty():
 		return
+	_resolvendo = true
 
 	var resultado = HashCalc.calcular(arranjo_hash)
 	var dano_calculado = resultado.get("dano_total", 0)
 
 	if dano_calculado > 0:
-		_resolver_jogada(usadas, dano_calculado, &"hash")
+		await _resolver_jogada(usadas, int(round(dano_calculado)), &"hash")
+	_finalizar_jogada(usadas)
 
+# Parte comum depois de resolver a jogada: remove cartas, compra e passa o turno.
+func _finalizar_jogada(usadas: Array[CardData]) -> void:
 	for c in _cartas.get_children():
 		if c.dados in usadas:
 			c.queue_free()
-			
-	var qtd = usadas.size()
+
+	var qtd := usadas.size()
 	_selecionadas.clear()
 	_atualizar_view_estrutura()
 	_comprar(qtd)
 	_turno_inimigos()
+	_resolvendo = false
 
 func _ao_alternar_carta(carta: Control, marcada: bool) -> void:
 	if marcada:
 		_selecionadas.append(carta.dados)
 	else:
 		_selecionadas.erase(carta.dados)
-		
+
 	_atualizar_view_estrutura()
 
-func _ao_inimigo_morrer(e: Node) -> void:
-	_inimigos.remove_child(e)
+func _ao_inimigo_morrer(e: Entity) -> void:
+	# O slot já limpou sua referência ao inimigo; só falta liberar o nó.
 	e.queue_free()
-	if _inimigos.get_child_count() == 0:
+	if _inimigos.obter_inimigos().is_empty():
 		_mostrar_fim(textura_vitoria, true)
 
-func _ao_jogador_morrer() -> void:
+func _ao_jogador_morrer(_e: Entity = null) -> void:
 	_mostrar_fim(textura_derrota, false)
 
 func _mostrar_fim(textura: Texture2D, venceu: bool) -> void:
@@ -216,7 +228,8 @@ func _ao_apertar_descartar() -> void:
 	if _terminou or _selecionadas.is_empty():
 		return
 	var descartadas := _selecionadas.duplicate()
-	var alvo = _inimigos.get_child(0) if _inimigos.get_child_count() > 0 else null
+	var inimigos := _inimigos.obter_inimigos()
+	var alvo: Entity = inimigos[0] if not inimigos.is_empty() else null
 	Run.descartou(descartadas, {"inimigo": alvo})
 	for c in _cartas.get_children():
 		if c.dados in descartadas:
@@ -224,18 +237,18 @@ func _ao_apertar_descartar() -> void:
 	_selecionadas.clear()
 	_atualizar_view_estrutura()
 	_comprar(descartadas.size())
-	
+
 func _ao_apertar_jogar() -> void:
-	if _terminou or _selecionadas.is_empty():
+	if _terminou or _resolvendo or _selecionadas.is_empty():
 		return
 	match _estrutura_atual:
 		&"lista":
 			var arranjo = _selecionadas.duplicate()
-			_ao_confirmar_lista(arranjo)
-			
+			await _ao_confirmar_lista(arranjo)
+
 		&"hash":
 			var arranjo = _view_atual._obter_arranjo()
-			_ao_confirmar_hash(arranjo)
+			await _ao_confirmar_hash(arranjo)
 
 func _on_sort_suit_pressed() -> void:
 	_sort_hand(func(a, b):
@@ -272,56 +285,128 @@ func _criar_baralho() -> Array[CardData]:
 	for naipe in CardData.Naipe.values():
 		for valor in range(1, 14):
 			var d := CardData.new()
-			d.valor = valor 
+			d.valor = valor
 			d.naipe = naipe
 			b.append(d)
 	return b
 
-func _resolver_jogada(usadas: Array, dano_base: int, estrutura: StringName) -> void:
+func _resolver_jogada(cartas_validas: Array[CardData], poder_base: int, estrutura: StringName) -> void:
 	_maos_jogadas += 1
 
 	var ctx := {
 		"batalha": self,
 		"jogador": _jogador,
 		"estrutura": estrutura,
-		"valores": usadas.map(func(c): return c.valor),
-		"mao_restante": _mao_restante(usadas),
+		"valores": cartas_validas.map(func(c): return c.valor),
+		"mao_restante": _mao_restante(cartas_validas),
 		"maos_jogadas": _maos_jogadas,
 		"eh_chefe": Run.tipo_batalha == NoMapa.Tipo.BOSS,
 		"status": [],
 	}
 
 	Run.jogou_mao(ctx)
-	var dano := int(round(Run.dano_bruto(dano_base, ctx)))
-	ctx["dano_bruto"] = dano
-	var naipe := _naipe_puro(usadas)
-	
-	Run.dbg("jogada %s | cartas=%d | base=%d | final=%d | naipe_puro=%s" % [estrutura, usadas.size(), dano_base, dano, naipe])
+	var poder := int(round(Run.dano_bruto(poder_base, ctx)))
+	ctx["dano_bruto"] = poder
+	var naipe := _naipe_puro(cartas_validas)
 
-	for e in _inimigos.get_children():
-		var antes = e._vida
-		ctx["inimigo"] = e
-		e.receber_dano(dano, ctx)
-		Run.dbg("%s levou %d (vida %d -> %d)" % [e.name, dano, antes, e._vida])
+	Run.dbg("jogada %s | cartas=%d | poder_base=%d | poder=%d | naipe_puro=%s" % [estrutura, cartas_validas.size(), poder_base, poder, naipe])
+
+	# Cada carta contribui diretamente para o efeito do seu elemento.
+	var contagem := {
+		CardData.Naipe.FOGO: 0,
+		CardData.Naipe.GELO: 0,
+		CardData.Naipe.VENTO: 0,
+		CardData.Naipe.RAIO: 0,
+	}
+	for carta in cartas_validas:
+		contagem[carta.naipe] += 1
+
+	var fogo: int = contagem[CardData.Naipe.FOGO]
+	var gelo: int = contagem[CardData.Naipe.GELO]
+	var vento: int = contagem[CardData.Naipe.VENTO]
+	var raio: int = contagem[CardData.Naipe.RAIO]
+
+	var elemento_dominante = null
+	var maior_contagem := -1
+	for elemento in contagem:
+		if contagem[elemento] > maior_contagem:
+			maior_contagem = contagem[elemento]
+			elemento_dominante = elemento
+
+	var quantidade_acertos := maxi(1, vento)
+	var multiplicador := 1.0 + (0.10 * vento) + (0.20 * raio)
+	var dano_por_acerto := int(round((poder * multiplicador) / quantidade_acertos))
+
+	for indice in range(quantidade_acertos):
+		var zona: EnemySlot = await obter_alvo()
+		if zona == null:
+			break
+		var alvo := zona.obter_inimigo()
+		if alvo == null:
+			continue
+
+		ctx["inimigo"] = alvo
+		var antes := alvo._vida
+		aplicar_dano(alvo, elemento_dominante, dano_por_acerto, ctx)
+
+		if fogo > 0:
+			aplicar_queimadura(alvo, 3 * fogo)
+		if gelo > 0:
+			aplicar_armadura(_jogador, 3 * gelo)
+
+		Run.dbg("%s levou %d (vida %d -> %d) | queimadura +%d | armadura +%d" % [
+			alvo.name, dano_por_acerto, antes, alvo._vida, 3 * fogo, 3 * gelo
+		])
+
 		if naipe != &"":
 			Run.mao_pura(naipe, ctx)
-		if is_instance_valid(e) and e._vida > 0 \
-				and Run.inimigo_executado(e._vida, e._vida_max, ctx):
-			e.receber_dano(e._vida)   # BSOD
-			
-		_aplicar_status(ctx["status"])
-		if is_instance_valid(e) and e.comportamento:
+		if is_instance_valid(alvo) and alvo._vida > 0 \
+				and Run.inimigo_executado(alvo._vida, alvo._vida_max, ctx):
+			aplicar_dano(alvo, CardData.Naipe.FOGO, alvo._vida)   # BSOD
+
+	_aplicar_status(ctx["status"])
+
+	for e in _inimigos.obter_inimigos():
+		if e.comportamento:
+			ctx["inimigo"] = e
 			e.comportamento.ao_fim_jogada_jogador(e, ctx)
 
 	_turnos_sem_ataque += ctx.get("turnos_sem_ataque", 0)
+
+func obter_alvo() -> EnemySlot:
+	return await _inimigos.obter_alvo()
+
+# --- Aplicação de efeitos (o estado vive em Entity) ---
+func aplicar_dano(alvo: Entity, tipo: CardData.Naipe, quantidade: int, ctx: Dictionary = {}) -> void:
+	if not is_instance_valid(alvo):
+		return
+	alvo.receber_dano(Entity.DamageInfo.new(tipo, maxi(quantidade, 0)), ctx)
+
+func aplicar_queimadura(alvo: Entity, quantidade: int, turnos: int = 3) -> void:
+	if is_instance_valid(alvo):
+		alvo.adicionar_queimadura(quantidade, turnos)
+
+func aplicar_armadura(alvo: Entity, quantidade: int) -> void:
+	if is_instance_valid(alvo):
+		alvo.adicionar_armadura(quantidade)
+
+func aplicar_congelamento(alvo: Entity, turnos: int = 1) -> void:
+	if is_instance_valid(alvo):
+		alvo.congelar(turnos)
+
+func aplicar_atraso(alvo: Entity, rodadas: int = 1) -> void:
+	if is_instance_valid(alvo):
+		alvo.atrasar_ataque(rodadas)
+
+func aplicar_enfraquecimento(alvo: Entity, fator: float = 0.5) -> void:
+	if is_instance_valid(alvo):
+		alvo.enfraquecer_proximo_ataque(fator)
 
 func _mao_restante(usadas: Array) -> Array:
 	return _cartas.get_children().filter(func(c): return not (c.dados in usadas))
 
 func _naipe_puro(cartas: Array) -> StringName:
 	if cartas.size() < 3:
-		return &""
-	if cartas.is_empty():
 		return &""
 	var n = cartas[0].naipe
 	for c in cartas:
@@ -377,7 +462,7 @@ func _aplicar_status(pedidos: Array) -> void:
 	for p in pedidos:
 		Run.dbg("aplicando %s em %s" % [p["tipo"], p["alvo"]])
 		var e = p["alvo"]
-		if not is_instance_valid(e) or e.get_parent() != _inimigos:
+		if not is_instance_valid(e) or not _inimigos.obter_inimigos().has(e):
 			continue
 		var d: Dictionary = p["dados"]
 		match p["tipo"]:
@@ -391,25 +476,25 @@ func _aplicar_status(pedidos: Array) -> void:
 				e.queimar(d.get("dano", 5), d.get("turnos", 3))
 
 func _aplicar_queimaduras() -> void:
-	for e in _inimigos.get_children():
+	for e in _inimigos.obter_inimigos():
 		if e.status.queima_turnos > 0:
 			e.status.queima_turnos -= 1
-			e.receber_dano(e.status.queima_dano)
+			aplicar_dano(e, CardData.Naipe.FOGO, e.status.queima_dano)
 
 func _turno_inimigos() -> void:
 	if _terminou:
 		return
-	
+
 	_aplicar_queimaduras()
-	
+
 	if _terminou:
 		return
-		
+
 	if _turnos_sem_ataque > 0:
 		Run.dbg("rodada pulada (sem ataque), restam %d" % _turnos_sem_ataque)
 		_turnos_sem_ataque -= 1
 		return
-		
+
 	var ctx := {
 		"batalha": self,
 		"jogador": _jogador,
@@ -418,27 +503,30 @@ func _turno_inimigos() -> void:
 	if not Run.inimigo_pode_atacar(ctx):
 		_turnos_sem_ataque = ctx.get("turnos_seguidos", 1) - 1
 		return
-		
-	for e in _inimigos.get_children():
+
+	for e in _inimigos.obter_inimigos():
 		var st: Dictionary = e.status
 		Run.dbg("%s status: %s" % [e.name, st])
-		
+
 		if st.congelado > 0:
 			Run.dbg("%s congelado, não ataca" % e.name)
 			st.congelado -= 1
 			continue
-			
+
 		if st.atraso > 0:
 			st.atraso -= 1
 			continue
-			
+
 		if e.comportamento and not e.comportamento.ao_agir(e, _jogador, ctx):
 			continue
-			
+
 		var dano: int = e.ataque
 		if st.fraco:
 			dano = int(dano * st.fator_fraco)
 			st.fraco = false
-			
+
 		Run.dbg("%s ataca o jogador com %d" % [e.name, dano])
-		_jogador.receber_dano(dano)
+		aplicar_dano(_jogador, CardData.Naipe.FOGO, dano)
+
+	# A armadura do jogador dura só até o fim do turno dos inimigos.
+	_jogador.zerar_armadura()

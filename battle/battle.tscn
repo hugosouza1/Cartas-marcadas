@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://b2mor4yvaxyfp"]
 
 [ext_resource type="Script" uid="uid://bj03u3tdnnyav" path="res://battle/battle.gd" id="1_tiqy5"]
+[ext_resource type="Script" path="res://battle/enemyContainer/enemy_container.gd" id="8_enemy"]
 [ext_resource type="PackedScene" uid="uid://8reojybbsmly" path="res://cards/card.tscn" id="2_qubjc"]
 [ext_resource type="PackedScene" uid="uid://dk2xbapyseb5g" path="res://structure/listaEncad/lista_view.tscn" id="3_6hnvb"]
 [ext_resource type="PackedScene" uid="uid://wcbqvdk0fuip" path="res://battle/enemy/enemy.tscn" id="3_qubjc"]
@@ -167,6 +168,7 @@ offset_bottom = 899.0
 offset_transform_enabled = true
 
 [node name="InimigosContainer" type="HBoxContainer" parent="GameContainer" unique_id=1748278669]
+script = ExtResource("8_enemy")
 custom_minimum_size = Vector2(0, 230)
 layout_mode = 1
 anchors_preset = 14
