@@ -61,10 +61,10 @@ theme_override_constants/margin_bottom = 2
 
 [node name="PipesMargin" type="MarginContainer" parent="Visual/Container" unique_id=394456559]
 layout_mode = 2
-theme_override_constants/margin_left = 10
-theme_override_constants/margin_top = 5
-theme_override_constants/margin_right = 10
-theme_override_constants/margin_bottom = 5
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 10
 
 [node name="Pips" type="Control" parent="Visual/Container/PipesMargin" unique_id=263316441]
 layout_mode = 2
@@ -88,7 +88,7 @@ custom_minimum_size = Vector2(16, 16)
 layout_mode = 2
 
 [node name="EspacoCantoInf" type="Control" parent="Visual/Container" unique_id=1160034540]
-custom_minimum_size = Vector2(20, 20)
+custom_minimum_size = Vector2(26, 38)
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 8

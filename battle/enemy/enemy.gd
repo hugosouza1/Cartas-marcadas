@@ -1,6 +1,23 @@
+class_name Entity
 extends Control
 
-signal morreu(inimigo: Control)
+signal morreu(entidade: Entity)
+
+class DamageInfo:
+	var tipo: TipoDano = TipoDano.FISICO
+	var quantidade: int = 0
+
+	func _init(elemento: TipoDano, valor: int) -> void:
+		tipo = elemento
+		quantidade = valor
+		
+enum TipoDano {
+	FOGO,
+	GELO,
+	VENTO,
+	RAIO,
+	FISICO
+}
 
 @onready var _nome: Label = %Nome
 @onready var _imagem: TextureRect = $VBoxContainer/Imagem
@@ -16,7 +33,6 @@ var ataque := 2
 var armadura := 0
 var turno_atual := 0
 
-# Dicionário de status integrado (compatível com os Jokers elementais)
 var status := {
 	"congelado": 0,
 	"atraso": 0,
@@ -25,6 +41,30 @@ var status := {
 	"queima_dano": 0,
 	"queima_turnos": 0,
 }
+
+var resistencia_fogo := 1.0
+var resistencia_gelo := 1.0
+var resistencia_vento := 1.0
+var resistencia_raio := 1.0
+
+
+
+func _ready() -> void:
+	_estilizar_barra()
+
+func _estilizar_barra() -> void:
+	var fundo := StyleBoxFlat.new()
+	fundo.bg_color = Color(0.12, 0.12, 0.16, 0.85)
+	fundo.set_corner_radius_all(4)
+	fundo.set_border_width_all(1)
+	fundo.border_color = Color(0, 0, 0, 0.9)
+
+	var preenchimento := StyleBoxFlat.new()
+	preenchimento.bg_color = Color(0.85, 0.18, 0.22, 1.0)
+	preenchimento.set_corner_radius_all(4)
+
+	_barra.add_theme_stylebox_override("background", fundo)
+	_barra.add_theme_stylebox_override("fill", preenchimento)
 
 func configurar_com_dados(d: EnemyData, mult_vida: float = 1.0) -> void:
 	dados = d
@@ -45,31 +85,109 @@ func definir_intencao(texto: String) -> void:
 	if _lbl_intencao:
 		_lbl_intencao.text = texto
 
-func receber_dano(valor: int, ctx: Dictionary = {}) -> void:
+func receber_dano(info, ctx: Dictionary = {}) -> void:
 	if _vida <= 0:
 		return
-	var dano_final := valor
+	var dano_final: int = info.quantidade if info is DamageInfo else int(info)
 	if comportamento:
 		dano_final = comportamento.ao_receber_dano(self, dano_final, ctx)
-	if armadura > 0:
-		var absorvido := mini(armadura, dano_final)
+
+	
+	var tipo_dano: TipoDano = info.tipo if info is DamageInfo else TipoDano.FISICO
+	
+	match tipo_dano:
+		TipoDano.FOGO:
+			dano_final = dano_final * resistencia_fogo
+		TipoDano.GELO:
+			dano_final = dano_final * resistencia_gelo
+		TipoDano.VENTO:
+			dano_final = dano_final * resistencia_vento
+		TipoDano.RAIO:
+			dano_final = dano_final * resistencia_raio
+			
+						
+	var absorvido := 0
+	if armadura > 0 && tipo_dano != TipoDano.VENTO:
+		absorvido = mini(armadura, dano_final)
 		armadura -= absorvido
 		dano_final -= absorvido
+
 	_vida = maxi(_vida - dano_final, 0)
 	_atualizar_barra()
+
+	if dano_final > 0:
+		_animar_impacto(Color(1.0, 0.25, 0.25))
+		_mostrar_texto_flutuante("-%d" % dano_final, Color(1.0, 0.3, 0.3))
+	elif absorvido > 0:
+		_animar_impacto(Color(0.4, 0.8, 1.0))
+		_mostrar_texto_flutuante("Bloqueado!", Color(0.5, 0.85, 1.0))
+
 	if _vida == 0:
-		morreu.emit()
+		morreu.emit(self)
 
 func curar(valor: int) -> void:
-	if _vida <= 0:
+	if _vida <= 0 or valor <= 0:
 		return
 	_vida = mini(_vida + valor, _vida_max)
 	_atualizar_barra()
+	_animar_impacto(Color(0.35, 1.0, 0.45))
+	_mostrar_texto_flutuante("+%d" % valor, Color(0.4, 1.0, 0.5))
 
-# --- Métodos chamados diretamente pelos Jokers elementais ---
+func adicionar_armadura(valor: int) -> void:
+	if valor <= 0:
+		return
+	armadura += valor
+	_atualizar_barra()
+	_mostrar_texto_flutuante("+%d Escudo" % valor, Color(0.45, 0.85, 1.0))
+
+func zerar_armadura() -> void:
+	armadura = 0
+	_atualizar_barra()
+
+func animar_ataque(direcao_y: float = 22.0) -> void:
+	if not is_instance_valid(_imagem):
+		return
+	var pos_original := _imagem.position
+	var tw := create_tween()
+	tw.tween_property(_imagem, "position:y", pos_original.y + direcao_y, 0.10).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(_imagem, "position:y", pos_original.y, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+
+func _animar_impacto(cor_flash: Color) -> void:
+	if not is_instance_valid(_imagem):
+		return
+	var pos_original := _imagem.position
+	var tw := create_tween()
+	tw.tween_property(_imagem, "modulate", cor_flash, 0.06)
+	tw.parallel().tween_property(_imagem, "position:x", pos_original.x - 6.0, 0.05)
+	tw.tween_property(_imagem, "position:x", pos_original.x + 6.0, 0.06)
+	tw.tween_property(_imagem, "position:x", pos_original.x, 0.05)
+	tw.parallel().tween_property(_imagem, "modulate", Color.WHITE, 0.14)
+
+func _mostrar_texto_flutuante(texto: String, cor: Color) -> void:
+	var lbl := Label.new()
+	lbl.text = texto
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.add_theme_font_size_override("font_size", 18)
+	lbl.add_theme_color_override("font_color", cor)
+	lbl.add_theme_color_override("font_outline_color", Color.BLACK)
+	lbl.add_theme_constant_override("outline_size", 4)
+	lbl.z_index = 20
+	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(lbl)
+
+	lbl.position = Vector2(size.x * 0.5 - 45.0, 12.0)
+	var tw := create_tween()
+	tw.tween_property(lbl, "position:y", lbl.position.y - 38.0, 0.65).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(lbl, "modulate:a", 0.0, 0.65).set_delay(0.15)
+	tw.tween_callback(lbl.queue_free)
+
 func queimar(dano: float, turnos: int) -> void:
 	status.queima_dano = int(dano)
 	status.queima_turnos = turnos
+
+func adicionar_queimadura(dano: int, turnos: int = 3) -> void:
+	status.queima_dano += dano
+	status.queima_turnos = maxi(status.queima_turnos, turnos)
 
 func congelar(turnos: int) -> void:
 	status.congelado = maxi(status.congelado, turnos)
