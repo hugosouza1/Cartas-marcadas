@@ -59,7 +59,7 @@ func _ready() -> void:
 
 	var p: Dictionary = Run.params_batalha
 	if p.is_empty():  # permite rodar a batalha direto com F6
-		p = {"vida_inimigo": 30, "inimigos": 1, "recompensa": 10}
+		p = {"vida_inimigo": 30, "inimigos": 3, "recompensa": 10}
 
 	_baralho = _criar_baralho()
 	_baralho.shuffle()
@@ -83,6 +83,7 @@ func _ready() -> void:
 	$GameContainer/BotoesSort/SortSuitButton.pressed.connect(_on_sort_suit_pressed)
 	$GameContainer/BotoesSort/SortValueButton.pressed.connect(_on_sort_value_pressed)
 
+	_aplicar_estilo_ui()
 	_mudar_estrutura(&"lista")
 
 func _instanciar_inimigos(p: Dictionary) -> void:
@@ -118,6 +119,7 @@ func _mudar_estrutura(nova_estrutura: StringName) -> void:
 		return
 
 	_estrutura_atual = nova_estrutura
+	_atualizar_destaque_estrutura()
 
 	if is_instance_valid(_view_atual):
 		_view_atual.queue_free()
@@ -436,6 +438,13 @@ func _criar_joker_ui(j: JokerData) -> Control:
 	var painel := PanelContainer.new()
 	painel.custom_minimum_size = tam
 	painel.tooltip_text = tooltip
+	
+	var estilo_joker := StyleBoxFlat.new()
+	estilo_joker.bg_color = Color(0.10, 0.13, 0.20, 0.90)
+	estilo_joker.border_color = Color(0.85, 0.70, 0.30, 0.85)
+	estilo_joker.set_border_width_all(2)
+	estilo_joker.set_corner_radius_all(8)
+	painel.add_theme_stylebox_override("panel", estilo_joker)
 
 	var margem := MarginContainer.new()
 	margem.add_theme_constant_override("margin_left", 6)
@@ -526,3 +535,68 @@ func _turno_inimigos() -> void:
 
 	# A armadura do jogador dura só até o fim do turno dos inimigos.
 	_jogador.zerar_armadura()
+	
+func _aplicar_estilo_ui() -> void:
+	var estilo_btn_normal := StyleBoxFlat.new()
+	estilo_btn_normal.bg_color = Color(0.12, 0.16, 0.24, 0.88)
+	estilo_btn_normal.border_color = Color(0.45, 0.62, 0.85, 0.7)
+	estilo_btn_normal.set_border_width_all(2)
+	estilo_btn_normal.set_corner_radius_all(6)
+	estilo_btn_normal.content_margin_left = 10
+	estilo_btn_normal.content_margin_right = 10
+	estilo_btn_normal.content_margin_top = 6
+	estilo_btn_normal.content_margin_bottom = 6
+
+	var estilo_btn_hover := estilo_btn_normal.duplicate()
+	estilo_btn_hover.bg_color = Color(0.20, 0.28, 0.42, 0.95)
+	estilo_btn_hover.border_color = Color(0.75, 0.88, 1.0, 1.0)
+
+	var estilo_btn_pressed := estilo_btn_normal.duplicate()
+	estilo_btn_pressed.bg_color = Color(0.08, 0.11, 0.18, 1.0)
+
+	var botoes: Array[Button] = [
+		$BarraLateral/BotoesEstruturas/btnLista,
+		$BarraLateral/BotoesEstruturas/btnHash,
+		$GameContainer/BotoesSort/SortSuitButton,
+		$GameContainer/BotoesSort/SortValueButton,
+	]
+
+	for btn in botoes:
+		if is_instance_valid(btn):
+			btn.add_theme_stylebox_override("normal", estilo_btn_normal)
+			btn.add_theme_stylebox_override("hover", estilo_btn_hover)
+			btn.add_theme_stylebox_override("pressed", estilo_btn_pressed)
+			btn.add_theme_color_override("font_color", Color(0.95, 0.97, 1.0))
+
+	# Destaque mais vibrante para o botão JOGAR
+	if is_instance_valid(_jogar_btn):
+		var estilo_jogar := StyleBoxFlat.new()
+		estilo_jogar.bg_color = Color(0.85, 0.16, 0.22, 0.95)
+		estilo_jogar.border_color = Color(1.0, 0.85, 0.4, 0.9)
+		estilo_jogar.set_border_width_all(2)
+		estilo_jogar.set_corner_radius_all(8)
+
+		var estilo_jogar_hover := estilo_jogar.duplicate()
+		estilo_jogar_hover.bg_color = Color(0.98, 0.24, 0.30, 1.0)
+		estilo_jogar_hover.border_color = Color.WHITE
+
+		_jogar_btn.add_theme_stylebox_override("normal", estilo_jogar)
+		_jogar_btn.add_theme_stylebox_override("hover", estilo_jogar_hover)
+		_jogar_btn.add_theme_color_override("font_color", Color.WHITE)
+		_jogar_btn.add_theme_color_override("font_hover_color", Color.WHITE)
+
+func _atualizar_destaque_estrutura() -> void:
+	var btn_lista: Button = $BarraLateral/BotoesEstruturas/btnLista
+	var btn_hash: Button = $BarraLateral/BotoesEstruturas/btnHash
+
+	var estilo_ativo := StyleBoxFlat.new()
+	estilo_ativo.bg_color = Color(0.18, 0.45, 0.78, 0.95)
+	estilo_ativo.border_color = Color(0.4, 0.9, 1.0, 1.0)
+	estilo_ativo.set_border_width_all(2)
+	estilo_ativo.set_corner_radius_all(6)
+
+	_aplicar_estilo_ui()
+	if _estrutura_atual == &"lista":
+		btn_lista.add_theme_stylebox_override("normal", estilo_ativo)
+	elif _estrutura_atual == &"hash":
+		btn_hash.add_theme_stylebox_override("normal", estilo_ativo)
