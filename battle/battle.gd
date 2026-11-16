@@ -192,7 +192,7 @@ func _finalizar_jogada(usadas: Array[CardData]) -> void:
 	_selecionadas.clear()
 	_atualizar_view_estrutura()
 	_comprar(qtd)
-	_turno_inimigos()
+	await _turno_inimigos()
 	_resolvendo = false
 
 func _ao_alternar_carta(carta: Control, marcada: bool) -> void:
@@ -531,7 +531,10 @@ func _turno_inimigos() -> void:
 			st.fraco = false
 
 		Run.dbg("%s ataca o jogador com %d" % [e.name, dano])
+		e.animar_ataque(22.0)
+		await get_tree().create_timer(0.15).timeout
 		aplicar_dano(_jogador, CardData.Naipe.FOGO, dano)
+		await get_tree().create_timer(0.20).timeout
 
 	# A armadura do jogador dura só até o fim do turno dos inimigos.
 	_jogador.zerar_armadura()
