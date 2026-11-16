@@ -48,14 +48,14 @@ func obter_alvo() -> EnemySlot:
 		return null
 
 	selecionando = true
+	for zona in _zonas:
+		zona.definir_selecionavel(true)
 
 	var zona: EnemySlot = await alvo_selecionado
 
-	print("1. Sinal recebido")
 	selecionando = false
-
-	print("2. Selecionando desativado")
-	print("3. Retornando zona: ", zona)
+	for z in _zonas:
+		z.definir_selecionavel(false)
 
 	return zona
 

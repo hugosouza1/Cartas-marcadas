@@ -1,4 +1,3 @@
-
 class_name EnemySlot
 extends PanelContainer
 
@@ -11,6 +10,9 @@ var inimigo: Entity = null
 
 var _estilo_normal: StyleBoxFlat
 var _estilo_hover: StyleBoxFlat
+var _estilo_alvo: StyleBoxFlat
+var _selecionavel := false
+var _tween_alvo: Tween
 
 
 func _ready() -> void:
@@ -37,17 +39,38 @@ func _criar_estilos() -> void:
 	_estilo_hover.border_color = Color(1.0, 0.2, 0.2, 0.85)
 	_estilo_hover.set_corner_radius_all(8)
 
+	_estilo_alvo = StyleBoxFlat.new()
+	_estilo_alvo.bg_color = Color(0.85, 0.65, 0.10, 0.22)
+	_estilo_alvo.set_border_width_all(2)
+	_estilo_alvo.border_color = Color(1.0, 0.85, 0.25, 0.95)
+	_estilo_alvo.set_corner_radius_all(8)
+
 	add_theme_stylebox_override("panel", _estilo_normal)
 	_vazio.modulate.a = 0.25
 
 
 func _ao_mouse_entrar() -> void:
-	print("Mouse entrou na zona: ", name)
-	add_theme_stylebox_override("panel", _estilo_hover)
+	if esta_ocupado():
+		add_theme_stylebox_override("panel", _estilo_hover)
 
 
 func _ao_mouse_sair() -> void:
-	add_theme_stylebox_override("panel", _estilo_normal)
+	add_theme_stylebox_override("panel", _estilo_alvo if _selecionavel else _estilo_normal)
+
+
+func definir_selecionavel(ativo: bool) -> void:
+	_selecionavel = ativo and esta_ocupado()
+	if _tween_alvo and _tween_alvo.is_valid():
+		_tween_alvo.kill()
+
+	if _selecionavel:
+		add_theme_stylebox_override("panel", _estilo_alvo)
+		_tween_alvo = create_tween().set_loops()
+		_tween_alvo.tween_property(self, "modulate:a", 0.72, 0.45).set_trans(Tween.TRANS_SINE)
+		_tween_alvo.tween_property(self, "modulate:a", 1.0, 0.45).set_trans(Tween.TRANS_SINE)
+	else:
+		modulate.a = 1.0
+		add_theme_stylebox_override("panel", _estilo_normal)
 
 
 func esta_ocupado() -> bool:
@@ -72,8 +95,10 @@ func adicionar_inimigo(novo_inimigo: Entity) -> bool:
 
 	return true
 
+
 func _ao_inimigo_morrer(_e: Entity) -> void:
 	inimigo = null
+
 
 func obter_inimigo() -> Entity:
 	if not esta_ocupado():
