@@ -10,9 +10,6 @@
 [ext_resource type="Texture2D" uid="uid://b4i0tbxwxvfhy" path="res://assets/sprites/endGame/win.png" id="7_rxlun"]
 [ext_resource type="Script" uid="uid://cv1c7nki8yeke" path="res://battle/enemyContainer/enemy_container.gd" id="8_enemy"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rxlun"]
-bg_color = Color(0.87193346, 0.396, 0.88, 1)
-
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jpt4w"]
 bg_color = Color(1, 0, 0, 1)
 border_width_left = 3
@@ -28,6 +25,9 @@ border_width_top = 3
 border_width_right = 3
 border_width_bottom = 3
 border_color = Color(1, 0, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rxlun"]
+bg_color = Color(0.87193346, 0.396, 0.88, 1)
 
 [node name="Battle" type="Control" unique_id=443625533]
 layout_mode = 3
@@ -52,40 +52,6 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("4_6hnvb")
-
-[node name="TelaFim" type="Control" parent="." unique_id=909629203]
-visible = false
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="Imagem" type="TextureRect" parent="TelaFim" unique_id=911856796]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-expand_mode = 1
-stretch_mode = 5
-
-[node name="BtnReiniciar" type="Button" parent="TelaFim" unique_id=356293599]
-layout_mode = 1
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -71.5
-offset_top = -31.0
-offset_right = 71.5
-grow_horizontal = 2
-grow_vertical = 0
-theme_override_styles/normal = SubResource("StyleBoxFlat_rxlun")
-text = "Jogar Novamente"
 
 [node name="BarraLateral" type="Control" parent="." unique_id=941419897]
 custom_minimum_size = Vector2(200, 0)
@@ -222,3 +188,48 @@ layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 6
 text = "Valor"
+
+[node name="TelaFim" type="Control" parent="." unique_id=909629203]
+visible = false
+z_index = 10
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ColorRect" type="ColorRect" parent="TelaFim" unique_id=1678586174]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.95686275, 0.95686275, 0.95686275, 1)
+
+[node name="Imagem" type="TextureRect" parent="TelaFim" unique_id=911856796]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BtnReiniciar" type="Button" parent="TelaFim" unique_id=356293599]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -71.5
+offset_top = -100.0
+offset_right = 71.5
+offset_bottom = -69.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/normal = SubResource("StyleBoxFlat_rxlun")
+text = "Jogar Novamente"
