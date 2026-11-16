@@ -9,7 +9,7 @@ var value: int  # 1 a 13 (Ás = 1, ou 14 se quiser Ás alto)
 
 const ELEVACAO := -20.0
 const ESCALA := 1.0
-const TAM_PIP := 16.0
+const TAM_PIP := 12.0
 
 const L := 0.0
 const C := 0.5
@@ -52,17 +52,19 @@ func configurar(d: CardData) -> void:
 	var icone: Texture2D = ICONES[d.naipe]
 
 	for canto in _cantos:
-		canto.custom_minimum_size = Vector2(32, 40)
+		canto.custom_minimum_size = Vector2(26, 38)
 		
 		var lbl_valor := canto.get_node("Valor") as Label
 		lbl_valor.text = _rotulo(d.valor)
 		lbl_valor.custom_minimum_size = Vector2(20, 0)
+		lbl_valor.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		
 		var naipe_mini := canto.get_node("NaipeMini") as TextureRect
 		naipe_mini.texture = icone
 		naipe_mini.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		naipe_mini.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		naipe_mini.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		naipe_mini.visible = not (d.valor >= 2 and d.valor <= 10)
 		
 		var é_carta_numerica_comum := d.valor >= 2 and d.valor <= 10
 		if é_carta_numerica_comum:
@@ -103,7 +105,7 @@ func _montar_pips(valor: int, icone: Texture2D) -> void:
 		
 	var tamanho_container = _pips.size
 	if tamanho_container == Vector2.ZERO:
-		tamanho_container = Vector2(58, 96)
+		tamanho_container = Vector2(40, 86)
 	
 	for pos: Vector2 in layout:
 		var pip := TextureRect.new()
