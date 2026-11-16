@@ -26,16 +26,19 @@ func _ready() -> void:
 
 func _criar_estilos() -> void:
 	_estilo_normal = StyleBoxFlat.new()
-	_estilo_normal.bg_color = Color(0.15, 0.15, 0.15, 0.8)
-	_estilo_normal.set_border_width_all(2)
-	_estilo_normal.border_color = Color(0.4, 0.4, 0.4)
+	_estilo_normal.bg_color = Color(0.15, 0.15, 0.15, 0.12)
+	_estilo_normal.set_border_width_all(1)
+	_estilo_normal.border_color = Color(1.0, 1.0, 1.0, 0.2)
+	_estilo_normal.set_corner_radius_all(8)
 
 	_estilo_hover = StyleBoxFlat.new()
-	_estilo_hover.bg_color = Color(0.8, 0.05, 0.05, 0.9)
-	_estilo_hover.set_border_width_all(3)
-	_estilo_hover.border_color = Color.RED
+	_estilo_hover.bg_color = Color(0.8, 0.05, 0.05, 0.35)
+	_estilo_hover.set_border_width_all(2)
+	_estilo_hover.border_color = Color(1.0, 0.2, 0.2, 0.85)
+	_estilo_hover.set_corner_radius_all(8)
 
 	add_theme_stylebox_override("panel", _estilo_normal)
+	_vazio.modulate.a = 0.25
 
 
 func _ao_mouse_entrar() -> void:
@@ -57,6 +60,9 @@ func adicionar_inimigo(novo_inimigo: Entity) -> bool:
 
 	inimigo = novo_inimigo
 	_vazio.hide()
+	_conteudo.alignment = BoxContainer.ALIGNMENT_CENTER
+	inimigo.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	inimigo.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_conteudo.add_child(inimigo)
 
 	_configurar_filtro_mouse(inimigo)
