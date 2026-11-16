@@ -6,6 +6,7 @@
 [node name="ListaView" type="Control" unique_id=2080770387]
 custom_minimum_size = Vector2(600, 150)
 layout_mode = 3
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
@@ -26,10 +27,6 @@ theme_override_constants/margin_top = 10
 theme_override_constants/margin_right = 15
 theme_override_constants/margin_bottom = 10
 
-[node name="Painel" type="Panel" parent="Container" unique_id=950555105]
-layout_mode = 2
-size_flags_vertical = 0
-
 [node name="Caixa" type="VBoxContainer" parent="Container" unique_id=258022683]
 layout_mode = 2
 
@@ -40,4 +37,5 @@ text = "Lista Encadeada"
 [node name="Trilho" type="HBoxContainer" parent="Container/Caixa" unique_id=826643555]
 custom_minimum_size = Vector2(100, 150)
 layout_mode = 2
+theme_override_constants/separation = 4
 alignment = 1

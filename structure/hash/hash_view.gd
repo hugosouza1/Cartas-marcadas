@@ -5,7 +5,7 @@ extends Control
 
 const CENA_SLOT = preload("res://cards/slot_no.tscn")
  
-@onready var _container_trilhos: HBoxContainer = $Centro/Painel/Caixa/Trilho
+@onready var _container_trilhos: HBoxContainer = $Container/Caixa/Trilho
 
 var trilhos_dict: Dictionary = {}
 
