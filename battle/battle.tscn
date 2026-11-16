@@ -111,7 +111,6 @@ columns = 2
 
 [node name="HeroiContainer" type="CenterContainer" parent="BarraLateral" unique_id=450157068]
 custom_minimum_size = Vector2(0, 230)
-custom_maximum_size = Vector2(-1, 150)
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.5
@@ -121,7 +120,7 @@ anchor_bottom = 0.083000004
 offset_left = -100.0
 offset_top = -54.700005
 offset_right = 100.0
-offset_bottom = 95.299995
+offset_bottom = 175.29999
 grow_horizontal = 2
 grow_vertical = 2
 

@@ -26,6 +26,7 @@ layout_mode = 2
 size_flags_vertical = 3
 texture = ExtResource("1_g01sw")
 expand_mode = 1
+stretch_mode = 5
 
 [node name="Nome" type="Label" parent="VBoxContainer" unique_id=1935843750]
 unique_name_in_owner = true
