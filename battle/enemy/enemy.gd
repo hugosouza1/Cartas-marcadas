@@ -4,12 +4,20 @@ extends Control
 signal morreu(entidade: Entity)
 
 class DamageInfo:
-	var tipo: CardData.Naipe = CardData.Naipe.FOGO
+	var tipo: TipoDano = TipoDano.FISICO
 	var quantidade: int = 0
 
-	func _init(elemento: CardData.Naipe, valor: int) -> void:
+	func _init(elemento: TipoDano, valor: int) -> void:
 		tipo = elemento
 		quantidade = valor
+		
+enum TipoDano {
+	FOGO,
+	GELO,
+	VENTO,
+	RAIO,
+	FISICO
+}
 
 @onready var _nome: Label = %Nome
 @onready var _imagem: TextureRect = $VBoxContainer/Imagem
@@ -33,6 +41,13 @@ var status := {
 	"queima_dano": 0,
 	"queima_turnos": 0,
 }
+
+var resistencia_fogo := 1.0
+var resistencia_gelo := 1.0
+var resistencia_vento := 1.0
+var resistencia_raio := 1.0
+
+
 
 func _ready() -> void:
 	_estilizar_barra()
@@ -77,8 +92,22 @@ func receber_dano(info, ctx: Dictionary = {}) -> void:
 	if comportamento:
 		dano_final = comportamento.ao_receber_dano(self, dano_final, ctx)
 
+	
+	var tipo_dano: TipoDano = info.tipo if info is DamageInfo else TipoDano.FISICO
+	
+	match tipo_dano:
+		TipoDano.FOGO:
+			dano_final = dano_final * resistencia_fogo
+		TipoDano.GELO:
+			dano_final = dano_final * resistencia_gelo
+		TipoDano.VENTO:
+			dano_final = dano_final * resistencia_vento
+		TipoDano.RAIO:
+			dano_final = dano_final * resistencia_raio
+			
+						
 	var absorvido := 0
-	if armadura > 0:
+	if armadura > 0 && tipo_dano != TipoDano.VENTO:
 		absorvido = mini(armadura, dano_final)
 		armadura -= absorvido
 		dano_final -= absorvido
