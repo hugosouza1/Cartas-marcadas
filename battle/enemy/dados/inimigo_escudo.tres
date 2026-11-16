@@ -2,6 +2,11 @@
 
 [ext_resource type="Texture2D" uid="uid://bx5444b6g6ftf" path="res://assets/sprites/enemy/red.png" id="1_7pgxv"]
 [ext_resource type="Script" uid="uid://bum7arsxu7e2m" path="res://battle/enemy/enemy_data.gd" id="2_fv3ib"]
+[ext_resource type="Script" uid="uid://duc0srsblxpr" path="res://battle/enemy/comportamentos/comp_escudo.gd" id="2_o45r3"]
+
+[sub_resource type="Resource" id="Resource_5qvjs"]
+script = ExtResource("2_o45r3")
+metadata/_custom_type_script = "uid://duc0srsblxpr"
 
 [resource]
 script = ExtResource("2_fv3ib")
@@ -10,3 +15,4 @@ nome = "Inimigo Defensivo"
 vida_max = 40
 ataque = 4
 arte = ExtResource("1_7pgxv")
+comportamento = SubResource("Resource_5qvjs")
