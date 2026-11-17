@@ -12,7 +12,8 @@ extends Control
 @onready var _area_jogador: CenterContainer = $BarraLateral/HeroiContainer
 @onready var _tela_fim: Control = $TelaFim
 @onready var _imagem_fim: TextureRect = $TelaFim/Imagem
-@onready var _jogar_btn: Button = $BarraLateral/Jogar
+@onready var _jogar_btn: Button = $BarraLateral/BotoesAcoes/Jogar
+@onready var _descartar_btn: Button = $BarraLateral/BotoesAcoes/Descartar
 @onready var Vida
 
 @export var textura_jogador: Texture2D
@@ -75,6 +76,9 @@ func _ready() -> void:
 
 	if _jogar_btn:
 		_jogar_btn.pressed.connect(_ao_apertar_jogar)
+		
+	if _descartar_btn:
+		_descartar_btn.pressed.connect(_ao_apertar_descartar)
 
 	_instanciar_inimigos(p)
 
@@ -183,7 +187,7 @@ func _ao_confirmar_hash(arranjo_hash: Dictionary) -> void:
 		await _resolver_jogada(usadas, int(round(dano_calculado)), &"hash")
 	_finalizar_jogada(usadas)
 
-func _finalizar_jogada(usadas: Array[CardData]) -> void:
+func _finalizar_jogada(usadas: Array[CardData], passar_turno: bool = true) -> void:
 	for c in _cartas.get_children():
 		if c.dados in usadas:
 			c.queue_free()
@@ -192,7 +196,8 @@ func _finalizar_jogada(usadas: Array[CardData]) -> void:
 	_selecionadas.clear()
 	_atualizar_view_estrutura()
 	_comprar(qtd)
-	await _turno_inimigos()
+	if passar_turno:
+		await _turno_inimigos()
 	_resolvendo = false
 
 func _ao_alternar_carta(carta: Control, marcada: bool) -> void:
@@ -222,21 +227,8 @@ func _mostrar_fim(textura: Texture2D, venceu: bool) -> void:
 
 func _ao_apertar_fim() -> void:
 	Run.fim_batalha(_venceu, _maos_jogadas)
-
-func _ao_apertar_descartar() -> void:
-	if _terminou or _selecionadas.is_empty():
-		return
-	var descartadas := _selecionadas.duplicate()
-	var inimigos := _inimigos.obter_inimigos()
-	var alvo: Entity = inimigos[0] if not inimigos.is_empty() else null
-	Run.descartou(descartadas, {"inimigo": alvo})
-	for c in _cartas.get_children():
-		if c.dados in descartadas:
-			c.queue_free()
-	_selecionadas.clear()
-	_atualizar_view_estrutura()
-	_comprar(descartadas.size())
-
+	
+	
 func _ao_apertar_jogar() -> void:
 	if _terminou or _resolvendo or _selecionadas.is_empty():
 		return
@@ -248,6 +240,11 @@ func _ao_apertar_jogar() -> void:
 		&"hash":
 			var arranjo = _view_atual._obter_arranjo()
 			await _ao_confirmar_hash(arranjo)
+
+func _ao_apertar_descartar() -> void:
+	if _terminou or _resolvendo or _selecionadas.is_empty():
+		return
+	_finalizar_jogada(_selecionadas, false);
 
 func _on_sort_suit_pressed() -> void:
 	_sort_hand(func(a, b):

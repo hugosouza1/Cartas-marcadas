@@ -108,11 +108,19 @@ text = "Lista"
 layout_mode = 2
 text = "Hash"
 
-[node name="Jogar" type="Button" parent="BarraLateral" unique_id=1084016403]
-layout_mode = 0
-offset_top = 625.0
-offset_right = 200.0
-offset_bottom = 659.0
+[node name="BotoesAcoes" type="VBoxContainer" parent="BarraLateral" unique_id=111899801]
+layout_mode = 1
+anchors_preset = 14
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_top = 170.0
+offset_bottom = 239.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Jogar" type="Button" parent="BarraLateral/BotoesAcoes" unique_id=1084016403]
+layout_mode = 2
 size_flags_vertical = 4
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_colors/font_hover_color = Color(1, 0, 0, 1)
@@ -120,6 +128,10 @@ theme_override_font_sizes/font_size = 20
 theme_override_styles/normal = SubResource("StyleBoxFlat_jpt4w")
 theme_override_styles/hover = SubResource("StyleBoxFlat_s4bef")
 text = "JOGAR"
+
+[node name="Descartar" type="Button" parent="BarraLateral/BotoesAcoes" unique_id=82045819]
+layout_mode = 2
+text = "DESCARTAR"
 
 [node name="GameContainer" type="Control" parent="." unique_id=52555677]
 custom_minimum_size = Vector2(20, 20)
