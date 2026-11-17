@@ -5,6 +5,8 @@ const CENA_MAPA   := "res://mapa/mapa.tscn"
 const CENA_BATALHA := "res://battle/battle.tscn"
 const CENA_LOJA   := "res://loja/loja.tscn"
 
+
+
 # parâmetros por tipo de fase (ajuste depois)
 const PARAMS := {
 	NoMapa.Tipo.INICIO:  {"vida_inimigo": 20, "inimigos": 1, "recompensa": 5},
@@ -19,6 +21,24 @@ const DEBUG := true
 func dbg(msg: String) -> void:
 	if DEBUG:
 		print("[JOKER] ", msg)
+
+
+var cartas_extras: Array[CardData] = []
+
+func valor_venda(j: JokerData) -> int:
+	return maxi(1, int(j.preco * 0.5))   # 50% do preço base, sem desconto de loja
+
+func vender(j: JokerData) -> void:
+	if not slots.has(j):
+		return
+	slots.erase(j)
+	dinheiro += valor_venda(j)
+
+func adicionar_carta(naipe: int, valor: int) -> void:
+	var d := CardData.new()
+	d.valor = valor
+	d.naipe = naipe
+	cartas_extras.append(d)
 
 
 var mapa: Array[NoMapa] = []
@@ -129,6 +149,8 @@ func nova_run() -> void:
 	dinheiro = 0
 	slots.clear()
 	get_tree().change_scene_to_file(CENA_MAPA)
+	slots.clear()
+	cartas_extras.clear()
 
 func entrar_no(no: NoMapa) -> void:
 	no_atual = no.id

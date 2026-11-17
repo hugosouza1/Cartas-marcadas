@@ -9,6 +9,12 @@ const CUSTO_REROLL := 10
 @onready var _lbl_dinheiro: Label = $Layout/LabelDinheiro
 @onready var _btn_voltar: Button = $Layout/Voltar
 
+const CUSTO_CARTA := 15
+
+var _meus: HBoxContainer
+var _cartas_box: HBoxContainer
+var _ofertas_carta: Array = []   # [{"naipe": int, "valor": int, "btn": Button}]
+
 var _btn_reroll: Button
 var _rerolls_usados := 0
 var _ofertas: Array = []   # [{"joker": JokerData, "btn": Button, "comprado": bool}]
@@ -17,13 +23,29 @@ func _ready() -> void:
 	if Run.dinheiro == 0:
 		Run.dinheiro = 100
 
-	_layout.add_theme_constant_override("separation", 22)
+	_layout.add_theme_constant_override("separation", 14)
 	_itens.add_theme_constant_override("separation", 24)
 	_itens.alignment = BoxContainer.ALIGNMENT_CENTER
 
 	_estilizar_cabecalho()
 
-	# Cria uma linha inferior para os botões Reroll e Voltar ficarem lado a lado
+	var lbl_meus := _rotulo_secao("SEUS CORINGAS (venda por 50%)")
+	_layout.add_child(lbl_meus)
+	_meus = HBoxContainer.new()
+	_meus.alignment = BoxContainer.ALIGNMENT_CENTER
+	_meus.add_theme_constant_override("separation", 12)
+	_layout.add_child(_meus)
+
+	var lbl_loja := _rotulo_secao("LOJA")
+	_layout.add_child(lbl_loja)
+
+	var lbl_cartas := _rotulo_secao("CARTAS (monte sua build)")
+	_layout.add_child(lbl_cartas)
+	_cartas_box = HBoxContainer.new()
+	_cartas_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	_cartas_box.add_theme_constant_override("separation", 12)
+	_layout.add_child(_cartas_box)
+
 	var barra_acoes := HBoxContainer.new()
 	barra_acoes.alignment = BoxContainer.ALIGNMENT_CENTER
 	barra_acoes.add_theme_constant_override("separation", 18)
@@ -41,8 +63,106 @@ func _ready() -> void:
 	_btn_voltar.pressed.connect(Run.sair_da_loja)
 	_estilizar_botao(_btn_voltar, Color(0.16, 0.20, 0.28, 0.92), Color(0.55, 0.65, 0.80, 0.8))
 
+	# ordem vertical: título, dinheiro, meus jokers, loja, cartas, ações
+	var ordem: Array[Control] = [_titulo, _lbl_dinheiro, lbl_meus, _meus,
+			lbl_loja, _itens, lbl_cartas, _cartas_box, barra_acoes]
+	for i in ordem.size():
+		_layout.move_child(ordem[i], i)
+
+	_montar_cartas()
 	_sortear()
+	_montar_meus()
 	_atualizar()
+
+
+func _rotulo_secao(texto: String) -> Label:
+	var l := Label.new()
+	l.text = texto
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.add_theme_font_size_override("font_size", 14)
+	l.add_theme_color_override("font_color", Color(0.65, 0.75, 0.90))
+	return l
+
+# --- Meus jokers (em cima) ---
+
+func _montar_meus() -> void:
+	for f in _meus.get_children():
+		_meus.remove_child(f)
+		f.queue_free()
+
+	if Run.slots.is_empty():
+		var vazio := Label.new()
+		vazio.text = "Nenhum coringa ainda"
+		vazio.custom_minimum_size = Vector2(0, 90)
+		vazio.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		vazio.add_theme_color_override("font_color", Color(0.6, 0.65, 0.72))
+		_meus.add_child(vazio)
+		return
+
+	for j in Run.slots:
+		var card := PanelContainer.new()
+		card.custom_minimum_size = Vector2(150, 90)
+		card.tooltip_text = j.desc   # passe o mouse para ver a descrição
+
+		var estilo := StyleBoxFlat.new()
+		estilo.bg_color = Color(0.11, 0.15, 0.23, 0.96)
+		estilo.border_color = Color(0.85, 0.70, 0.30, 0.85)
+		estilo.set_border_width_all(2)
+		estilo.set_corner_radius_all(8)
+		estilo.set_content_margin_all(8)
+		card.add_theme_stylebox_override("panel", estilo)
+
+		var box := VBoxContainer.new()
+		box.add_theme_constant_override("separation", 6)
+		card.add_child(box)
+
+		var nome := Label.new()
+		nome.text = j.nome
+		nome.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		nome.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		nome.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		nome.add_theme_font_size_override("font_size", 14)
+		nome.add_theme_color_override("font_color", Color(1.0, 0.88, 0.45))
+		box.add_child(nome)
+
+		var btn := Button.new()
+		btn.text = "Vender ($%d)" % Run.valor_venda(j)
+		btn.custom_minimum_size = Vector2(0, 30)
+		_estilizar_botao(btn, Color(0.62, 0.22, 0.22, 0.95), Color(0.95, 0.45, 0.45, 1.0))
+		btn.pressed.connect(_vender.bind(j))
+		box.add_child(btn)
+
+		_meus.add_child(card)
+
+func _vender(j: JokerData) -> void:
+	Run.vender(j)
+	_montar_meus()
+	_atualizar()
+
+# --- Cartas ---
+
+func _montar_cartas() -> void:
+	for naipe in CardData.Naipe.values():
+		var btn := Button.new()
+		btn.custom_minimum_size = Vector2(150, 52)
+		_estilizar_botao(btn, Color(0.20, 0.30, 0.50, 0.95), Color(0.55, 0.75, 1.0, 1.0))
+		var oferta := {"naipe": naipe, "valor": randi_range(1, 13), "btn": btn}
+		btn.pressed.connect(_comprar_carta.bind(oferta))
+		_cartas_box.add_child(btn)
+		_ofertas_carta.append(oferta)
+
+func _nome_naipe(n: int) -> String:
+	return str(CardData.Naipe.find_key(n)).capitalize()
+
+func _comprar_carta(oferta: Dictionary) -> void:
+	var preco := Run.preco_final(CUSTO_CARTA)
+	if Run.dinheiro < preco:
+		return
+	Run.dinheiro -= preco
+	Run.adicionar_carta(oferta["naipe"], oferta["valor"])
+	oferta["valor"] = randi_range(1, 13)   # sorteia a próxima carta daquele naipe
+	_atualizar()
+
 
 func _estilizar_cabecalho() -> void:
 	_titulo.text = "LOJA DE CORINGAS"
@@ -186,7 +306,7 @@ func _rerolar() -> void:
 	_atualizar()
 
 func _atualizar() -> void:
-	_lbl_dinheiro.text = "  $ %d   |   Coringas: %d/%d  " % [Run.dinheiro, Run.slots.size(), Run.MAX_SLOTS]
+	_lbl_dinheiro.text = "  $ %d   |   Coringas: %d/%d   |   Baralho: %d  " % [Run.dinheiro, Run.slots.size(), Run.MAX_SLOTS, 52 + Run.cartas_extras.size()]
 	var cheio := Run.slots.size() >= Run.MAX_SLOTS
 
 	for o in _ofertas:
@@ -204,5 +324,12 @@ func _atualizar() -> void:
 
 	var gratis := maxi(0, Run.rerolls_gratis() - _rerolls_usados)
 	var custo := Run.preco_final(CUSTO_REROLL)
+	
+	var custo_carta := Run.preco_final(CUSTO_CARTA)
+	for o in _ofertas_carta:
+		var b: Button = o["btn"]
+		b.text = "%s %d ($%d)" % [_nome_naipe(o["naipe"]), o["valor"], custo_carta]
+		b.disabled = Run.dinheiro < custo_carta
+
 	_btn_reroll.text = "Reroll (grátis)" if gratis > 0 else "Reroll ($%d)" % custo
 	_btn_reroll.disabled = gratis == 0 and Run.dinheiro < custo

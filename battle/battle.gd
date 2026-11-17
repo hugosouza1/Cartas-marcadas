@@ -54,7 +54,7 @@ func _ready() -> void:
 		Run.equipar(JokersDB.get_joker(&"zero_absoluto"))
 		Run.equipar(JokersDB.get_joker(&"ciclone"))
 		Run.equipar(JokersDB.get_joker(&"overclock_nucleo"))
-		Run.equipar(JokersDB.get_joker(&"sobrecarga_tensao"))
+		Run.equipar(JokersDB.get_joker(&"deadlock"))
 
 	_montar_barra_jokers()
 
@@ -284,7 +284,10 @@ func _criar_baralho() -> Array[CardData]:
 			d.valor = valor
 			d.naipe = naipe
 			b.append(d)
+	for c in Run.cartas_extras:
+		b.append(c.duplicate())   # duplicate: a batalha não altera o original
 	return b
+
 
 func _resolver_jogada(cartas_validas: Array[CardData], poder_base: int, estrutura: StringName) -> void:
 	_maos_jogadas += 1
