@@ -31,9 +31,9 @@ static func calcular(cartas: Array[CardData]) -> Dictionary:
 			"dano_carta": dano_carta
 		}
 
-		if i == cartas.size() - 1 \
-				or cartas[i + 1].valor != cartas[i].valor + 1:
-			sequencias.append(sequencia_atual.duplicate())
+		if i == cartas.size() - 1 or cartas[i + 1].valor != cartas[i].valor + 1:
+			if sequencia_atual.size() >= 2:
+				sequencias.append(sequencia_atual.duplicate())
 
 	var cartas_validas: Array[CardData] = []
 
