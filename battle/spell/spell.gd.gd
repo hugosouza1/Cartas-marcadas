@@ -9,21 +9,30 @@ var gelo: int
 var vento: int
 var raio: int
 
-var quantidade_acertos := 1
-var multiplicador := 1.0
-var dano_por_acerto := 1
+var quantidade_acertos := 0
+var multiplicador := 0
+var dano_por_acerto := 0
 
+var MULTIPLICADOR_BASE := 1.0
 var MOD_QUEIMADURA := 3
 var MOD_ARMADURA := 3
+var NUM_ACERTOS_BASE := 1
+var MOD_VENTO := 0.10
+var MOD_RAIO := 0.25
 
 var quantidade_queimadura := 0
 var quantidade_armadura := 0
 
-var elemento_dominante: CardData.Naipe = CardData.Naipe.FOGO
+var elemento_dominante: CardData.Naipe = -1
 var naipe: StringName
 
 func update(battle: Battle, cartas: Array[CardData], poder: int) -> void:
 	cartas_validas = cartas.duplicate()
+	
+	if (cartas_validas.is_empty()):
+		reset()
+		return
+	
 	poder_base = poder
 	
 	var contagem := {
@@ -32,7 +41,7 @@ func update(battle: Battle, cartas: Array[CardData], poder: int) -> void:
 		CardData.Naipe.VENTO: 0,
 		CardData.Naipe.RAIO: 0,
 	}
-	for carta in cartas:
+	for carta in cartas_validas:
 		contagem[carta.naipe] += 1
 
 	fogo = contagem[CardData.Naipe.FOGO]
@@ -46,10 +55,10 @@ func update(battle: Battle, cartas: Array[CardData], poder: int) -> void:
 			maior_contagem = contagem[elemento]
 			elemento_dominante = elemento
 	
-	naipe = battle._naipe_puro(cartas)
+	naipe = battle._naipe_puro(cartas_validas)
 
-	quantidade_acertos = vento + 1
-	multiplicador = 1.0 + (0.10 * vento) + (0.20 * raio)
+	quantidade_acertos = vento + NUM_ACERTOS_BASE
+	multiplicador = MULTIPLICADOR_BASE + (MOD_VENTO * vento) + (MOD_RAIO * raio)
 	dano_por_acerto = int(round((poder * multiplicador) / quantidade_acertos))
 	
 	quantidade_armadura = gelo * MOD_ARMADURA
@@ -61,14 +70,16 @@ func reset() -> void:
 	vento = 0
 	raio = 0
 
-	quantidade_acertos = 1
-	multiplicador = 1.0
+	poder_base = 0
+
+	quantidade_acertos = 0
+	multiplicador = 0
 	dano_por_acerto = 0
 
 	quantidade_queimadura = 0
 	quantidade_armadura = 0
 
-	elemento_dominante = CardData.Naipe.FOGO
+	elemento_dominante = -1
 	naipe = &""
 	
 func getPreview() -> Dictionary:

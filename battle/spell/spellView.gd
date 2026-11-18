@@ -12,17 +12,13 @@ signal cast_pressed
 @onready var queimadura_label: Label = $Margem/Conteudo/Queimadura
 
 func atualizar(preview: Dictionary) -> void:
-	print("------VIEW-------")
-	print("Elemento: ", preview.get("elemento", "Nenhum"))
-	print("Dano: ", preview.get("dano", 0))
-	print("Acertos: ", preview.get("acertos", 0))
-	print("Multiplicador: ", preview.get("multiplicador", "Nenhum"))
-	print("dano básico: ", preview.get("poder", "Nenhum"))
-	print("armadura: ", preview.get("armadura", "Nenhum"))
-	print("armadura: ", preview.get("queimadura", "Nenhum"))
-	print("------------------")
+	var elemento = preview.get("elemento")
+	var naipes = CardData.Naipe.keys()
 	
-	elemento_label.text = "Elemento: %s" % preview.get("elemento", "Nenhum")
+	elemento_label.text = "Elemento: %s" % (
+		naipes[elemento] if elemento is int and elemento >= 0 and elemento <= naipes.size()
+		else "Nenhum"
+	)
 	dano_label.text = "Dano p/ Acerto: %d" % preview.get("dano", 0)
 	acertos_label.text = "Acertos: %d" % preview.get("acertos", 0)
 	multiplicador_label.text = "Multiplicador: x%.2f" % preview.get("multiplicador", 1.0)
