@@ -55,11 +55,11 @@ func _ready() -> void:
 	if Run.dinheiro == 0:
 		Run.dinheiro = 100
 
-	#if Run.slots.is_empty():
-		#Run.equipar(JokersDB.get_joker(&"zero_absoluto"))
-		#Run.equipar(JokersDB.get_joker(&"ciclone"))
-		#Run.equipar(JokersDB.get_joker(&"overclock_nucleo"))
-		#Run.equipar(JokersDB.get_joker(&"deadlock"))
+	if Run.slots.is_empty():
+		Run.equipar(JokersDB.get_joker(&"zero_absoluto"))
+		Run.equipar(JokersDB.get_joker(&"ciclone"))
+		Run.equipar(JokersDB.get_joker(&"overclock_nucleo"))
+		Run.equipar(JokersDB.get_joker(&"colisao_enderecamento"))
 
 	_montar_barra_jokers()
 
@@ -84,7 +84,7 @@ func _ready() -> void:
 		
 	if _descartar_btn:
 		_descartar_btn.pressed.connect(_ao_apertar_descartar)
-	
+
 	_spell = Spell.new()
 	_criar_spell_view()
 	_area_spell.add_child(_spell_view)
@@ -123,6 +123,7 @@ func _instanciar_inimigos(p: Dictionary) -> void:
 			e.configurar("Inimigo %d" % (i + 1), p["vida_inimigo"])
 			e.definir_intencao("Atacar (%d)" % e.ataque)
 
+		e.escalar(Run.escala_inimigos())
 		# Conectado depois do slot (que limpa a referência primeiro).
 		e.morreu.connect(_ao_inimigo_morrer)
 
@@ -218,7 +219,7 @@ func _ao_alternar_carta(carta: Control, marcada: bool) -> void:
 
 	_atualizar_view_estrutura()
 	_atualizar_spell()
-	
+
 func _atualizar_spell() -> void:
 	if _selecionadas.is_empty() or not is_instance_valid(_view_atual):
 		_spell.reset()
@@ -272,11 +273,25 @@ func _mostrar_fim(textura: Texture2D, venceu: bool) -> void:
 	_terminou = true
 	_venceu = venceu
 	_imagem_fim.texture = textura
-	$TelaFim/BtnReiniciar.text = "Continuar" if venceu else "Voltar ao início"
+
+	var era_boss := Run.tipo_batalha == NoMapa.Tipo.BOSS
+	if venceu:
+		$TelaFim/BtnReiniciar.text = "Próximo loop (+15%)" if era_boss else "Continuar"
+	else:
+		$TelaFim/BtnReiniciar.text = "Voltar ao início (pontuação: %d)" % Run.loop
+
 	_tela_fim.visible = true
 
 func _ao_apertar_fim() -> void:
+	var era_boss := Run.tipo_batalha == NoMapa.Tipo.BOSS
+	if _venceu and era_boss:
+		Run.proximo_loop()
+		return
+
+	if not _venceu:
+		Run.encerrar_sequencia()
 	Run.fim_batalha(_venceu, _maos_jogadas)
+	
 	
 func _ao_apertar_jogar() -> void:
 	if _terminou or _resolvendo or _selecionadas.is_empty():

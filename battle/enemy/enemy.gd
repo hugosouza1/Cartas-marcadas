@@ -51,6 +51,13 @@ var resistencia_raio := 1.0
 
 func _ready() -> void:
 	_estilizar_barra()
+	
+	
+func escalar(f: float) -> void:
+	ataque = int(round(ataque * f))
+	_vida_max = int(round(_vida_max * f))
+	_vida = _vida_max
+	_atualizar_barra()
 
 func _estilizar_barra() -> void:
 	var fundo := StyleBoxFlat.new()

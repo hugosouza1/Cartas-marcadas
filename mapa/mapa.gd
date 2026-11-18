@@ -108,7 +108,8 @@ func _animar_pulso(btn: Button) -> void:
 func _estilizar_hud() -> void:
 	var lbl: Label = $HUD/LabelDinheiro
 	lbl.position = Vector2(24, 20)
-	lbl.text = "  $ %d   |   Coringas: %d/%d  " % [Run.dinheiro, Run.slots.size(), Run.MAX_SLOTS if "MAX_SLOTS" in Run else 4]
+	#lbl.text = "  $ %d   |   Coringas: %d/%d  " % [Run.dinheiro, Run.slots.size(), Run.MAX_SLOTS if "MAX_SLOTS" in Run else 4]
+	lbl.text = "  Loop %d   |   $ %d   |   Coringas: %d/%d  " % [Run.loop + 1, Run.dinheiro, Run.slots.size(), Run.MAX_SLOTS]
 	lbl.add_theme_font_size_override("font_size", 18)
 	lbl.add_theme_color_override("font_color", Color(1.0, 0.92, 0.55))
 

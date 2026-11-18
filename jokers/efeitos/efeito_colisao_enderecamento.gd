@@ -17,4 +17,4 @@ class_name EfeitoColisaoEnderecamento
 extends JokerEfeito
 
 func modificar_modulo(m: int) -> int:
-	return maxi(2, int(m / 2.0))   # nunca menos que 2
+	return maxi(2, int(m / 3.0))   # nunca menos que 2
