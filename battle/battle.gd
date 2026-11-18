@@ -39,6 +39,8 @@ var _turnos_sem_ataque := 0
 var _estrutura_atual: StringName = &"lista"
 var _view_atual: Node = null
 
+var _sorted: String = "value"
+
 const NOMES_NAIPE := {
 	CardData.Naipe.FOGO: &"fogo",
 	CardData.Naipe.GELO: &"gelo",
@@ -53,13 +55,13 @@ func _ready() -> void:
 	Run.iniciar_fase()
 
 	if Run.dinheiro == 0:
-		Run.dinheiro = 100
+		Run.dinheiro = 0
 
-	if Run.slots.is_empty():
-		Run.equipar(JokersDB.get_joker(&"zero_absoluto"))
-		Run.equipar(JokersDB.get_joker(&"ciclone"))
-		Run.equipar(JokersDB.get_joker(&"overclock_nucleo"))
-		Run.equipar(JokersDB.get_joker(&"colisao_enderecamento"))
+	#if Run.slots.is_empty():
+		#Run.equipar(JokersDB.get_joker(&"zero_absoluto"))
+		#Run.equipar(JokersDB.get_joker(&"ciclone"))
+		#Run.equipar(JokersDB.get_joker(&"overclock_nucleo"))
+		#Run.equipar(JokersDB.get_joker(&"colisao_enderecamento"))
 
 	_montar_barra_jokers()
 
@@ -208,6 +210,8 @@ func _finalizar_jogada(usadas: Array[CardData], passar_turno: bool = true) -> vo
 	_atualizar_view_estrutura()
 	_atualizar_spell()
 	_comprar(qtd)
+	
+	
 	if _cartas.get_children().is_empty() && _baralho.is_empty():
 		_mostrar_fim(textura_derrota, false)
 	
@@ -315,16 +319,20 @@ func _ao_apertar_descartar() -> void:
 	_finalizar_jogada(_selecionadas, false);
 
 func _on_sort_suit_pressed() -> void:
+	_sorted = "suit"
 	_sort_hand(func(a, b):
 		if a.dados.naipe != b.dados.naipe:
 			return a.dados.naipe < b.dados.naipe
-		return a.dados.valor < b.dados.valor)
+		return a.dados.valor < b.dados.valor
+	)
 
 func _on_sort_value_pressed() -> void:
+	_sorted = "value"
 	_sort_hand(func(a, b):
 		if a.dados.valor != b.dados.valor:
 			return a.dados.valor < b.dados.valor
-		return a.dados.naipe < b.dados.naipe)
+		return a.dados.naipe < b.dados.naipe
+	)
 
 func _sort_hand(compare: Callable) -> void:
 	var cards := _cartas.get_children()
@@ -336,13 +344,17 @@ func _comprar(qtd: int) -> void:
 	for i in qtd:
 		if _baralho.is_empty():
 			return
+
 		var d: CardData = _baralho.pop_back()
 		var c = cena_carta.instantiate()
 		_cartas.add_child(c)
 		c.configurar(d)
 		c.alternada.connect(_ao_alternar_carta)
-	_on_sort_suit_pressed()
-	_on_sort_value_pressed()
+
+	if _sorted == "value":
+		_on_sort_value_pressed()
+	elif _sorted == "suit":
+		_on_sort_suit_pressed()
 
 func _criar_baralho() -> Array[CardData]:
 	var b: Array[CardData] = []

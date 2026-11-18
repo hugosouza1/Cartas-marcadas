@@ -9,11 +9,11 @@ const CENA_LOJA   := "res://loja/loja.tscn"
 
 # parâmetros por tipo de fase (ajuste depois)
 const PARAMS := {
-	NoMapa.Tipo.INICIO:  {"vida_inimigo": 20, "inimigos": 1, "recompensa": 5},
-	NoMapa.Tipo.FACIL:   {"vida_inimigo": 30, "inimigos": 1, "recompensa": 10},
-	NoMapa.Tipo.MEDIO:   {"vida_inimigo": 60, "inimigos": 2, "recompensa": 25},
-	NoMapa.Tipo.DIFICIL: {"vida_inimigo": 100, "inimigos": 3, "recompensa": 50},
-	NoMapa.Tipo.BOSS:    {"vida_inimigo": 300, "inimigos": 1, "recompensa": 0},
+	NoMapa.Tipo.INICIO:  {"vida_inimigo": 20, "inimigos": 1, "recompensa": 10},
+	NoMapa.Tipo.FACIL:   {"vida_inimigo": 30, "inimigos": 1, "recompensa": 20},
+	NoMapa.Tipo.MEDIO:   {"vida_inimigo": 60, "inimigos": 2, "recompensa": 50},
+	NoMapa.Tipo.DIFICIL: {"vida_inimigo": 100, "inimigos": 3, "recompensa": 75},
+	NoMapa.Tipo.BOSS:    {"vida_inimigo": 300, "inimigos": 1, "recompensa": 120},
 }
 
 var loop := 0          # quantos bosses já foram mortos nesta sequência
