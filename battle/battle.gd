@@ -114,7 +114,8 @@ func _instanciar_inimigos(p: Dictionary) -> void:
 		else:
 			e.configurar("Inimigo %d" % (i + 1), p["vida_inimigo"])
 			e.definir_intencao("Atacar (%d)" % e.ataque)
-
+		
+		e.escalar(Run.escala_inimigos())
 		# Conectado depois do slot (que limpa a referência primeiro).
 		e.morreu.connect(_ao_inimigo_morrer)
 
@@ -222,10 +223,23 @@ func _mostrar_fim(textura: Texture2D, venceu: bool) -> void:
 	_terminou = true
 	_venceu = venceu
 	_imagem_fim.texture = textura
-	$TelaFim/BtnReiniciar.text = "Continuar" if venceu else "Voltar ao início"
+	
+	var era_boss := Run.tipo_batalha == NoMapa.Tipo.BOSS
+	if venceu:
+		$TelaFim/BtnReiniciar.text = "Próximo loop (+15%)" if era_boss else "Continuar"
+	else:
+		$TelaFim/BtnReiniciar.text = "Voltar ao início (pontuação: %d)" % Run.loop
+
 	_tela_fim.visible = true
 
 func _ao_apertar_fim() -> void:
+	var era_boss := Run.tipo_batalha == NoMapa.Tipo.BOSS
+	if _venceu and era_boss:
+		Run.proximo_loop()
+		return
+		
+	if not _venceu:
+		Run.encerrar_sequencia()
 	Run.fim_batalha(_venceu, _maos_jogadas)
 	
 	
@@ -305,7 +319,7 @@ func _resolver_jogada(cartas_validas: Array[CardData], poder_base: int, estrutur
 
 	Run.jogou_mao(ctx)
 	var poder := int(round(Run.dano_bruto(poder_base, ctx)))
-	ctx["dano_bruto"] = poder
+	ctx["dano_bruto"] = poder 
 	var naipe := _naipe_puro(cartas_validas)
 
 	Run.dbg("jogada %s | cartas=%d | poder_base=%d | poder=%d | naipe_puro=%s" % [estrutura, cartas_validas.size(), poder_base, poder, naipe])
@@ -346,7 +360,7 @@ func _resolver_jogada(cartas_validas: Array[CardData], poder_base: int, estrutur
 
 		ctx["inimigo"] = alvo
 		var antes := alvo._vida
-		aplicar_dano(alvo, elemento_dominante, dano_por_acerto, ctx)
+		aplicar_dano(alvo, elemento_dominante, dano_por_acerto * 100, ctx)
 
 		if fogo > 0:
 			aplicar_queimadura(alvo, 3 * fogo)

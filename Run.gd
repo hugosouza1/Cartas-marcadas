@@ -16,6 +16,12 @@ const PARAMS := {
 	NoMapa.Tipo.BOSS:    {"vida_inimigo": 300, "inimigos": 1, "recompensa": 0},
 }
 
+var loop := 0          # quantos bosses já foram mortos nesta sequência
+var melhor_loop := 0   # recorde da sessão
+
+const ESCALA_POR_LOOP := 1.15
+
+
 const DEBUG := true
 
 func dbg(msg: String) -> void:
@@ -145,12 +151,12 @@ func preco_final(preco: int) -> int:
 
 func nova_run() -> void:
 	mapa = GeradorMapa.gerar(randi())
-	no_atual = 0
-	dinheiro = 0
-	slots.clear()
+	#no_atual = 0
+	#dinheiro = 0
+	#slots.clear()
 	get_tree().change_scene_to_file(CENA_MAPA)
-	slots.clear()
-	cartas_extras.clear()
+	#slots.clear()
+	#cartas_extras.clear()
 
 func entrar_no(no: NoMapa) -> void:
 	no_atual = no.id
@@ -176,3 +182,24 @@ func fim_batalha(vitoria: bool, maos_jogadas: int = 99) -> void:   # parâmetro 
 func sair_da_loja() -> void:
 	mapa[no_atual].visitado = true   # libera os vizinhos da loja
 	get_tree().change_scene_to_file(CENA_MAPA)
+
+
+
+
+
+func escala_inimigos() -> float:
+	return pow(ESCALA_POR_LOOP, loop)   # 1.0, 1.15, 1.32, 1.52...
+
+func proximo_loop() -> void:
+	loop += 1
+	melhor_loop = maxi(melhor_loop, loop)
+	mapa = GeradorMapa.gerar(randi())  
+	no_atual = 0
+	get_tree().change_scene_to_file(CENA_MAPA)
+
+
+
+func encerrar_sequencia() -> int:
+	var pontuacao := loop
+	loop = 0
+	return pontuacao
