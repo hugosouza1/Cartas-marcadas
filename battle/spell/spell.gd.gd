@@ -10,7 +10,7 @@ var vento: int
 var raio: int
 
 var quantidade_acertos := 0
-var multiplicador := 0
+var multiplicador := 0.0
 var dano_por_acerto := 0
 
 var MULTIPLICADOR_BASE := 1.0
