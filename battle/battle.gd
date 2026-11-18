@@ -89,7 +89,7 @@ func _ready() -> void:
 
 	_spell = Spell.new()
 	_criar_spell_view()
-	_area_spell.add_child(_spell_view)
+	criar_spell_ui()
 	_instanciar_inimigos(p)
 
 	$BarraLateral/BotoesEstruturas/btnLista.pressed.connect(func(): _mudar_estrutura(&"lista"))
@@ -502,6 +502,66 @@ func _criar_joker_ui(j: JokerData) -> Control:
 	margem.add_child(lbl)
 
 	return painel
+	
+func criar_spell_ui() -> void:
+	var painel: PanelContainer = _spell_view
+	
+	painel.position = Vector2(1080, 200)
+	painel.size = Vector2(200, 200)
+	painel.custom_minimum_size = Vector2(200, 200)
+
+	var estilo := StyleBoxFlat.new()
+	estilo.bg_color = Color(0.07, 0.09, 0.15, 0.96)
+	estilo.border_color = Color(0.75, 0.62, 0.35, 0.95)
+	estilo.set_border_width_all(2)
+	estilo.set_corner_radius_all(10)
+	estilo.content_margin_left = 12
+	estilo.content_margin_right = 12
+	estilo.content_margin_top = 12
+	estilo.content_margin_bottom = 12
+
+	painel.add_theme_stylebox_override("panel", estilo)
+	var margem: MarginContainer = painel.get_node("Margem")
+	margem.add_theme_constant_override("margin_left", 4)
+	margem.add_theme_constant_override("margin_right", 4)
+	margem.add_theme_constant_override("margin_top", 4)
+	margem.add_theme_constant_override("margin_bottom", 4)
+
+	var conteudo: VBoxContainer = margem.get_node("Conteudo")
+	conteudo.add_theme_constant_override("separation", 7)
+
+	var labels: Array[Label] = [
+		conteudo.get_node("Elemento"),
+		conteudo.get_node("DanoBase"),
+		conteudo.get_node("Multiplicador"),
+		conteudo.get_node("Dano"),
+		conteudo.get_node("NumAcertos"),
+		conteudo.get_node("Armadura"),
+		conteudo.get_node("Queimadura"),
+	]
+
+	for lbl in labels:
+		lbl.add_theme_color_override("font_color", Color(0.90, 0.93, 1.0))
+		lbl.add_theme_font_size_override("font_size", 14)
+
+	var elemento: Label = conteudo.get_node("Elemento")
+	elemento.add_theme_color_override("font_color", Color(1.0, 0.82, 0.42))
+	elemento.add_theme_font_size_override("font_size", 17)
+
+	var dano_base: Label = conteudo.get_node("DanoBase")
+	dano_base.add_theme_color_override("font_color", Color(0.55, 0.85, 1.0))
+	dano_base.add_theme_font_size_override("font_size", 16)
+
+	for nome in ["HSeparator", "HSeparator2"]:
+		var separador: HSeparator = conteudo.get_node(nome)
+		separador.add_theme_constant_override("separation", 8)
+		separador.add_theme_stylebox_override("separator", StyleBoxLine.new())
+		separador.get_theme_stylebox("separator").color = Color(0.75, 0.62, 0.35, 0.55)
+
+	var grafo: Control = conteudo.get_node("GraphView")
+	grafo.custom_minimum_size = Vector2(0, 180)
+	grafo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		
 
 func _aplicar_status(pedidos: Array) -> void:
 	for p in pedidos:
