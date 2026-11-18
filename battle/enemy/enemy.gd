@@ -24,6 +24,7 @@ enum TipoDano {
 @onready var _barra: ProgressBar = %Vida
 @onready var _lbl_vida: Label = %LabelVida
 @onready var _lbl_intencao: Label = get_node_or_null("%Intencao")
+@onready var _lbl_status: Label = %Status
 
 var dados: EnemyData
 var comportamento: EnemyComportamento
@@ -191,16 +192,20 @@ func _mostrar_texto_flutuante(texto: String, cor: Color) -> void:
 func queimar(dano: float, turnos: int) -> void:
 	status.queima_dano = int(dano)
 	status.queima_turnos = turnos
+	_atualizar_status()
 
 func adicionar_queimadura(dano: int, turnos: int = 3) -> void:
 	status.queima_dano += dano
 	status.queima_turnos = maxi(status.queima_turnos, turnos)
+	_atualizar_status()
 
 func congelar(turnos: int) -> void:
 	status.congelado = maxi(status.congelado, turnos)
+	_atualizar_status()
 
 func atrasar_ataque(rodadas: int) -> void:
 	status.atraso += rodadas
+	_atualizar_status()
 
 func enfraquecer_proximo_ataque(fator: float) -> void:
 	status.fraco = true
@@ -211,3 +216,23 @@ func _atualizar_barra() -> void:
 	_barra.value = _vida
 	var txt_armadura := " (+%d)" % armadura if armadura > 0 else ""
 	_lbl_vida.text = "%d / %d%s" % [maxi(_vida, 0), _vida_max, txt_armadura]
+
+func _atualizar_status() -> void:
+	var efeitos: Array[String] = []
+
+	if status.congelado > 0:
+		efeitos.append("Congelado: %d" % status.congelado)
+
+	if status.atraso > 0:
+		efeitos.append("Atraso: %d" % status.atraso)
+
+	if status.fraco:
+		efeitos.append("Enfraquecido")
+
+	if status.queima_turnos > 0:
+		efeitos.append(
+			"Queimadura: %d (%d turnos)" %
+			[status.queima_dano, status.queima_turnos]
+		)
+
+	_lbl_status.text = "\n".join(efeitos)

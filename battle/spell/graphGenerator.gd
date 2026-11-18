@@ -4,10 +4,10 @@ extends RefCounted
 const MAX_ARESTAS := 3
 
 const CENTROS := {
-	CardData.Naipe.FOGO: Vector2(0.25, 0.25),
-	CardData.Naipe.GELO: Vector2(0.75, 0.25),
-	CardData.Naipe.VENTO: Vector2(0.25, 0.75),
-	CardData.Naipe.RAIO: Vector2(0.75, 0.75),
+	CardData.Naipe.FOGO: Vector2(0.35, 0.35),
+	CardData.Naipe.GELO: Vector2(0.65, 0.35),
+	CardData.Naipe.VENTO: Vector2(0.35, 0.65),
+	CardData.Naipe.RAIO: Vector2(0.65, 0.65),
 }
 
 const RAIO_REGIAO := 0.16
