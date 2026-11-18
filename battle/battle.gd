@@ -200,6 +200,7 @@ func _ao_confirmar_hash(arranjo_hash: Dictionary) -> void:
 func _finalizar_jogada(usadas: Array[CardData], passar_turno: bool = true) -> void:
 	for c in _cartas.get_children():
 		if c.dados in usadas:
+			_cartas.remove_child(c)
 			c.queue_free()
 
 	var qtd := usadas.size()
@@ -207,6 +208,9 @@ func _finalizar_jogada(usadas: Array[CardData], passar_turno: bool = true) -> vo
 	_atualizar_view_estrutura()
 	_atualizar_spell()
 	_comprar(qtd)
+	if _cartas.get_children().is_empty() && _baralho.is_empty():
+		_mostrar_fim(textura_derrota, false)
+	
 	if passar_turno:
 		await _turno_inimigos()
 	_resolvendo = false
