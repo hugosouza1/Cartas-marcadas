@@ -50,12 +50,6 @@ func _ready() -> void:
 	if Run.dinheiro == 0:
 		Run.dinheiro = 100
 
-	#if Run.slots.is_empty():
-		#Run.equipar(JokersDB.get_joker(&"zero_absoluto"))
-		#Run.equipar(JokersDB.get_joker(&"ciclone"))
-		#Run.equipar(JokersDB.get_joker(&"overclock_nucleo"))
-		#Run.equipar(JokersDB.get_joker(&"deadlock"))
-
 	_montar_barra_jokers()
 
 	var p: Dictionary = Run.params_batalha

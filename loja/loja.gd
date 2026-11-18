@@ -291,6 +291,7 @@ func _comprar(oferta: Dictionary) -> void:
 		return
 	Run.dinheiro -= preco
 	oferta["comprado"] = true
+	_montar_meus()
 	_atualizar()
 
 func _rerolar() -> void:
