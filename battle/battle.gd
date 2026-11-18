@@ -4,11 +4,13 @@ extends Control
 @export var cena_carta: PackedScene
 @export var cena_inimigo: PackedScene   # enemy.tscn (script enemy.gd / Entity) - usada para inimigos e jogador
 @export var cena_lista: PackedScene
+@export var cena_spell_view: PackedScene
 
 @onready var _jokers: GridContainer = $BarraLateral/JokerContainer
 @onready var _cartas: HBoxContainer = $GameContainer/DeckCard
 @onready var _inimigos: EnemyContainer = $GameContainer/InimigosContainer
 @onready var _area_estrutura: Control = $GameContainer/AreaEstrutura
+@onready var _area_spell: Control = $GameContainer/SpellView
 @onready var _area_jogador: CenterContainer = $BarraLateral/HeroiContainer
 @onready var _tela_fim: Control = $TelaFim
 @onready var _imagem_fim: TextureRect = $TelaFim/Imagem
@@ -43,6 +45,9 @@ const NOMES_NAIPE := {
 	CardData.Naipe.RAIO: &"raio",
 	CardData.Naipe.VENTO: &"vento",
 }
+
+var _spell: Spell
+var _spell_view: SpellView
 
 func _ready() -> void:
 	Run.iniciar_fase()
@@ -79,7 +84,10 @@ func _ready() -> void:
 		
 	if _descartar_btn:
 		_descartar_btn.pressed.connect(_ao_apertar_descartar)
-
+	
+	_spell = Spell.new()
+	_criar_spell_view()
+	_area_spell.add_child(_spell_view)
 	_instanciar_inimigos(p)
 
 	$BarraLateral/BotoesEstruturas/btnLista.pressed.connect(func(): _mudar_estrutura(&"lista"))
@@ -143,6 +151,7 @@ func _mudar_estrutura(nova_estrutura: StringName) -> void:
 		_area_estrutura.add_child(_view_atual)
 		_view_atual.z_index = 5
 		_atualizar_view_estrutura()
+		_atualizar_spell()
 
 func _atualizar_view_estrutura() -> void:
 	if not is_instance_valid(_view_atual):
@@ -158,33 +167,33 @@ func _atualizar_view_estrutura() -> void:
 func _ao_confirmar_lista(arranjo: Array) -> void:
 	if _terminou or _resolvendo or arranjo.is_empty():
 		return
+
+	if _spell.cartas_validas.is_empty():
+		return
+
 	_resolvendo = true
 
-	# Cópia: _selecionadas pode mudar enquanto esperamos o clique no alvo.
-	var cartas_validas: Array[CardData] = []
-	cartas_validas.assign(arranjo)
+	var usadas: Array[CardData] = []
+	usadas.assign(arranjo)
 
-	var dano_calculado := ListaEncadeada.calcular(cartas_validas)
-	await _resolver_jogada(cartas_validas, dano_calculado, &"lista")
-	_finalizar_jogada(cartas_validas)
+	await _resolver_jogada(usadas, &"lista")
+	_finalizar_jogada(usadas)
 
 func _ao_confirmar_hash(arranjo_hash: Dictionary) -> void:
 	if _terminou or _resolvendo or arranjo_hash.is_empty():
 		return
 
 	var usadas: Array[CardData] = []
-	for chave in arranjo_hash.keys():
+
+	for chave in arranjo_hash:
 		usadas.append_array(arranjo_hash[chave])
 
-	if usadas.is_empty():
+	if usadas.is_empty() or _spell.cartas_validas.is_empty():
 		return
+
 	_resolvendo = true
 
-	var resultado = HashCalc.calcular(arranjo_hash)
-	var dano_calculado = resultado.get("dano_total", 0)
-
-	if dano_calculado > 0:
-		await _resolver_jogada(usadas, int(round(dano_calculado)), &"hash")
+	await _resolver_jogada(usadas, &"hash")
 	_finalizar_jogada(usadas)
 
 func _finalizar_jogada(usadas: Array[CardData], passar_turno: bool = true) -> void:
@@ -195,6 +204,7 @@ func _finalizar_jogada(usadas: Array[CardData], passar_turno: bool = true) -> vo
 	var qtd := usadas.size()
 	_selecionadas.clear()
 	_atualizar_view_estrutura()
+	_atualizar_spell()
 	_comprar(qtd)
 	if passar_turno:
 		await _turno_inimigos()
@@ -207,6 +217,46 @@ func _ao_alternar_carta(carta: Control, marcada: bool) -> void:
 		_selecionadas.erase(carta.dados)
 
 	_atualizar_view_estrutura()
+	_atualizar_spell()
+	
+func _atualizar_spell() -> void:
+	if _selecionadas.is_empty() or not is_instance_valid(_view_atual):
+		_spell.reset()
+		_atualizar_spell_view()
+		return
+
+	var resultado: Dictionary
+
+	match _estrutura_atual:
+		&"lista":
+			resultado = ListaEncadeada.calcular(_selecionadas)
+
+		&"hash":
+			var arranjo: Dictionary = _view_atual._obter_arranjo()
+			resultado = HashCalc.calcular(arranjo)
+
+	var cartas_validas: Array[CardData] = []
+	cartas_validas.assign(resultado.get("cartas_validas", []))
+
+	var dano_base: int = int(round(resultado.get("dano_total", 0)))
+
+	_spell.update(self, cartas_validas, dano_base)
+
+	_atualizar_spell_view()
+
+func _criar_spell_view() -> void:
+	_spell_view = cena_spell_view.instantiate() as SpellView
+
+	_spell_view.cast_pressed.connect(_ao_apertar_jogar)
+
+	_area_spell.add_child(_spell_view)
+	_atualizar_spell_view()
+
+func _atualizar_spell_view() -> void:
+	if _spell_view == null:
+		return
+
+	_spell_view.atualizar(_spell.getPreview())
 
 func _ao_inimigo_morrer(e: Entity) -> void:
 	e.queue_free()
@@ -227,7 +277,6 @@ func _mostrar_fim(textura: Texture2D, venceu: bool) -> void:
 
 func _ao_apertar_fim() -> void:
 	Run.fim_batalha(_venceu, _maos_jogadas)
-	
 	
 func _ao_apertar_jogar() -> void:
 	if _terminou or _resolvendo or _selecionadas.is_empty():
@@ -288,80 +337,33 @@ func _criar_baralho() -> Array[CardData]:
 		b.append(c.duplicate())   # duplicate: a batalha não altera o original
 	return b
 
-
-func _resolver_jogada(cartas_validas: Array[CardData], poder_base: int, estrutura: StringName) -> void:
+func _resolver_jogada(usadas: Array[CardData], estrutura: StringName) -> void:
 	_maos_jogadas += 1
+
+	var valores: Array[int] = []
+	for carta in _spell.cartas_validas:
+		valores.append(carta.valor)
 
 	var ctx := {
 		"batalha": self,
 		"jogador": _jogador,
 		"estrutura": estrutura,
-		"valores": cartas_validas.map(func(c): return c.valor),
-		"mao_restante": _mao_restante(cartas_validas),
+		"valores": valores,
+		"mao_restante": _mao_restante(usadas),
 		"maos_jogadas": _maos_jogadas,
 		"eh_chefe": Run.tipo_batalha == NoMapa.Tipo.BOSS,
 		"status": [],
 	}
 
 	Run.jogou_mao(ctx)
-	var poder := int(round(Run.dano_bruto(poder_base, ctx)))
+
+	var poder := int(round(Run.dano_bruto(_spell.poder_base, ctx)))
+
 	ctx["dano_bruto"] = poder
-	var naipe := _naipe_puro(cartas_validas)
 
-	Run.dbg("jogada %s | cartas=%d | poder_base=%d | poder=%d | naipe_puro=%s" % [estrutura, cartas_validas.size(), poder_base, poder, naipe])
+	_spell.recalcular_dano(poder)
 
-	# Cada carta contribui diretamente para o efeito do seu elemento.
-	var contagem := {
-		CardData.Naipe.FOGO: 0,
-		CardData.Naipe.GELO: 0,
-		CardData.Naipe.VENTO: 0,
-		CardData.Naipe.RAIO: 0,
-	}
-	for carta in cartas_validas:
-		contagem[carta.naipe] += 1
-
-	var fogo: int = contagem[CardData.Naipe.FOGO]
-	var gelo: int = contagem[CardData.Naipe.GELO]
-	var vento: int = contagem[CardData.Naipe.VENTO]
-	var raio: int = contagem[CardData.Naipe.RAIO]
-
-	var elemento_dominante = null
-	var maior_contagem := -1
-	for elemento in contagem:
-		if contagem[elemento] > maior_contagem:
-			maior_contagem = contagem[elemento]
-			elemento_dominante = elemento
-
-	var quantidade_acertos := maxi(1, vento)
-	var multiplicador := 1.0 + (0.10 * vento) + (0.20 * raio)
-	var dano_por_acerto := int(round((poder * multiplicador) / quantidade_acertos))
-
-	for indice in range(quantidade_acertos):
-		var zona: EnemySlot = await obter_alvo()
-		if zona == null:
-			break
-		var alvo := zona.obter_inimigo()
-		if alvo == null:
-			continue
-
-		ctx["inimigo"] = alvo
-		var antes := alvo._vida
-		aplicar_dano(alvo, elemento_dominante, dano_por_acerto, ctx)
-
-		if fogo > 0:
-			aplicar_queimadura(alvo, 3 * fogo)
-		if gelo > 0:
-			aplicar_armadura(_jogador, 3 * gelo)
-
-		Run.dbg("%s levou %d (vida %d -> %d) | queimadura +%d | armadura +%d" % [
-			alvo.name, dano_por_acerto, antes, alvo._vida, 3 * fogo, 3 * gelo
-		])
-
-		if naipe != &"":
-			Run.mao_pura(naipe, ctx)
-		if is_instance_valid(alvo) and alvo._vida > 0 \
-				and Run.inimigo_executado(alvo._vida, alvo._vida_max, ctx):
-			aplicar_dano(alvo, CardData.Naipe.FOGO, alvo._vida)   # BSOD
+	await _spell.cast(self, ctx)
 
 	_aplicar_status(ctx["status"])
 

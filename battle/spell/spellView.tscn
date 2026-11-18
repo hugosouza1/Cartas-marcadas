@@ -1,0 +1,41 @@
+[gd_scene format=3 uid="uid://d7qa3tfdhay3"]
+
+[ext_resource type="Script" uid="uid://rcojqq80w7t8" path="res://battle/spell/spellView.gd" id="1_alitw"]
+
+[node name="SpellView" type="PanelContainer" unique_id=1810985965]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_alitw")
+
+[node name="Margem" type="MarginContainer" parent="." unique_id=2091312918]
+layout_mode = 2
+
+[node name="Conteudo" type="VBoxContainer" parent="Margem" unique_id=1498938811]
+layout_mode = 2
+
+[node name="Elemento" type="Label" parent="Margem/Conteudo" unique_id=740146962]
+layout_mode = 2
+
+[node name="Dano" type="Label" parent="Margem/Conteudo" unique_id=485063255]
+layout_mode = 2
+
+[node name="DanoBase" type="Label" parent="Margem/Conteudo" unique_id=2122360231]
+layout_mode = 2
+
+[node name="Multiplicador" type="Label" parent="Margem/Conteudo" unique_id=2039974534]
+layout_mode = 2
+
+[node name="HSeparator" type="HSeparator" parent="Margem/Conteudo" unique_id=1265207895]
+layout_mode = 2
+
+[node name="NumAcertos" type="Label" parent="Margem/Conteudo" unique_id=1337694847]
+layout_mode = 2
+
+[node name="Armadura" type="Label" parent="Margem/Conteudo" unique_id=1681377378]
+layout_mode = 2
+
+[node name="Queimadura" type="Label" parent="Margem/Conteudo" unique_id=1491233322]
+layout_mode = 2

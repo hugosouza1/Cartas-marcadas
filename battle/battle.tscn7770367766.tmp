@@ -1,0 +1,260 @@
+[gd_scene format=3 uid="uid://b2mor4yvaxyfp"]
+
+[ext_resource type="Script" uid="uid://bj03u3tdnnyav" path="res://battle/battle.gd" id="1_tiqy5"]
+[ext_resource type="PackedScene" uid="uid://8reojybbsmly" path="res://cards/card.tscn" id="2_qubjc"]
+[ext_resource type="PackedScene" uid="uid://dk2xbapyseb5g" path="res://structure/listaEncad/lista_view.tscn" id="3_6hnvb"]
+[ext_resource type="PackedScene" uid="uid://wcbqvdk0fuip" path="res://battle/enemy/enemy.tscn" id="3_qubjc"]
+[ext_resource type="Texture2D" uid="uid://lrpd0prlewm3" path="res://assets/sprites/battle/wind.png" id="4_6hnvb"]
+[ext_resource type="PackedScene" uid="uid://d7qa3tfdhay3" path="res://battle/spell/spellView.tscn" id="5_hvjow"]
+[ext_resource type="Texture2D" uid="uid://dhyi3gungmdb8" path="res://assets/sprites/hero/mario.png" id="5_l1kiu"]
+[ext_resource type="Texture2D" uid="uid://dq544w1snitye" path="res://assets/sprites/endGame/victory.png" id="6_iorop"]
+[ext_resource type="Texture2D" uid="uid://b4i0tbxwxvfhy" path="res://assets/sprites/endGame/win.png" id="7_rxlun"]
+[ext_resource type="Script" uid="uid://cv1c7nki8yeke" path="res://battle/enemyContainer/enemy_container.gd" id="8_enemy"]
+[ext_resource type="Script" uid="uid://rcojqq80w7t8" path="res://battle/spell/spellView.gd" id="10_vlrs1"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jpt4w"]
+bg_color = Color(1, 0, 0, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0, 0, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_s4bef"]
+bg_color = Color(0, 0, 0, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rxlun"]
+bg_color = Color(0.87193346, 0.396, 0.88, 1)
+
+[node name="Battle" type="Control" unique_id=443625533]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_tiqy5")
+cena_carta = ExtResource("2_qubjc")
+cena_inimigo = ExtResource("3_qubjc")
+cena_lista = ExtResource("3_6hnvb")
+cena_spell_view = ExtResource("5_hvjow")
+textura_jogador = ExtResource("5_l1kiu")
+textura_vitoria = ExtResource("6_iorop")
+textura_derrota = ExtResource("7_rxlun")
+
+[node name="Fundo" type="TextureRect" parent="." unique_id=1026738843]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("4_6hnvb")
+
+[node name="BarraLateral" type="Control" parent="." unique_id=941419897]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_right = 220.0
+grow_vertical = 2
+
+[node name="JokerContainer" type="GridContainer" parent="BarraLateral" unique_id=2020744377]
+custom_minimum_size = Vector2(0, 230)
+clip_contents = true
+layout_mode = 1
+anchors_preset = 14
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_top = -190.0
+offset_bottom = 40.0
+grow_horizontal = 2
+grow_vertical = 2
+columns = 2
+
+[node name="HeroiContainer" type="CenterContainer" parent="BarraLateral" unique_id=450157068]
+custom_minimum_size = Vector2(0, 230)
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.083000004
+anchor_right = 0.5
+anchor_bottom = 0.083000004
+offset_left = -100.0
+offset_top = -54.700005
+offset_right = 100.0
+offset_bottom = 175.29999
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="BotoesEstruturas" type="VBoxContainer" parent="BarraLateral" unique_id=186136450]
+layout_mode = 0
+offset_top = 510.0
+offset_right = 200.0
+offset_bottom = 611.0
+size_flags_vertical = 6
+size_flags_stretch_ratio = 0.25
+alignment = 1
+
+[node name="btnLista" type="Button" parent="BarraLateral/BotoesEstruturas" unique_id=1508540115]
+layout_mode = 2
+text = "Lista"
+
+[node name="btnHash" type="Button" parent="BarraLateral/BotoesEstruturas" unique_id=1292067694]
+layout_mode = 2
+text = "Hash"
+
+[node name="BotoesAcoes" type="VBoxContainer" parent="BarraLateral" unique_id=111899801]
+layout_mode = 1
+anchors_preset = 14
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_top = 170.0
+offset_bottom = 239.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Jogar" type="Button" parent="BarraLateral/BotoesAcoes" unique_id=1084016403]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_hover_color = Color(1, 0, 0, 1)
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_jpt4w")
+theme_override_styles/hover = SubResource("StyleBoxFlat_s4bef")
+text = "JOGAR"
+
+[node name="Descartar" type="Button" parent="BarraLateral/BotoesAcoes" unique_id=82045819]
+layout_mode = 2
+text = "DESCARTAR"
+
+[node name="GameContainer" type="Control" parent="." unique_id=52555677]
+custom_minimum_size = Vector2(20, 20)
+anchors_preset = 0
+offset_left = 200.0
+offset_right = 1599.0
+offset_bottom = 899.0
+offset_transform_enabled = true
+
+[node name="SpellView" type="PanelContainer" parent="GameContainer" unique_id=1228426858]
+layout_mode = 0
+offset_left = 1240.0
+offset_top = 300.0
+offset_right = 1280.0
+offset_bottom = 340.0
+script = ExtResource("10_vlrs1")
+metadata/_custom_type_script = "uid://rcojqq80w7t8"
+
+[node name="InimigosContainer" type="HBoxContainer" parent="GameContainer" unique_id=1748278669]
+custom_minimum_size = Vector2(0, 230)
+layout_mode = 1
+anchors_preset = 14
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_top = -429.5
+offset_bottom = -199.5
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 4
+alignment = 1
+script = ExtResource("8_enemy")
+
+[node name="AreaEstrutura" type="Control" parent="GameContainer" unique_id=447703576]
+custom_minimum_size = Vector2(600, 200)
+anchors_preset = 0
+offset_left = 3.0
+offset_top = 311.0
+offset_right = 1402.0
+offset_bottom = 511.0
+size_flags_vertical = 4
+
+[node name="DeckCard" type="HBoxContainer" parent="GameContainer" unique_id=1762088702]
+custom_minimum_size = Vector2(0, 150)
+custom_maximum_size = Vector2(-1, 150)
+layout_mode = 0
+offset_top = 650.0
+offset_right = 1399.0
+offset_bottom = 800.0
+size_flags_vertical = 4
+localize_numeral_system = false
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="BotoesSort" type="HBoxContainer" parent="GameContainer" unique_id=2058578113]
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 0
+offset_top = 800.0
+offset_right = 1399.0
+offset_bottom = 850.0
+size_flags_vertical = 10
+size_flags_stretch_ratio = 0.25
+alignment = 1
+
+[node name="SortSuitButton" type="Button" parent="GameContainer/BotoesSort" unique_id=985180131]
+z_as_relative = false
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 4
+text = "Elemento"
+
+[node name="SortValueButton" type="Button" parent="GameContainer/BotoesSort" unique_id=2026595996]
+z_as_relative = false
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 6
+text = "Valor"
+
+[node name="TelaFim" type="Control" parent="." unique_id=909629203]
+visible = false
+z_index = 10
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ColorRect" type="ColorRect" parent="TelaFim" unique_id=1678586174]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.95686275, 0.95686275, 0.95686275, 1)
+
+[node name="Imagem" type="TextureRect" parent="TelaFim" unique_id=911856796]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BtnReiniciar" type="Button" parent="TelaFim" unique_id=356293599]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -71.5
+offset_top = -100.0
+offset_right = 71.5
+offset_bottom = -69.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/normal = SubResource("StyleBoxFlat_rxlun")
+text = "Jogar Novamente"
