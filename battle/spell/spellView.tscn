@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://d7qa3tfdhay3"]
 
 [ext_resource type="Script" uid="uid://rcojqq80w7t8" path="res://battle/spell/spellView.gd" id="1_alitw"]
+[ext_resource type="Script" uid="uid://lakjtl3lm0cf" path="res://battle/spell/graphView.gd" id="2_cn0iw"]
 
 [node name="SpellView" type="PanelContainer" unique_id=1810985965]
 anchors_preset = 15
@@ -19,9 +20,6 @@ layout_mode = 2
 [node name="Elemento" type="Label" parent="Margem/Conteudo" unique_id=740146962]
 layout_mode = 2
 
-[node name="Dano" type="Label" parent="Margem/Conteudo" unique_id=485063255]
-layout_mode = 2
-
 [node name="DanoBase" type="Label" parent="Margem/Conteudo" unique_id=2122360231]
 layout_mode = 2
 
@@ -29,6 +27,9 @@ layout_mode = 2
 layout_mode = 2
 
 [node name="HSeparator" type="HSeparator" parent="Margem/Conteudo" unique_id=1265207895]
+layout_mode = 2
+
+[node name="Dano" type="Label" parent="Margem/Conteudo" unique_id=485063255]
 layout_mode = 2
 
 [node name="NumAcertos" type="Label" parent="Margem/Conteudo" unique_id=1337694847]
@@ -39,3 +40,11 @@ layout_mode = 2
 
 [node name="Queimadura" type="Label" parent="Margem/Conteudo" unique_id=1491233322]
 layout_mode = 2
+
+[node name="HSeparator2" type="HSeparator" parent="Margem/Conteudo" unique_id=1296445138]
+layout_mode = 2
+
+[node name="GraphView" type="Control" parent="Margem/Conteudo" unique_id=1571451861]
+custom_minimum_size = Vector2(0, 220)
+layout_mode = 2
+script = ExtResource("2_cn0iw")

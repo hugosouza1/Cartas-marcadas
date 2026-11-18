@@ -10,6 +10,7 @@ signal cast_pressed
 @onready var multiplicador_label: Label = $Margem/Conteudo/Multiplicador
 @onready var armadura_label: Label = $Margem/Conteudo/Armadura
 @onready var queimadura_label: Label = $Margem/Conteudo/Queimadura
+@onready var graph_view: Control = $Margem/Conteudo/GraphView
 
 func atualizar(preview: Dictionary) -> void:
 	var elemento = preview.get("elemento")
@@ -25,3 +26,9 @@ func atualizar(preview: Dictionary) -> void:
 	dano_base.text = "dano básico: %d" % preview.get("poder", 0)
 	armadura_label.text = "armadura: %d" % preview.get("armadura", 0)
 	queimadura_label.text = "queimadura: %d" % preview.get("queimadura", 0)
+	graph_view.atualizar(
+		preview.get("fogo", 0),
+		preview.get("gelo", 0),
+		preview.get("vento", 0),
+		preview.get("raio", 0)
+	)

@@ -90,7 +90,12 @@ func getPreview() -> Dictionary:
 		"acertos": quantidade_acertos,
 		"dano": dano_por_acerto,
 		"armadura": quantidade_armadura,
-		"queimadura": quantidade_queimadura
+		"queimadura": quantidade_queimadura,
+		
+		"fogo": fogo,
+		"gelo": gelo,
+		"vento": vento,
+		"raio": raio
 	}
 
 func recalcular_dano(poder: int) -> void:
