@@ -8,10 +8,10 @@ var posicoes: Array[Vector2] = []
 var gerador := GraphGenerator.new()
 
 const CORES := {
-	0: Color("#F28C28"),
-	1: Color("#329BEB"),
-	2: Color("#36B875"),
-	3: Color("#EACB37")
+	CardData.Naipe.VENTO: Color(0.10, 0.58, 0.30),
+	CardData.Naipe.RAIO:  Color(0.82, 0.55, 0.05),
+	CardData.Naipe.GELO:  Color(0.12, 0.48, 0.85),
+	CardData.Naipe.FOGO:  Color(0.85, 0.15, 0.15),
 }
 
 func atualizar(fogo: int, gelo: int, vento: int, raio: int) -> void:

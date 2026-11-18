@@ -16,7 +16,6 @@ const MARGEM := 0.08
 
 var rng := RandomNumberGenerator.new()
 
-
 func gerar(fogo: int, gelo: int, vento: int, raio: int) -> Dictionary:
 	rng.randomize()
 
