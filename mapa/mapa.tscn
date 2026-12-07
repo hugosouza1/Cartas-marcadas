@@ -7,12 +7,11 @@
 script = ExtResource("1_u657f")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1356534675]
-zoom = Vector2(0.72, 0.72)
+zoom = Vector2(0.4, 0.4)
 
-[node name="FundoTela" type="CanvasLayer" parent="." unique_id=1443406050]
-layer = -1
+[node name="Fundo" type="Node2D" parent="." unique_id=1443406050]
 
-[node name="Pergaminho" type="Sprite2D" parent="FundoTela" unique_id=796225368]
+[node name="Pergaminho" type="Sprite2D" parent="Fundo" unique_id=796225368]
 texture = ExtResource("2_k5xhj")
 region_enabled = true
 region_rect = Rect2(0, 0.7952728, 1070.746, 659.2047)

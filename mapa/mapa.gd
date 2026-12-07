@@ -20,8 +20,15 @@ const SIMBOLOS_TIPO := {
 	NoMapa.Tipo.RELIQUIA: "✦",
 }
 
+var _limite_fundo := Rect2()      # retângulo real do pergaminho (coordenadas do mapa)
+var _centro_fundo := Vector2.ZERO
+
 var _limite_mapa := Rect2()
 const MARGEM_MAPA := Vector2(350, 250)
+
+const ZOOM_MIN := 0.45
+const ZOOM_MAX := 1.2
+const ZOOM_PASSO := 1.1   # cada "clique" do scroll multiplica o zoom por 1.1
 
 var _arrastando := false
 var _ultima_posicao_mouse := Vector2.ZERO
@@ -68,11 +75,31 @@ func _ready() -> void:
 	_calcular_limites_mapa()
 	_ajustar_fundo()	
 	_centralizar_no_inicio()
-	get_viewport().size_changed.connect(_centralizar_no_inicio)
+	get_viewport().size_changed.connect(_ao_redimensionar)   # era _centralizar_no_inicio
 
 func _aplicar_deslocamento() -> void:
+	_limitar_deslocamento()   # vale para arrastar e para centralizar
+	$Fundo.position = _centro_fundo + _deslocamento_mapa
 	$Conexoes.position = _deslocamento_mapa
 	$Nos.position = _deslocamento_mapa
+
+func _ao_redimensionar() -> void:
+	_ajustar_fundo()
+	_centralizar_no_inicio()
+
+func _limitar_deslocamento() -> void:
+	var meia_tela: Vector2 = get_viewport_rect().size / $Camera2D.zoom / 2.0
+	var minimo := meia_tela - _limite_fundo.end
+	var maximo := -meia_tela - _limite_fundo.position
+	var centro := _limite_fundo.get_center()
+
+	_deslocamento_mapa.x = _limitar_eixo(_deslocamento_mapa.x, minimo.x, maximo.x, centro.x)
+	_deslocamento_mapa.y = _limitar_eixo(_deslocamento_mapa.y, minimo.y, maximo.y, centro.y)
+
+
+# Se o pergaminho for menor que a tela nesse eixo, centraliza em vez de limitar.
+func _limitar_eixo(v: float, minimo: float, maximo: float, centro: float) -> float:
+	return -centro if minimo > maximo else clampf(v, minimo, maximo)
 	
 func _calcular_limites_mapa() -> void:
 	if Run.mapa.is_empty():
@@ -94,50 +121,28 @@ func _calcular_limites_mapa() -> void:
 	
 	
 func _ajustar_fundo() -> void:
-	var sprite: Sprite2D = $FundoTela/Pergaminho
+	var visivel: Vector2 = get_viewport_rect().size / $Camera2D.zoom
 
+	# O fundo cobre o grafo (com margem) e nunca é menor que a tela.
+	var alvo := Vector2(
+		maxf(_limite_mapa.size.x, visivel.x),
+		maxf(_limite_mapa.size.y, visivel.y))
+	_centro_fundo = _limite_mapa.get_center()
+	_limite_fundo = Rect2(_centro_fundo - alvo / 2.0, alvo)
+
+	var sprite: Sprite2D = $Fundo/Pergaminho
 	if sprite.texture == null:
 		return
 
-	var tamanho_tela := get_viewport_rect().size
-	var tamanho_textura := Vector2(
-		sprite.region_rect.size.x,
-		sprite.region_rect.size.y
-	)
+	var tam_tex := sprite.region_rect.size if sprite.region_enabled else sprite.texture.get_size()
 
-	var escala := maxf(
-		tamanho_tela.x / tamanho_textura.x,
-		tamanho_tela.y / tamanho_textura.y
-	)
-
-	sprite.scale = Vector2.ONE * escala
-	sprite.position = tamanho_tela / 2.0
+	# Escala uniforme "cover", aplicada no nó Fundo: as decorações escalam junto
+	# e continuam no mesmo lugar em relação ao pergaminho.
+	var escala := maxf(alvo.x / tam_tex.x, alvo.y / tam_tex.y)
+	$Fundo.scale = Vector2.ONE * escala
+	_limite_fundo = Rect2(_centro_fundo - tam_tex * escala / 2.0, tam_tex * escala)
 	
-	
-func _limitar_deslocamento() -> void:
-	var tela := get_viewport_rect().size
-	var zoom: Vector2 = $Camera2D.zoom
 
-	var tamanho_visivel := tela / zoom
-
-	var minimo := Vector2(
-		tamanho_visivel.x - _limite_mapa.end.x,
-		tamanho_visivel.y - _limite_mapa.end.y
-	)
-
-	var maximo := -_limite_mapa.position
-
-	_deslocamento_mapa.x = clampf(
-		_deslocamento_mapa.x,
-		minimo.x,
-		maximo.x
-	)
-
-	_deslocamento_mapa.y = clampf(
-		_deslocamento_mapa.y,
-		minimo.y,
-		maximo.y
-	)
 
 func _estilizar_dica() -> void:
 	var estilo := StyleBoxFlat.new()
@@ -152,7 +157,7 @@ func _estilizar_dica() -> void:
 	$HUD/DicaArrastar.add_theme_stylebox_override("panel", estilo)
 
 	var texto: Label = $HUD/DicaArrastar/Label
-	texto.text = "SEGURE O BOTÃO DIREITO\nE ARRASTE PARA EXPLORAR"
+	texto.text = "SEGURE O BOTÃO DIREITO E ARRASTE PARA EXPLORAR\nUSE O SCROLL PARA ZOOM"
 	texto.add_theme_font_size_override("font_size", 13)
 	texto.add_theme_color_override("font_color", Color(1.0, 0.92, 0.70))
 
@@ -183,16 +188,38 @@ func _input(event: InputEvent) -> void:
 		if event.button_index == MOUSE_BUTTON_RIGHT:
 			_arrastando = event.pressed
 			_ultima_posicao_mouse = event.position
+		elif event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			_dar_zoom(ZOOM_PASSO, event.position)
+		elif event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			_dar_zoom(1.0 / ZOOM_PASSO, event.position)
 
 	elif event is InputEventMouseMotion and _arrastando:
 		var deslocamento: Vector2 = event.position - _ultima_posicao_mouse
-
 		_deslocamento_mapa += deslocamento
 		_ultima_posicao_mouse = event.position
-
 		_aplicar_deslocamento()
-		
-		
+
+
+func _dar_zoom(fator: float, mouse: Vector2) -> void:
+	var cam: Camera2D = $Camera2D
+	var zoom_antigo := cam.zoom.x
+	var zoom_novo := clampf(zoom_antigo * fator, ZOOM_MIN, ZOOM_MAX)
+	if is_equal_approx(zoom_novo, zoom_antigo):
+		return
+
+	var meia_tela := get_viewport_rect().size / 2.0
+
+	# Ponto do mapa que está sob o cursor, antes do zoom.
+	var ponto := (mouse - meia_tela) / zoom_antigo - _deslocamento_mapa
+
+	cam.zoom = Vector2.ONE * zoom_novo
+
+	# Reposiciona para o mesmo ponto continuar sob o cursor.
+	_deslocamento_mapa = (mouse - meia_tela) / zoom_novo - ponto
+
+	_ajustar_fundo()          # o pergaminho precisa cobrir a nova área visível
+	_aplicar_deslocamento()   # e o limite do arrasto também é recalculado
+
 func _desenhar_conexoes() -> void:
 	var c: Node2D = $Conexoes
 
