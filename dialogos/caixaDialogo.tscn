@@ -1,0 +1,101 @@
+[gd_scene format=3 uid="uid://q07p4v8csx4a"]
+
+[ext_resource type="FontFile" uid="uid://drlo7kdlmaxot" path="res://assets/fonts/Born2bSportyV2.ttf" id="1_h85gv"]
+[ext_resource type="Script" uid="uid://b1s5o4n52u7vv" path="res://dialogos/caixaDialogo.gd" id="1_lgox2"]
+[ext_resource type="Texture2D" uid="uid://cg2uyjupq6fpr" path="res://icon.svg" id="3_mbc2f"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dgynd"]
+bg_color = Color(0, 0, 0, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_k5blh"]
+bg_color = Color(0.33660764, 0.3366076, 0.3366076, 1)
+border_color = Color(0, 0, 0, 1)
+
+[node name="caixaDialogo" type="CanvasLayer" unique_id=395935443]
+script = ExtResource("1_lgox2")
+
+[node name="TextboxContainer" type="MarginContainer" parent="." unique_id=1748173912]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 276.0
+offset_top = -177.0
+offset_right = -281.0
+offset_bottom = -15.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/margin_left = 3
+theme_override_constants/margin_top = 3
+theme_override_constants/margin_right = 3
+theme_override_constants/margin_bottom = 3
+
+[node name="Panel" type="Panel" parent="TextboxContainer" unique_id=209077170]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_dgynd")
+
+[node name="MarginContainer" type="MarginContainer" parent="TextboxContainer" unique_id=514652502]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 24
+
+[node name="Panel" type="Panel" parent="TextboxContainer/MarginContainer" unique_id=1570263456]
+visible = false
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_k5blh")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="TextboxContainer/MarginContainer" unique_id=520078885]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Start" type="Label" parent="TextboxContainer/MarginContainer/HBoxContainer" unique_id=67058650]
+layout_mode = 2
+size_flags_vertical = 0
+theme_override_fonts/font = ExtResource("1_h85gv")
+theme_override_font_sizes/font_size = 32
+text = "*"
+
+[node name="Text" type="Label" parent="TextboxContainer/MarginContainer/HBoxContainer" unique_id=633266895]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+theme_override_fonts/font = ExtResource("1_h85gv")
+theme_override_font_sizes/font_size = 32
+text = "Placeholder Text! Isso é um teste para ver se ele esta fazendo autowrap corretamente"
+autowrap_mode = 3
+clip_text = true
+
+[node name="End" type="Label" parent="TextboxContainer/MarginContainer/HBoxContainer" unique_id=810058704]
+layout_mode = 2
+size_flags_vertical = 8
+theme_override_fonts/font = ExtResource("1_h85gv")
+theme_override_font_sizes/font_size = 32
+text = "V"
+
+[node name="CharacterPortrait" type="TextureRect" parent="." unique_id=726076774]
+offset_left = 1025.0
+offset_top = 455.0
+offset_right = 1319.0
+offset_bottom = 720.0
+texture = ExtResource("3_mbc2f")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Nome" type="Label" parent="." unique_id=632274896]
+anchors_preset = -1
+anchor_right = 0.031000001
+anchor_bottom = 0.019000001
+offset_left = 285.0
+offset_top = 688.0
+offset_right = 486.4
+offset_bottom = 705.9
+theme_override_fonts/font = ExtResource("1_h85gv")
+theme_override_font_sizes/font_size = 32
+text = "Placeholder Nome"
