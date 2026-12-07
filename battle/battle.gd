@@ -77,7 +77,16 @@ func _ready() -> void:
 
 	_jogador = cena_inimigo.instantiate() as Entity
 	_area_jogador.add_child(_jogador)
-	_jogador.configurar("Jogador", 50, textura_jogador)
+	_jogador.configurar(
+		"Jogador",
+		Run.vida_maxima_jogador(),
+		textura_jogador
+	)
+
+	if Run.vida_atual >= 0:
+		_jogador.definir_vida_atual(Run.vida_atual)
+	else:
+		Run.registrar_vida_jogador(_jogador._vida)
 	_jogador.definir_intencao("")
 	_jogador.morreu.connect(_ao_jogador_morrer)
 
@@ -495,10 +504,14 @@ func aplicar_dano(alvo: Entity, tipo: CardData.Naipe, quantidade: int, ctx: Dict
 		if is_instance_valid(_jogador):
 			_jogador.animar_ataque_contra(alvo)
 
+	if alvo != _jogador:
+		quantidade = int(round(quantidade * Run.multiplicador_dano))
+		
 	alvo.receber_dano(
 		Entity.DamageInfo.new(tipo_dano, maxi(quantidade, 0)),
 		ctx
 	)
+	
 
 
 func aplicar_queimadura(alvo: Entity, quantidade: int, turnos: int = 3) -> void:

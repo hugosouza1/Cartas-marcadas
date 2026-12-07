@@ -88,6 +88,10 @@ func configurar(nome: String, vida: int, textura: Texture2D = null) -> void:
 	if textura:
 		_imagem.texture = textura
 	_atualizar_barra()
+	
+func sincronizar_vida_run() -> void:
+	if dados == null:
+		Run.registrar_vida_jogador(_vida)
 
 func definir_intencao(texto: String) -> void:
 	if _lbl_intencao:
@@ -112,8 +116,8 @@ func receber_dano(info, ctx: Dictionary = {}) -> void:
 			dano_final = dano_final * resistencia_vento
 		TipoDano.RAIO:
 			dano_final = dano_final * resistencia_raio
-			
-						
+	
+	
 	var absorvido := 0
 	if armadura > 0 && tipo_dano != TipoDano.VENTO:
 		absorvido = mini(armadura, dano_final)
@@ -121,7 +125,9 @@ func receber_dano(info, ctx: Dictionary = {}) -> void:
 		dano_final -= absorvido
 
 	_vida = maxi(_vida - dano_final, 0)
+	sincronizar_vida_run()
 	_atualizar_barra()
+	
 
 	if dano_final > 0:
 		_animar_impacto(Color(1.0, 0.25, 0.25))
@@ -140,6 +146,12 @@ func curar(valor: int) -> void:
 	_atualizar_barra()
 	_animar_impacto(Color(0.35, 1.0, 0.45))
 	_mostrar_texto_flutuante("+%d" % valor, Color(0.4, 1.0, 0.5))
+	sincronizar_vida_run()
+	
+func definir_vida_atual(valor: int) -> void:
+	_vida = clampi(valor, 0, _vida_max)
+	_atualizar_barra()
+	sincronizar_vida_run()
 
 func adicionar_armadura(valor: int) -> void:
 	if valor <= 0:

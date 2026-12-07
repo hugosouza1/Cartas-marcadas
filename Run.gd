@@ -9,10 +9,10 @@ const CENA_LOJA   := "res://loja/loja.tscn"
 
 # parâmetros por tipo de fase (ajuste depois)
 const PARAMS := {
-	NoMapa.Tipo.INICIO:  {"vida_inimigo": 20, "inimigos": 5, "recompensa": 10},
-	NoMapa.Tipo.FACIL:   {"vida_inimigo": 30, "inimigos": 5, "recompensa": 20},
-	NoMapa.Tipo.MEDIO:   {"vida_inimigo": 60, "inimigos": 5, "recompensa": 50},
-	NoMapa.Tipo.DIFICIL: {"vida_inimigo": 100, "inimigos": 5, "recompensa": 75},
+	NoMapa.Tipo.INICIO:  {"vida_inimigo": 20, "inimigos": 1, "recompensa": 10},
+	NoMapa.Tipo.FACIL:   {"vida_inimigo": 30, "inimigos": 1, "recompensa": 20},
+	NoMapa.Tipo.MEDIO:   {"vida_inimigo": 60, "inimigos": 1, "recompensa": 50},
+	NoMapa.Tipo.DIFICIL: {"vida_inimigo": 100, "inimigos": 1, "recompensa": 75},
 	NoMapa.Tipo.BOSS:    {"vida_inimigo": 300, "inimigos": 1, "recompensa": 120},
 }
 
@@ -21,15 +21,49 @@ var melhor_loop := 0   # recorde da sessão
 
 const ESCALA_POR_LOOP := 1.15
 
+const VIDA_BASE := 50
+
+var multiplicador_dano: float = 1.0
+var multiplicador_vida: float = 1.0
+var vida_atual: int = -1
 
 const DEBUG := true
+var cartas_extras: Array[CardData] = []
 
 func dbg(msg: String) -> void:
 	if DEBUG:
 		print("[JOKER] ", msg)
 
 
-var cartas_extras: Array[CardData] = []
+
+func vida_maxima_jogador() -> int:
+	return int(round(VIDA_BASE * multiplicador_vida))
+
+
+func registrar_vida_jogador(valor: int) -> void:
+	vida_atual = clampi(valor, 0, vida_maxima_jogador())
+
+
+func curar_jogador(percentual: float) -> void:
+	var cura := int(round(vida_maxima_jogador() * percentual))
+	var vida := vida_maxima_jogador() if vida_atual < 0 else vida_atual
+	vida_atual = mini(vida + cura, vida_maxima_jogador())
+
+
+func aumentar_vida_jogador() -> void:
+	var vida_antiga := vida_maxima_jogador()
+	multiplicador_vida *= 1.20
+	var vida_nova := vida_maxima_jogador()
+
+	if vida_atual < 0:
+		vida_atual = vida_nova
+	else:
+		# Aumenta a vida atual pela mesma quantidade adicionada à vida máxima.
+		vida_atual = mini(vida_atual + vida_nova - vida_antiga, vida_nova)
+
+
+func aumentar_forca_jogador() -> void:
+	multiplicador_dano *= 1.15
 
 func valor_venda(j: JokerData) -> int:
 	return maxi(1, int(j.preco * 0.5))   # 50% do preço base, sem desconto de loja
@@ -204,8 +238,12 @@ func nova_run() -> void:
 	#dinheiro = 0
 	#slots.clear()
 	get_tree().change_scene_to_file(CENA_MAPA)
+	multiplicador_dano = 1.0
+	multiplicador_vida = 1.0
+	vida_atual = vida_maxima_jogador()	
 	#slots.clear()
 	#cartas_extras.clear()
+
 
 func entrar_no(no: NoMapa) -> void:
 	no_atual = no.id
@@ -231,9 +269,6 @@ func fim_batalha(vitoria: bool, maos_jogadas: int = 99) -> void:   # parâmetro 
 func sair_da_loja() -> void:
 	mapa[no_atual].visitado = true   # libera os vizinhos da loja
 	get_tree().change_scene_to_file(CENA_MAPA)
-
-
-
 
 
 func escala_inimigos() -> float:

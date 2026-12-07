@@ -11,6 +11,13 @@ const CUSTO_REROLL := 10
 
 const CUSTO_CARTA := 15
 
+const CUSTO_CURA := 25
+const CUSTO_FORCA := 45
+const CUSTO_VIDA := 40
+
+var _melhorias_box: HBoxContainer
+var _botoes_melhorias: Dictionary = {}
+
 var _meus: HBoxContainer
 var _cartas_box: HBoxContainer
 var _ofertas_carta: Array = []   # [{"naipe": int, "valor": int, "btn": Button}]
@@ -45,6 +52,19 @@ func _ready() -> void:
 	_cartas_box.alignment = BoxContainer.ALIGNMENT_CENTER
 	_cartas_box.add_theme_constant_override("separation", 12)
 	_layout.add_child(_cartas_box)
+	
+	var lbl_melhorias := _rotulo_secao("MELHORIAS PERMANENTES")
+
+	_melhorias_box = HBoxContainer.new()
+	_melhorias_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	_melhorias_box.add_theme_constant_override("separation", 16)
+
+	_layout.add_child(lbl_melhorias)
+	_layout.add_child(_melhorias_box)
+
+	_criar_melhoria("cura", "Poção de Cura", "Recupera 30% da vida máxima", CUSTO_CURA)
+	_criar_melhoria("forca", "Força Aprimorada", "+15% de dano permanente", CUSTO_FORCA)
+	_criar_melhoria("vida", "Vitalidade", "+20% de vida máxima", CUSTO_VIDA)
 
 	var barra_acoes := HBoxContainer.new()
 	barra_acoes.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -64,8 +84,20 @@ func _ready() -> void:
 	_estilizar_botao(_btn_voltar, Color(0.16, 0.20, 0.28, 0.92), Color(0.55, 0.65, 0.80, 0.8))
 
 	# ordem vertical: título, dinheiro, meus jokers, loja, cartas, ações
-	var ordem: Array[Control] = [_titulo, _lbl_dinheiro, lbl_meus, _meus,
-			lbl_loja, _itens, lbl_cartas, _cartas_box, barra_acoes]
+	var ordem: Array[Control] = [
+		_titulo,
+		_lbl_dinheiro,
+		lbl_meus,
+		_meus,
+		lbl_loja,
+		_itens,
+		lbl_cartas,
+		_cartas_box,
+		lbl_melhorias,
+		_melhorias_box,
+		barra_acoes
+	]
+	
 	for i in ordem.size():
 		_layout.move_child(ordem[i], i)
 
@@ -84,6 +116,81 @@ func _rotulo_secao(texto: String) -> Label:
 	return l
 
 # --- Meus jokers (em cima) ---
+
+func _criar_melhoria(
+	id: String,
+	nome: String,
+	descricao: String,
+	preco: int
+) -> void:
+	var card := PanelContainer.new()
+	card.custom_minimum_size = Vector2(190, 145)
+
+	var estilo := StyleBoxFlat.new()
+	estilo.bg_color = Color(0.12, 0.17, 0.25, 0.98)
+	estilo.border_color = Color(0.35, 0.65, 0.85, 0.9)
+	estilo.set_border_width_all(2)
+	estilo.set_corner_radius_all(12)
+	estilo.set_content_margin_all(12)
+	card.add_theme_stylebox_override("panel", estilo)
+
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 8)
+	card.add_child(box)
+
+	var lbl_nome := Label.new()
+	lbl_nome.text = nome
+	lbl_nome.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl_nome.add_theme_font_size_override("font_size", 16)
+	lbl_nome.add_theme_color_override("font_color", Color(1.0, 0.88, 0.45))
+	box.add_child(lbl_nome)
+
+	var lbl_desc := Label.new()
+	lbl_desc.text = descricao
+	lbl_desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl_desc.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	lbl_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	lbl_desc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	lbl_desc.add_theme_font_size_override("font_size", 13)
+	lbl_desc.add_theme_color_override("font_color", Color(0.86, 0.90, 0.96))
+	box.add_child(lbl_desc)
+
+	var btn := Button.new()
+	btn.custom_minimum_size = Vector2(0, 36)
+	_estilizar_botao(
+		btn,
+		Color(0.16, 0.45, 0.35, 0.95),
+		Color(0.35, 0.88, 0.58, 1.0)
+	)
+	btn.pressed.connect(_comprar_melhoria.bind(id))
+	box.add_child(btn)
+
+	_melhorias_box.add_child(card)
+	_botoes_melhorias[id] = {
+		"botao": btn,
+		"preco": preco
+	}
+
+
+func _comprar_melhoria(id: String) -> void:
+	var preco_base: int = _botoes_melhorias[id]["preco"]
+	var preco := Run.preco_final(preco_base)
+
+	if Run.dinheiro < preco:
+		return
+
+	match id:
+		"cura":
+			Run.curar_jogador(0.30)
+
+		"forca":
+			Run.aumentar_forca_jogador()
+
+		"vida":
+			Run.aumentar_vida_jogador()
+
+	Run.dinheiro -= preco
+	_atualizar()
 
 func _montar_meus() -> void:
 	for f in _meus.get_children():
@@ -334,3 +441,31 @@ func _atualizar() -> void:
 
 	_btn_reroll.text = "Reroll (grátis)" if gratis > 0 else "Reroll ($%d)" % custo
 	_btn_reroll.disabled = gratis == 0 and Run.dinheiro < custo
+	
+	for id in _botoes_melhorias:
+		var dados: Dictionary = _botoes_melhorias[id]
+		var btn: Button = dados["botao"]
+		var preco := Run.preco_final(dados["preco"])
+
+		match id:
+			"cura":
+				btn.text = "Curar ($%d)" % preco
+
+			"forca":
+				btn.text = "Comprar ($%d)" % preco
+
+			"vida":
+				btn.text = "Comprar ($%d)" % preco
+
+		btn.disabled = Run.dinheiro < preco
+
+	# Atualiza os valores permanentes exibidos na loja.
+	_lbl_dinheiro.text = (
+		"  $ %d   |   Coringas: %d/%d   |   Baralho: %d  "
+		% [
+			Run.dinheiro,
+			Run.slots.size(),
+			Run.MAX_SLOTS,
+			52 + Run.cartas_extras.size()
+		]
+	)
