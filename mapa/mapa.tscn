@@ -1,12 +1,23 @@
 [gd_scene format=3 uid="uid://biaq4ev0x427k"]
 
 [ext_resource type="Script" uid="uid://cet8qsieuqvru" path="res://mapa/mapa.gd" id="1_u657f"]
+[ext_resource type="Texture2D" uid="uid://cf1f8blviqmo" path="res://assets/sprites/mapa/mapao.png" id="2_k5xhj"]
 
 [node name="Mapa" type="Node2D" unique_id=1831598404]
 script = ExtResource("1_u657f")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1356534675]
 zoom = Vector2(0.72, 0.72)
+
+[node name="FundoTela" type="CanvasLayer" parent="." unique_id=1443406050]
+layer = -1
+
+[node name="Pergaminho" type="Sprite2D" parent="FundoTela" unique_id=796225368]
+texture = ExtResource("2_k5xhj")
+region_enabled = true
+region_rect = Rect2(0, 0.7952728, 1070.746, 659.2047)
+
+[node name="Conexoes" type="Node2D" parent="." unique_id=866032840]
 
 [node name="Nos" type="Node2D" parent="." unique_id=1044784994]
 
@@ -15,3 +26,23 @@ zoom = Vector2(0.72, 0.72)
 [node name="LabelDinheiro" type="Label" parent="HUD" unique_id=887479521]
 offset_right = 40.0
 offset_bottom = 23.0
+
+[node name="DicaArrastar" type="PanelContainer" parent="HUD" unique_id=339591384]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -130.0
+offset_top = -56.0
+offset_right = 130.0
+offset_bottom = -16.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="Label" type="Label" parent="HUD/DicaArrastar" unique_id=105730499]
+layout_mode = 2
+text = "Arraste para mover o mapa"
+horizontal_alignment = 1
+vertical_alignment = 1

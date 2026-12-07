@@ -10,6 +10,19 @@ const CORES_TIPO := {
 	NoMapa.Tipo.RELIQUIA: Color(1.062, 1.011, 0.306, 1.0),
 }
 
+const SIMBOLOS_TIPO := {
+	NoMapa.Tipo.INICIO: "⌂",
+	NoMapa.Tipo.FACIL: "⚔",
+	NoMapa.Tipo.MEDIO: "🛡",
+	NoMapa.Tipo.DIFICIL: "☠",
+	NoMapa.Tipo.LOJA: "$",
+	NoMapa.Tipo.BOSS: "♛",
+	NoMapa.Tipo.RELIQUIA: "✦",
+}
+
+var _limite_mapa := Rect2()
+const MARGEM_MAPA := Vector2(350, 250)
+
 var _arrastando := false
 var _ultima_posicao_mouse := Vector2.ZERO
 var _deslocamento_mapa := Vector2.ZERO
@@ -18,7 +31,8 @@ func _ready() -> void:
 	RenderingServer.set_default_clear_color(Color(0.08, 0.10, 0.15))
 	$Nos.z_index = 2
 	_estilizar_hud()
-	_criar_dica_arrastar()
+	_estilizar_dica()                            # era _criar_dica_arrastar()
+	$Conexoes.draw.connect(_desenhar_conexoes)   # novo
 	
 
 	for no in Run.mapa:
@@ -32,10 +46,13 @@ func _ready() -> void:
 		btn.disabled = not liberado
 		btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if liberado else Control.CURSOR_ARROW
 
-		var texto := _rotulo(no.tipo)
+		var texto: String = SIMBOLOS_TIPO.get(no.tipo, "?")
+
 		if no.visitado:
 			texto += "\n✓"
+
 		btn.text = texto
+		btn.add_theme_constant_override("outline_size", 0)
 
 		_estilizar_no(btn, no, liberado)
 		if no.tipo == NoMapa.Tipo.RELIQUIA:
@@ -46,17 +63,83 @@ func _ready() -> void:
 
 		if liberado:
 			_animar_pulso(btn)
-
+		
+		
+	_calcular_limites_mapa()
+	_ajustar_fundo()	
 	_centralizar_no_inicio()
 	get_viewport().size_changed.connect(_centralizar_no_inicio)
 
+func _aplicar_deslocamento() -> void:
+	$Conexoes.position = _deslocamento_mapa
+	$Nos.position = _deslocamento_mapa
+	
+func _calcular_limites_mapa() -> void:
+	if Run.mapa.is_empty():
+		return
 
-func _criar_dica_arrastar() -> void:
-	var painel := PanelContainer.new()
-	painel.position = Vector2(1600 - 270, 24)
-	painel.custom_minimum_size = Vector2(245, 0)
-	painel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var menor := Vector2(INF, INF)
+	var maior := Vector2(-INF, -INF)
 
+	for no in Run.mapa:
+		menor.x = min(menor.x, no.posicao.x)
+		menor.y = min(menor.y, no.posicao.y)
+		maior.x = max(maior.x, no.posicao.x)
+		maior.y = max(maior.y, no.posicao.y)
+
+	menor -= MARGEM_MAPA
+	maior += MARGEM_MAPA
+
+	_limite_mapa = Rect2(menor, maior - menor)
+	
+	
+func _ajustar_fundo() -> void:
+	var sprite: Sprite2D = $FundoTela/Pergaminho
+
+	if sprite.texture == null:
+		return
+
+	var tamanho_tela := get_viewport_rect().size
+	var tamanho_textura := Vector2(
+		sprite.region_rect.size.x,
+		sprite.region_rect.size.y
+	)
+
+	var escala := maxf(
+		tamanho_tela.x / tamanho_textura.x,
+		tamanho_tela.y / tamanho_textura.y
+	)
+
+	sprite.scale = Vector2.ONE * escala
+	sprite.position = tamanho_tela / 2.0
+	
+	
+func _limitar_deslocamento() -> void:
+	var tela := get_viewport_rect().size
+	var zoom: Vector2 = $Camera2D.zoom
+
+	var tamanho_visivel := tela / zoom
+
+	var minimo := Vector2(
+		tamanho_visivel.x - _limite_mapa.end.x,
+		tamanho_visivel.y - _limite_mapa.end.y
+	)
+
+	var maximo := -_limite_mapa.position
+
+	_deslocamento_mapa.x = clampf(
+		_deslocamento_mapa.x,
+		minimo.x,
+		maximo.x
+	)
+
+	_deslocamento_mapa.y = clampf(
+		_deslocamento_mapa.y,
+		minimo.y,
+		maximo.y
+	)
+
+func _estilizar_dica() -> void:
 	var estilo := StyleBoxFlat.new()
 	estilo.bg_color = Color(0.11, 0.14, 0.22, 0.90)
 	estilo.border_color = Color(0.85, 0.70, 0.30, 0.85)
@@ -66,17 +149,12 @@ func _criar_dica_arrastar() -> void:
 	estilo.content_margin_right = 12
 	estilo.content_margin_top = 9
 	estilo.content_margin_bottom = 9
-	painel.add_theme_stylebox_override("panel", estilo)
+	$HUD/DicaArrastar.add_theme_stylebox_override("panel", estilo)
 
-	var texto := Label.new()
+	var texto: Label = $HUD/DicaArrastar/Label
 	texto.text = "SEGURE O BOTÃO DIREITO\nE ARRASTE PARA EXPLORAR"
-	texto.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	texto.add_theme_font_size_override("font_size", 13)
 	texto.add_theme_color_override("font_color", Color(1.0, 0.92, 0.70))
-	texto.mouse_filter = Control.MOUSE_FILTER_IGNORE
-
-	painel.add_child(texto)
-	$HUD.add_child(painel)
 
 func _centralizar_no_inicio() -> void:
 	if Run.mapa.is_empty():
@@ -90,10 +168,10 @@ func _centralizar_no_inicio() -> void:
 	var centro_local := to_local(centro_global)
 
 	_deslocamento_mapa = centro_local - no_inicial.posicao
-	$Nos.position = _deslocamento_mapa
-
-	queue_redraw()
-
+	_aplicar_deslocamento()
+	
+	
+	
 func _obter_no_inicio() -> NoMapa:
 	for no in Run.mapa:
 		if no.tipo == NoMapa.Tipo.INICIO:
@@ -112,39 +190,88 @@ func _input(event: InputEvent) -> void:
 		_deslocamento_mapa += deslocamento
 		_ultima_posicao_mouse = event.position
 
-		$Nos.position = _deslocamento_mapa
-		queue_redraw()
+		_aplicar_deslocamento()
 		
 		
-func _draw() -> void:
-	# Grade sutil de fundo para dar estética de rede / sistema
-	var cor_grade := Color(1.0, 1.0, 1.0, 0.03)
-	for x in range(-1200, 1201, 80):
-		draw_line(Vector2(x, -900), Vector2(x, 900), cor_grade, 1.0)
-	for y in range(-900, 901, 80):
-		draw_line(Vector2(-1200, y), Vector2(1200, y), cor_grade, 1.0)
-	draw_set_transform(_deslocamento_mapa)
-	# Conexões entre os nós
+func _desenhar_conexoes() -> void:
+	var c: Node2D = $Conexoes
+
 	for no in Run.mapa:
 		for v in no.vizinhos:
 			if v > no.id:
 				var outro: NoMapa = Run.mapa[v]
+
 				var caminho_ativo := (no.visitado and _acessivel(outro)) or (outro.visitado and _acessivel(no))
 				var caminho_feito := no.visitado and outro.visitado
 
-				var cor_linha := Color(0.35, 0.42, 0.55, 0.45)
-				var largura := 3.0
+				var pontos := _gerar_curva_estrada(
+					no.posicao,
+					outro.posicao,
+					no.id,
+					outro.id
+				)
+
+				# Contorno escuro da estrada.
+				c.draw_polyline(
+					pontos,
+					Color(0.24, 0.16, 0.09, 0.90),
+					14.0,
+					true
+				)
+
+				# Interior da estrada.
+				var cor := Color(0.48, 0.34, 0.19, 0.95)
 				if caminho_ativo:
-					cor_linha = Color(0.35, 0.85, 1.0, 0.95)
-					largura = 5.0
+					cor = Color(0.72, 0.53, 0.27, 1.0)
 				elif caminho_feito:
-					cor_linha = Color(0.45, 0.75, 0.60, 0.65)
-					largura = 4.0
-	
-				draw_line(no.posicao, outro.posicao, cor_linha, largura, true)
-	
-	
-	draw_set_transform(Vector2.ZERO)
+					cor = Color(0.59, 0.43, 0.25, 0.95)
+
+				c.draw_polyline(
+					pontos,
+					cor,
+					9.0,
+					true
+				)
+				
+				
+				
+func _gerar_curva_estrada(
+	inicio: Vector2,
+	fim: Vector2,
+	id_a: int,
+	id_b: int
+) -> PackedVector2Array:
+
+	var direcao := fim - inicio
+	var distancia := direcao.length()
+	var perpendicular := Vector2(-direcao.y, direcao.x).normalized()
+
+	# Alterna o sentido das curvas para criar caminhos sinuosos.
+	var sinal := 1.0 if (id_a + id_b) % 2 == 0 else -1.0
+
+	var intensidade := minf(distancia * 0.18, 45.0) * sinal
+
+	# Pontos de controle da curva.
+	var controle1 := inicio + direcao * 0.33 + perpendicular * intensidade
+	var controle2 := inicio + direcao * 0.66 - perpendicular * intensidade
+
+	var pontos := PackedVector2Array()
+
+	# Curva Bézier cúbica.
+	for i in range(21):
+		var t := float(i) / 20.0
+		var u := 1.0 - t
+
+		var ponto := (
+			u * u * u * inicio
+			+ 3.0 * u * u * t * controle1
+			+ 3.0 * u * t * t * controle2
+			+ t * t * t * fim
+		)
+
+		pontos.append(ponto)
+
+	return pontos
 
 func _estilizar_no(btn: Button, no: NoMapa, liberado: bool) -> void:
 	var cor_base: Color = CORES_TIPO.get(no.tipo, Color.SLATE_GRAY)
@@ -152,33 +279,40 @@ func _estilizar_no(btn: Button, no: NoMapa, liberado: bool) -> void:
 
 	var estilo := StyleBoxFlat.new()
 	estilo.set_corner_radius_all(raio_borda)
-	estilo.set_border_width_all(3 if liberado else 2)
+	estilo.set_border_width_all(4 if liberado else 3)
+
+	# Interior bege, inspirado em pergaminho.
+	estilo.bg_color = Color(0.78, 0.69, 0.53, 0.98)
+
+	# Mantém a cor de cada tipo na borda.
+	estilo.border_color = cor_base if liberado else cor_base.darkened(0.35)
 
 	if liberado:
-		estilo.bg_color = cor_base.darkened(0.25)
-		estilo.border_color = Color(1.0, 0.95, 0.65, 1.0)
-		estilo.shadow_color = Color(cor_base.r, cor_base.g, cor_base.b, 0.45)
+		estilo.shadow_color = Color(0.85, 0.65, 0.30, 0.35)
 		estilo.shadow_size = 10
-		btn.add_theme_color_override("font_color", Color.WHITE)
-	elif no.visitado:
-		estilo.bg_color = cor_base.darkened(0.68)
-		estilo.border_color = Color(0.45, 0.75, 0.60, 0.7)
-		btn.add_theme_color_override("font_disabled_color", Color(0.75, 0.88, 0.80, 0.85))
+		btn.add_theme_color_override("font_color", Color(0.25, 0.19, 0.12))
 	else:
-		estilo.bg_color = cor_base.darkened(0.62)
-		estilo.border_color = cor_base.darkened(0.25)
-		btn.add_theme_color_override("font_disabled_color", Color(0.85, 0.88, 0.92, 0.55))
+		btn.add_theme_color_override(
+			"font_disabled_color",
+			Color(0.35, 0.29, 0.21, 0.65)
+		)
 
 	var estilo_hover := estilo.duplicate()
-	estilo_hover.bg_color = cor_base
-	estilo_hover.border_color = Color.WHITE
+	estilo_hover.bg_color = Color(0.91, 0.81, 0.64, 1.0)
+	estilo_hover.border_color = Color(1.0, 0.82, 0.40)
 	estilo_hover.shadow_size = 14
 
 	btn.add_theme_stylebox_override("normal", estilo)
 	btn.add_theme_stylebox_override("hover", estilo_hover)
 	btn.add_theme_stylebox_override("pressed", estilo)
 	btn.add_theme_stylebox_override("disabled", estilo)
-	btn.add_theme_font_size_override("font_size", 16 if no.tipo == NoMapa.Tipo.BOSS else 14)
+
+	btn.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	btn.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
+	btn.add_theme_font_size_override(
+		"font_size",
+		38 if no.tipo == NoMapa.Tipo.BOSS else 32
+	)
 
 func _animar_pulso(btn: Button) -> void:
 	var tw := create_tween().set_loops()
