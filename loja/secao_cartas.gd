@@ -10,10 +10,14 @@ const VALOR_MAX := 13                                      # ajuste ao seu baral
 var _ofertas: Array = []   # [{naipe, valor, comprada}]
 var _fileira_ofertas: HBoxContainer
 
+var _btn_reroll: Button
 
 func _ready() -> void:
 	_titulo("Cartas")
 	_fileira_ofertas = _fileira()
+	_btn_reroll = Button.new()
+	_btn_reroll.pressed.connect(_reroll)
+	add_child(_btn_reroll)
 	_sortear()
 
 
@@ -39,6 +43,9 @@ func atualizar() -> void:
 			b = _botao(texto, "", Run.dinheiro < preco)
 			b.pressed.connect(_comprar.bind(o))
 		_fileira_ofertas.add_child(b)
+		
+	_btn_reroll.text = "Reroll (%d$)" % Run.PRECO_REROLL
+	_btn_reroll.disabled = Run.dinheiro < Run.PRECO_REROLL
 
 
 func _comprar(o: Dictionary) -> void:
@@ -47,3 +54,10 @@ func _comprar(o: Dictionary) -> void:
 	if Run.comprar_carta(o.naipe, o.valor):
 		o.comprada = true
 		mudou.emit()
+		
+		
+func _reroll() -> void:
+	if not Run.pagar(Run.PRECO_REROLL):
+		return
+	_sortear()
+	mudou.emit()
