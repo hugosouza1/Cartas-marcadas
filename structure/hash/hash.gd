@@ -1,3 +1,4 @@
+
 class_name HashCalc
 extends RefCounted
 
@@ -17,8 +18,8 @@ static func calcular(trilhos_cartas: Dictionary) -> Dictionary:
 
 			if tem_colisao:
 				dano_carta *= 1.5
-				cartas_validas.append(c)
 
+			cartas_validas.append(c)
 			dano_trilho += dano_carta
 
 		dano_total_geral += dano_trilho

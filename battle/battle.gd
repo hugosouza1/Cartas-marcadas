@@ -168,12 +168,19 @@ func _atualizar_view_estrutura() -> void:
 			_view_atual._abrir(Run.modulo(MODULO_BASE), _selecionadas)
 
 func _ao_confirmar_lista(arranjo: Array) -> void:
+	print("4 - Entrou em confirmar lista")
+	print("Arranjo: ", arranjo.size())
+	print("Cartas válidas: ", _spell.cartas_validas.size())
+
 	if _terminou or _resolvendo or arranjo.is_empty():
+		print("5 - Retornou pela condição inicial")
 		return
 
 	if _spell.cartas_validas.is_empty():
+		print("6 - Nenhuma carta válida")
 		return
 
+	print("7 - Começando resolução")
 	_resolvendo = true
 
 	var usadas: Array[CardData] = []
@@ -302,15 +309,24 @@ func _ao_apertar_fim() -> void:
 	
 	
 func _ao_apertar_jogar() -> void:
+	print("1 - Entrou no jogar")
+
 	if _terminou or _resolvendo or _selecionadas.is_empty():
+		print("2 - Retornou pela condição inicial")
 		return
+
+	print("Cartas válidas: ", _spell.cartas_validas.size())
+	print("Estrutura: ", _estrutura_atual)
+
 	match _estrutura_atual:
 		&"lista":
 			var arranjo = _selecionadas.duplicate()
+			print("3 - Chamando confirmar lista")
 			await _ao_confirmar_lista(arranjo)
 
 		&"hash":
 			var arranjo = _view_atual._obter_arranjo()
+			print("3 - Chamando confirmar hash")
 			await _ao_confirmar_hash(arranjo)
 
 func _ao_apertar_descartar() -> void:

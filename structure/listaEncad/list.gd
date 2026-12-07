@@ -9,7 +9,7 @@ static func calcular(cartas: Array[CardData]) -> Dictionary:
 
 	var sequencias: Array[Array] = []
 	var sequencia_atual: Array[CardData] = []
-	
+
 	cartas.sort_custom(func(a: CardData, b: CardData):
 		return a.valor < b.valor
 	)
@@ -35,10 +35,7 @@ static func calcular(cartas: Array[CardData]) -> Dictionary:
 			if sequencia_atual.size() >= 2:
 				sequencias.append(sequencia_atual.duplicate())
 
-	var cartas_validas: Array[CardData] = []
-
-	for seq in sequencias:
-		cartas_validas.append_array(seq)
+	var cartas_validas: Array[CardData] = cartas.duplicate()
 
 	return {
 		"cartas": resultado_cartas,
