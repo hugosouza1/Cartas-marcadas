@@ -7,9 +7,14 @@ const CORES_TIPO := {
 	NoMapa.Tipo.DIFICIL: Color(0.88, 0.26, 0.28),
 	NoMapa.Tipo.LOJA:    Color(0.68, 0.35, 0.90),
 	NoMapa.Tipo.BOSS:    Color(0.95, 0.12, 0.35),
+	NoMapa.Tipo.RELIQUIA: Color(0.90, 0.75, 0.35),
 }
 
-func _ready() -> void:
+var _arrastando := false
+var _ultima_posicao_mouse := Vector2.ZERO
+var _deslocamento_mapa := Vector2.ZERO
+
+func _ready() -> void:	
 	RenderingServer.set_default_clear_color(Color(0.08, 0.10, 0.15))
 	$Nos.z_index = 2
 	_estilizar_hud()
@@ -31,14 +36,57 @@ func _ready() -> void:
 		btn.text = texto
 
 		_estilizar_no(btn, no, liberado)
-		btn.pressed.connect(Run.entrar_no.bind(no))
+		if no.tipo == NoMapa.Tipo.RELIQUIA:
+			btn.pressed.connect(_resolver_reliquia.bind(no))
+		else:
+			btn.pressed.connect(Run.entrar_no.bind(no))
 		$Nos.add_child(btn)
 
 		if liberado:
 			_animar_pulso(btn)
 
+	_centralizar_no_inicio()
+	get_viewport().size_changed.connect(_centralizar_no_inicio)
+
+
+func _centralizar_no_inicio() -> void:
+	if Run.mapa.is_empty():
+		return
+
+	var no_inicial: NoMapa = _obter_no_inicio()
+
+	# Centro da tela convertido para coordenadas locais do mapa.
+	var centro_viewport := get_viewport_rect().size / 2.0
+	var centro_global := get_viewport().get_canvas_transform().affine_inverse() * centro_viewport
+	var centro_local := to_local(centro_global)
+
+	_deslocamento_mapa = centro_local - no_inicial.posicao
+	$Nos.position = _deslocamento_mapa
+
 	queue_redraw()
 
+func _obter_no_inicio() -> NoMapa:
+	for no in Run.mapa:
+		if no.tipo == NoMapa.Tipo.INICIO:
+			return no
+	return Run.mapa[0]
+	
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		if event.button_index == MOUSE_BUTTON_RIGHT:
+			_arrastando = event.pressed
+			_ultima_posicao_mouse = event.position
+
+	elif event is InputEventMouseMotion and _arrastando:
+		var deslocamento: Vector2 = event.position - _ultima_posicao_mouse
+
+		_deslocamento_mapa += deslocamento
+		_ultima_posicao_mouse = event.position
+
+		$Nos.position = _deslocamento_mapa
+		queue_redraw()
+		
+		
 func _draw() -> void:
 	# Grade sutil de fundo para dar estética de rede / sistema
 	var cor_grade := Color(1.0, 1.0, 1.0, 0.03)
@@ -46,7 +94,7 @@ func _draw() -> void:
 		draw_line(Vector2(x, -900), Vector2(x, 900), cor_grade, 1.0)
 	for y in range(-900, 901, 80):
 		draw_line(Vector2(-1200, y), Vector2(1200, y), cor_grade, 1.0)
-
+	draw_set_transform(_deslocamento_mapa)
 	# Conexões entre os nós
 	for no in Run.mapa:
 		for v in no.vizinhos:
@@ -63,8 +111,11 @@ func _draw() -> void:
 				elif caminho_feito:
 					cor_linha = Color(0.45, 0.75, 0.60, 0.65)
 					largura = 4.0
-
+	
 				draw_line(no.posicao, outro.posicao, cor_linha, largura, true)
+	
+	
+	draw_set_transform(Vector2.ZERO)
 
 func _estilizar_no(btn: Button, no: NoMapa, liberado: bool) -> void:
 	var cor_base: Color = CORES_TIPO.get(no.tipo, Color.SLATE_GRAY)
@@ -139,4 +190,72 @@ func _rotulo(t: NoMapa.Tipo) -> String:
 		NoMapa.Tipo.INICIO: "Início", NoMapa.Tipo.FACIL: "Fácil",
 		NoMapa.Tipo.MEDIO: "Médio", NoMapa.Tipo.DIFICIL: "Difícil",
 		NoMapa.Tipo.LOJA: "Loja", NoMapa.Tipo.BOSS: "BOSS",
+		NoMapa.Tipo.RELIQUIA: "Relíquia",
 	}[t]
+	
+	
+func _resolver_reliquia(no: NoMapa) -> void:
+	if no.visitado:
+		return
+
+	no.visitado = true
+
+	var mensagem := ""
+	var recompensa := randi_range(0, 3)
+
+	match recompensa:
+		0:
+			# Dinheiro.
+			var quantidade := randi_range(25, 45)
+			Run.dinheiro += quantidade
+			mensagem = "Você encontrou moedas antigas escondidas nas ruínas!\n\n+%d moedas" % quantidade
+
+		1:
+			# Cura.
+			Run.curar_jogador(0.25)
+			mensagem = "Uma fonte sagrada restaurou parte de sua energia!\n\n+25% de vida máxima"
+
+		2:
+			# Carta.
+			var naipes: Array = CardData.Naipe.values()
+			var naipe = naipes[randi_range(0, naipes.size() - 1)]
+			var valor := randi_range(1, 13)
+
+			Run.adicionar_carta(naipe, valor)
+			mensagem = "Você encontrou uma carta antiga!\n\n%s %d" % [str(CardData.Naipe.find_key(naipe)).capitalize(), valor]
+
+		3:
+			# Coringa.
+			var pool: Array = JokersDB.todos().filter(
+				func(j: JokerData) -> bool:
+					return not Run.slots.any(
+						func(s: JokerData) -> bool:
+							return s.id == j.id
+					)
+			)
+
+			pool.shuffle()
+
+			if Run.slots.size() < Run.MAX_SLOTS and not pool.is_empty():
+				var joker: JokerData = pool[0]
+
+				if Run.equipar(joker):
+					mensagem = "Você encontrou uma relíquia de grande poder!\n\nCoringa adquirido: %s" % joker.nome
+				else:
+					Run.dinheiro += 35
+					mensagem = "A relíquia não pôde ser carregada.\n\n+35 moedas"
+			else:
+				Run.dinheiro += 35
+				mensagem = "A relíquia não pôde ser carregada.\n\n+35 moedas"
+
+	# Atualiza o mapa depois de confirmar.
+	var dialogo := AcceptDialog.new()
+	dialogo.title = "Relíquia de Hades"
+	dialogo.dialog_text = mensagem
+	dialogo.confirmed.connect(
+		func():
+			get_tree().reload_current_scene()
+	)
+
+	add_child(dialogo)
+	dialogo.popup_centered()

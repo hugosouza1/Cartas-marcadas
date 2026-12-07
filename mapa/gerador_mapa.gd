@@ -1,8 +1,8 @@
 
 class_name GeradorMapa
 
-const ANEIS := 4
-const ESPACO := 160.0
+const ANEIS := 6
+const ESPACO := 220.0
 
 static func gerar(seed: int) -> Array[NoMapa]:
 	var rng := RandomNumberGenerator.new()
@@ -18,7 +18,7 @@ static func gerar(seed: int) -> Array[NoMapa]:
 
 	for r in range(1, ANEIS + 1):
 		var eh_boss := (r == ANEIS)
-		var qtd := 1 if eh_boss else rng.randi_range(3, 5)
+		var qtd := 1 if eh_boss else rng.randi_range(4, 6)
 		var anel: Array[NoMapa] = []
 
 		for i in range(qtd):
@@ -65,6 +65,27 @@ static func gerar(seed: int) -> Array[NoMapa]:
 		if not candidatos_loja.is_empty():
 			var escolhido := candidatos_loja[rng.randi_range(0, candidatos_loja.size() - 1)]
 			escolhido.tipo = NoMapa.Tipo.LOJA
+	
+	# Garante pelo menos uma relíquia.
+	var tem_reliquia := false
+
+	for no in nos:
+		if no.tipo == NoMapa.Tipo.RELIQUIA:
+			tem_reliquia = true
+			break
+
+	if not tem_reliquia:
+		var candidatos: Array[NoMapa] = []
+
+		for no in nos:
+			if no.tipo != NoMapa.Tipo.INICIO \
+			and no.tipo != NoMapa.Tipo.BOSS \
+			and no.tipo != NoMapa.Tipo.LOJA:
+				candidatos.append(no)
+
+		if not candidatos.is_empty():
+			var escolhido := candidatos[rng.randi_range(0, candidatos.size() - 1)]
+			escolhido.tipo = NoMapa.Tipo.RELIQUIA
 
 	return nos
 
@@ -92,6 +113,7 @@ static func _sortear_tipo(rng: RandomNumberGenerator, anel: int) -> NoMapa.Tipo:
 		NoMapa.Tipo.MEDIO: 3,
 		NoMapa.Tipo.DIFICIL: anel,
 		NoMapa.Tipo.LOJA: 1,
+		NoMapa.Tipo.RELIQUIA: 2,
 	}
 
 	var total := 0

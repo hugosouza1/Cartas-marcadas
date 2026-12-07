@@ -1,7 +1,7 @@
 class_name NoMapa
 extends RefCounted
 
-enum Tipo { INICIO, FACIL, MEDIO, DIFICIL, LOJA, BOSS }
+enum Tipo { INICIO, FACIL, MEDIO, DIFICIL, LOJA, BOSS, RELIQUIA, }
 
 var id: int
 var tipo: Tipo
