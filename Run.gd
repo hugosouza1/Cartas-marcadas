@@ -34,6 +34,31 @@ func dbg(msg: String) -> void:
 		print("[JOKER] ", msg)
 
 
+# Curas da loja: percentual da VIDA MÁXIMA recuperado. Ajuste preços e valores.
+const CURAS := [
+	{"nome": "Cura fraca", "percentual": 0.25, "preco": 10},
+	{"nome": "Cura média", "percentual": 0.50, "preco": 20},
+	{"nome": "Cura forte", "percentual": 1.00, "preco": 35},
+]
+
+
+# vida_atual == -1 significa "ainda não registrada" = vida cheia
+func vida_cheia() -> bool:
+	return vida_atual < 0 or vida_atual >= vida_maxima_jogador()
+
+
+func preco_cura(i: int) -> int:
+	return preco_final(CURAS[i]["preco"])
+
+
+func comprar_cura(i: int) -> bool:
+	if vida_cheia():
+		return false   # não cobra se não vai curar nada
+	if not pagar(preco_cura(i)):
+		return false
+	curar_jogador(CURAS[i]["percentual"])
+	return true
+
 
 func vida_maxima_jogador() -> int:
 	return int(round(VIDA_BASE * multiplicador_vida))

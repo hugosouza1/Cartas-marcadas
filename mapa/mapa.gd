@@ -7,7 +7,7 @@ const CORES_TIPO := {
 	NoMapa.Tipo.DIFICIL: Color(0.88, 0.26, 0.28),
 	NoMapa.Tipo.LOJA:    Color(0.68, 0.35, 0.90),
 	NoMapa.Tipo.BOSS:    Color(0.95, 0.12, 0.35),
-	NoMapa.Tipo.RELIQUIA: Color(0.90, 0.75, 0.35),
+	NoMapa.Tipo.RELIQUIA: Color(1.062, 1.011, 0.306, 1.0),
 }
 
 var _arrastando := false
@@ -18,6 +18,8 @@ func _ready() -> void:
 	RenderingServer.set_default_clear_color(Color(0.08, 0.10, 0.15))
 	$Nos.z_index = 2
 	_estilizar_hud()
+	_criar_dica_arrastar()
+	
 
 	for no in Run.mapa:
 		var liberado := _acessivel(no)
@@ -48,6 +50,33 @@ func _ready() -> void:
 	_centralizar_no_inicio()
 	get_viewport().size_changed.connect(_centralizar_no_inicio)
 
+
+func _criar_dica_arrastar() -> void:
+	var painel := PanelContainer.new()
+	painel.position = Vector2(1600 - 270, 24)
+	painel.custom_minimum_size = Vector2(245, 0)
+	painel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	var estilo := StyleBoxFlat.new()
+	estilo.bg_color = Color(0.11, 0.14, 0.22, 0.90)
+	estilo.border_color = Color(0.85, 0.70, 0.30, 0.85)
+	estilo.set_border_width_all(2)
+	estilo.set_corner_radius_all(8)
+	estilo.content_margin_left = 12
+	estilo.content_margin_right = 12
+	estilo.content_margin_top = 9
+	estilo.content_margin_bottom = 9
+	painel.add_theme_stylebox_override("panel", estilo)
+
+	var texto := Label.new()
+	texto.text = "SEGURE O BOTÃO DIREITO\nE ARRASTE PARA EXPLORAR"
+	texto.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	texto.add_theme_font_size_override("font_size", 13)
+	texto.add_theme_color_override("font_color", Color(1.0, 0.92, 0.70))
+	texto.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	painel.add_child(texto)
+	$HUD.add_child(painel)
 
 func _centralizar_no_inicio() -> void:
 	if Run.mapa.is_empty():

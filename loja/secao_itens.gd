@@ -1,17 +1,26 @@
 class_name SecaoItens
 extends SecaoLoja
-## Melhorias permanentes da run: vida máxima e força (dano).
-## O preço sobe a cada compra do mesmo item (ver Run.preco_item_*).
+## Itens da loja: melhorias permanentes (vida máx. e força) e curas (fraca, média, forte).
+## Os preços e percentuais ficam no Run (preco_item_*, CURAS).
 
 var _fileira_itens: HBoxContainer
+var _lbl_cura: Label
+var _fileira_cura: HBoxContainer
 
 
 func _ready() -> void:
 	_titulo("Melhorias permanentes")
 	_fileira_itens = _fileira()
+	_lbl_cura = _titulo("Cura")
+	_fileira_cura = _fileira()
 
 
 func atualizar() -> void:
+	_atualizar_melhorias()
+	_atualizar_curas()
+
+
+func _atualizar_melhorias() -> void:
 	_limpar(_fileira_itens)
 
 	var preco_vida := Run.preco_item_vida()
@@ -34,6 +43,29 @@ func atualizar() -> void:
 	_fileira_itens.add_child(b_forca)
 
 
+func _atualizar_curas() -> void:
+	_limpar(_fileira_cura)
+
+	var maxima := Run.vida_maxima_jogador()
+	var atual := maxima if Run.vida_atual < 0 else Run.vida_atual
+	var cheia := Run.vida_cheia()
+	_lbl_cura.text = "Cura (vida %d/%d)" % [atual, maxima]
+
+	for i in Run.CURAS.size():
+		var c: Dictionary = Run.CURAS[i]
+		var preco := Run.preco_cura(i)
+		var cura := int(round(maxima * c["percentual"]))
+		var dica := "Recupera até %d de vida." % cura
+		if cheia:
+			dica = "Sua vida já está cheia."
+		var b := _botao(
+			"%s\n%d%% · %d$" % [c["nome"], int(round(c["percentual"] * 100.0)), preco],
+			dica,
+			cheia or Run.dinheiro < preco)
+		b.pressed.connect(_comprar_cura.bind(i))
+		_fileira_cura.add_child(b)
+
+
 func _pct(bonus: float) -> int:
 	return int(round((bonus - 1.0) * 100.0))
 
@@ -45,4 +77,9 @@ func _comprar_vida() -> void:
 
 func _comprar_forca() -> void:
 	if Run.comprar_item_forca():
+		mudou.emit()
+
+
+func _comprar_cura(i: int) -> void:
+	if Run.comprar_cura(i):
 		mudou.emit()
