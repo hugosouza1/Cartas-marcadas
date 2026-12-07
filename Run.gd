@@ -378,7 +378,7 @@ func sair_da_loja() -> void:
 	mapa[no_atual].visitado = true   # libera os vizinhos da loja
 	get_tree().change_scene_to_file(CENA_MAPA)
 
-	
+
 func escala_inimigos() -> float:
 	return pow(ESCALA_POR_LOOP, loop)   # 1.0, 1.15, 1.32, 1.52...
 

@@ -198,3 +198,15 @@ func _atualizar_visual() -> void:
 	_tween_anim.tween_property(_visual, "position:y", alvo_y, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	_tween_anim.tween_property(_visual, "scale", Vector2.ONE * alvo_escala, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	_tween_anim.tween_property(_visual, "rotation", alvo_rot, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+
+
+# Na loja a carta não fica "levantada" depois do clique
+func desmarcar() -> void:
+	selecionada = false
+	_atualizar_visual()
+
+# Cinza e sem clique quando não dá pra comprar
+func definir_habilitada(ativa: bool) -> void:
+	_botao.disabled = not ativa
+	_visual.modulate = Color.WHITE if ativa else Color(0.5, 0.5, 0.5, 0.8)
