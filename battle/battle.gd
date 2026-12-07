@@ -18,6 +18,8 @@ extends Control
 @onready var _descartar_btn: Button = $BarraLateral/BotoesAcoes/Descartar
 @onready var Vida
 
+const PASTA_INIMIGOS := "res://battle/enemy/dados/"
+
 @export var textura_jogador: Texture2D
 @export var textura_vitoria: Texture2D
 @export var textura_derrota: Texture2D
@@ -100,34 +102,84 @@ func _ready() -> void:
 	_aplicar_estilo_ui()
 	_mudar_estrutura(&"lista")
 
+
+func _carregar_inimigos(tipo_sala: NoMapa.Tipo) -> Array[EnemyData]:
+	var candidatos: Array[EnemyData] = []
+
+	var dir := DirAccess.open(PASTA_INIMIGOS)
+
+	if dir == null:
+		push_error("Não foi possível abrir: " + PASTA_INIMIGOS)
+		return candidatos
+
+	dir.list_dir_begin()
+
+	var arquivo := dir.get_next()
+
+	while arquivo != "":
+		if not dir.current_is_dir() and arquivo.ends_with(".tres"):
+			var caminho: String = PASTA_INIMIGOS + arquivo
+			var dados := load(caminho) as EnemyData
+
+			if dados != null and dados.tipo_sala == tipo_sala:
+				candidatos.append(dados)
+				
+			if dados != null:
+				print(
+					"Inimigo: ", dados.nome,
+					" | Tipo: ", dados.tipo_sala,
+					" | Comportamento: ", dados.comportamento
+				)
+
+				if dados.tipo_sala == tipo_sala:
+					candidatos.append(dados)
+			
+
+		arquivo = dir.get_next()
+
+	dir.list_dir_end()
+
+	return candidatos
+
+
 func _instanciar_inimigos(p: Dictionary) -> void:
 	var tipo_sala := Run.tipo_batalha
+
 	if tipo_sala == NoMapa.Tipo.INICIO:
 		tipo_sala = NoMapa.Tipo.FACIL
 
-	var candidatos: Array[EnemyData] = EnemiesDB.por_tipo_sala(tipo_sala)
-	if candidatos.is_empty():
-		candidatos.assign(EnemiesDB.todos())
+	var candidatos := _carregar_inimigos(tipo_sala)
 
-	for i in range(p["inimigos"]):
+	if candidatos.is_empty():
+		push_error("Nenhum inimigo cadastrado para a sala: %s" % tipo_sala)
+		return
+
+	candidatos.shuffle()
+
+	var quantidade: int = p.get("inimigos", 1)
+
+	for i in range(quantidade):
 		var e := cena_inimigo.instantiate() as Entity
 
-		# O slot adiciona o inimigo na árvore; só depois dá para configurar (@onready).
 		if not _inimigos.adicionar_inimigo(e):
 			e.queue_free()
-			push_warning("Não foi possível adicionar o inimigo: limite de slots atingido.")
+			push_warning("Limite de slots de inimigos atingido.")
 			break
 
-		if not candidatos.is_empty():
-			var escolhido: EnemyData = candidatos.pick_random()
-			e.configurar_com_dados(escolhido)
-		else:
-			e.configurar("Inimigo %d" % (i + 1), p["vida_inimigo"])
-			e.definir_intencao("Atacar (%d)" % e.ataque)
+		var escolhido: EnemyData = candidatos[i % candidatos.size()]
 
+		e.configurar_com_dados(escolhido)
+
+		# Escala vida e ataque conforme o loop atual.
 		e.escalar(Run.escala_inimigos())
-		# Conectado depois do slot (que limpa a referência primeiro).
+
 		e.morreu.connect(_ao_inimigo_morrer)
+
+		Run.dbg(
+			"Inimigo criado: %s | Vida: %d | Ataque: %d" %
+			[escolhido.nome, escolhido.vida_max, escolhido.ataque]
+		)
+
 
 func _mudar_estrutura(nova_estrutura: StringName) -> void:
 	if _estrutura_atual == nova_estrutura and _view_atual != null:
@@ -424,17 +476,30 @@ func _resolver_jogada(usadas: Array[CardData], estrutura: StringName) -> void:
 func obter_alvo() -> EnemySlot:
 	return await _inimigos.obter_alvo()
 
+
 func aplicar_dano(alvo: Entity, tipo: CardData.Naipe, quantidade: int, ctx: Dictionary = {}) -> void:
 	if not is_instance_valid(alvo):
 		return
+
 	var mapa_tipo := {
 		CardData.Naipe.FOGO: Entity.TipoDano.FOGO,
 		CardData.Naipe.GELO: Entity.TipoDano.GELO,
 		CardData.Naipe.VENTO: Entity.TipoDano.VENTO,
 		CardData.Naipe.RAIO: Entity.TipoDano.RAIO,
 	}
+
 	var tipo_dano: Entity.TipoDano = mapa_tipo.get(tipo, Entity.TipoDano.FISICO)
-	alvo.receber_dano(Entity.DamageInfo.new(tipo_dano, maxi(quantidade, 0)), ctx)
+
+	# Anima o jogador quando o dano é direcionado a um inimigo.
+	if alvo != _jogador and not ctx.get("sem_animacao", false):
+		if is_instance_valid(_jogador):
+			_jogador.animar_ataque_contra(alvo)
+
+	alvo.receber_dano(
+		Entity.DamageInfo.new(tipo_dano, maxi(quantidade, 0)),
+		ctx
+	)
+
 
 func aplicar_queimadura(alvo: Entity, quantidade: int, turnos: int = 3) -> void:
 	if is_instance_valid(alvo):
@@ -600,7 +665,7 @@ func _aplicar_queimaduras() -> void:
 	for e in _inimigos.obter_inimigos():
 		if e.status.queima_turnos > 0:
 			e.status.queima_turnos -= 1
-			aplicar_dano(e, CardData.Naipe.FOGO, e.status.queima_dano)
+			aplicar_dano(e, CardData.Naipe.FOGO, e.status.queima_dano, {"sem_animacao": true} )
 
 func _turno_inimigos() -> void:
 	if _terminou:
@@ -647,9 +712,12 @@ func _turno_inimigos() -> void:
 			st.fraco = false
 
 		Run.dbg("%s ataca o jogador com %d" % [e.name, dano])
-		e.animar_ataque(22.0)
-		await get_tree().create_timer(0.15).timeout
+		e.animar_ataque_contra(_jogador)
+
+		await get_tree().create_timer(0.12).timeout
+
 		aplicar_dano(_jogador, CardData.Naipe.FOGO, dano)
+
 		await get_tree().create_timer(0.20).timeout
 
 	# A armadura do jogador dura só até o fim do turno dos inimigos.

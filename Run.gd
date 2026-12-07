@@ -9,10 +9,10 @@ const CENA_LOJA   := "res://loja/loja.tscn"
 
 # parâmetros por tipo de fase (ajuste depois)
 const PARAMS := {
-	NoMapa.Tipo.INICIO:  {"vida_inimigo": 20, "inimigos": 1, "recompensa": 10},
-	NoMapa.Tipo.FACIL:   {"vida_inimigo": 30, "inimigos": 1, "recompensa": 20},
-	NoMapa.Tipo.MEDIO:   {"vida_inimigo": 60, "inimigos": 2, "recompensa": 50},
-	NoMapa.Tipo.DIFICIL: {"vida_inimigo": 100, "inimigos": 3, "recompensa": 75},
+	NoMapa.Tipo.INICIO:  {"vida_inimigo": 20, "inimigos": 5, "recompensa": 10},
+	NoMapa.Tipo.FACIL:   {"vida_inimigo": 30, "inimigos": 5, "recompensa": 20},
+	NoMapa.Tipo.MEDIO:   {"vida_inimigo": 60, "inimigos": 5, "recompensa": 50},
+	NoMapa.Tipo.DIFICIL: {"vida_inimigo": 100, "inimigos": 5, "recompensa": 75},
 	NoMapa.Tipo.BOSS:    {"vida_inimigo": 300, "inimigos": 1, "recompensa": 120},
 }
 
@@ -62,6 +62,55 @@ func equipar(j: JokerData) -> bool:
 	copia.efeito = j.efeito.duplicate()
 	slots.append(copia)
 	return true
+
+
+
+const PASTA_INIMIGOS := "res://battle/enemy/dados/"
+
+func obter_inimigos(tipo: NoMapa.Tipo) -> Array[EnemyData]:
+	var disponiveis: Array[EnemyData] = []
+
+	var dir := DirAccess.open(PASTA_INIMIGOS)
+	if dir == null:
+		push_error("Não foi possível abrir a pasta de inimigos.")
+		return disponiveis
+
+	dir.list_dir_begin()
+
+	var arquivo := dir.get_next()
+
+	while arquivo != "":
+		if not dir.current_is_dir() and arquivo.ends_with(".tres"):
+			var inimigo := load(PASTA_INIMIGOS + arquivo) as EnemyData
+
+			if inimigo != null and inimigo.tipo_sala == tipo:
+				disponiveis.append(inimigo)
+
+		arquivo = dir.get_next()
+
+	dir.list_dir_end()
+
+	return disponiveis
+
+
+func sortear_inimigos(tipo: NoMapa.Tipo) -> Array[EnemyData]:
+	var disponiveis := obter_inimigos(tipo)
+	var selecionados: Array[EnemyData] = []
+
+	var quantidade: int = PARAMS[tipo]["inimigos"]
+
+	if disponiveis.is_empty():
+		push_error("Nenhum inimigo cadastrado para este tipo de sala.")
+		return selecionados
+
+	disponiveis.shuffle()
+
+	for i in range(quantidade):
+		selecionados.append(disponiveis[i % disponiveis.size()])
+
+	return selecionados
+
+
 
 # --- Ganchos dos Jokers ---
 

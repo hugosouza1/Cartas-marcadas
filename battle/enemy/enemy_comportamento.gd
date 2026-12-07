@@ -22,7 +22,7 @@ func ao_agir(_inimigo: Control, _jogador: Control, _ctx: Dictionary) -> bool:
 # Modifica ou reage ao dano antes de ser aplicado (ex: armadura, resistência a uma estrutura)
 func ao_receber_dano(_inimigo: Control, dano: int, _ctx: Dictionary) -> int:
 	return dano
-
+	
 # Chamado após o jogador jogar uma mão (ex: contra-ataque se usou Hash, ganha força a cada turno)
 func ao_fim_jogada_jogador(_inimigo: Control, _ctx: Dictionary) -> void:
 	pass

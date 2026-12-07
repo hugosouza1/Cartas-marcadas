@@ -236,3 +236,60 @@ func _atualizar_status() -> void:
 		)
 
 	_lbl_status.text = "\n".join(efeitos)
+	
+	
+	
+	
+	
+func animar_ataque_contra(alvo: Control) -> void:
+	if not is_instance_valid(_imagem) or not is_instance_valid(alvo):
+		return
+
+	var centro_origem := global_position + size / 2.0
+	var centro_alvo := alvo.global_position + alvo.size / 2.0
+
+	var direcao_global := (centro_alvo - centro_origem).normalized()
+
+	# Converte a direção global para o espaço local da imagem.
+	var pai_imagem := _imagem.get_parent() as CanvasItem
+	var origem_local: Vector2 = pai_imagem.get_global_transform_with_canvas().affine_inverse() * centro_origem
+	var alvo_local: Vector2 = pai_imagem.get_global_transform_with_canvas().affine_inverse() * centro_alvo
+	var direcao_local: Vector2 = (alvo_local - origem_local).normalized()
+
+	var pos_original := _imagem.position
+	var escala_original := _imagem.scale
+
+	var deslocamento := direcao_local * 22.0
+
+	var tw := create_tween()
+
+	# Investida.
+	tw.tween_property(
+		_imagem,
+		"position",
+		pos_original + deslocamento,
+		0.10
+	).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+	# Pequeno impacto visual.
+	tw.parallel().tween_property(
+		_imagem,
+		"scale",
+		escala_original * 1.08,
+		0.10
+	)
+
+	# Retorno.
+	tw.tween_property(
+		_imagem,
+		"position",
+		pos_original,
+		0.16
+	).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+	tw.parallel().tween_property(
+		_imagem,
+		"scale",
+		escala_original,
+		0.16
+	)

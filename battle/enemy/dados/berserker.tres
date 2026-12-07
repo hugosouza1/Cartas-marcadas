@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://ctmikrfgeex1j"]
+
+[ext_resource type="Texture2D" uid="uid://bx5444b6g6ftf" path="res://assets/sprites/enemy/red.png" id="1_m00ae"]
+[ext_resource type="Script" uid="uid://c1ojgfm76c5bt" path="res://battle/enemy/comportamentos/comp_berserker.gd" id="2_i3ory"]
+[ext_resource type="Script" uid="uid://bum7arsxu7e2m" path="res://battle/enemy/enemy_data.gd" id="3_mob8l"]
+
+[sub_resource type="Resource" id="Resource_m00ae"]
+script = ExtResource("2_i3ory")
+
+[resource]
+script = ExtResource("3_mob8l")
+id = &"berserker"
+nome = "Guerreiro Berserker"
+vida_max = 120
+ataque = 10
+arte = ExtResource("1_m00ae")
+tipo_sala = 3
+comportamento = SubResource("Resource_m00ae")

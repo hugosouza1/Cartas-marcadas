@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://0gl8cqd6y5ss"]
+
+[ext_resource type="Texture2D" uid="uid://bx5444b6g6ftf" path="res://assets/sprites/enemy/red.png" id="1_18t72"]
+[ext_resource type="Script" uid="uid://cae31bsyi7hr5" path="res://battle/enemy/comportamentos/comp_rapido.gd" id="2_d63nr"]
+[ext_resource type="Script" uid="uid://bum7arsxu7e2m" path="res://battle/enemy/enemy_data.gd" id="3_7ngy0"]
+
+[sub_resource type="Resource" id="Resource_18t72"]
+script = ExtResource("2_d63nr")
+
+[resource]
+script = ExtResource("3_7ngy0")
+id = &"guardiao_olimpo"
+nome = "Guardião do Olimpo"
+vida_max = 300
+ataque = 15
+arte = ExtResource("1_18t72")
+tipo_sala = 5
+comportamento = SubResource("Resource_18t72")
