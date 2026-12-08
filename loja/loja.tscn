@@ -82,7 +82,6 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 2
 script = ExtResource("6_vender")
-cena_joker = null
 metadata/_tab_index = 1
 
 [node name="BotaoSair" type="Button" parent="Painel/VBox" unique_id=627473703]

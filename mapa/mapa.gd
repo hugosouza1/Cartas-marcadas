@@ -8,6 +8,10 @@ var gerenciador_dialogos: GerenciadorDialogos
 var ato_atual: Run.Ato
 var dialogo_em_andamento := false
 
+const SHADER_MASCARA_CIRCULAR = preload(
+	"res://mapa/shaders/marcara_circular.gdshader"
+)
+
 const CORES_TIPO := {
 	NoMapa.Tipo.INICIO: Color(0.20, 0.65, 0.90),
 	NoMapa.Tipo.FACIL: Color(0.22, 0.72, 0.42),
@@ -16,6 +20,17 @@ const CORES_TIPO := {
 	NoMapa.Tipo.LOJA: Color(0.68, 0.35, 0.90),
 	NoMapa.Tipo.BOSS: Color(0.95, 0.12, 0.35),
 	NoMapa.Tipo.RELIQUIA: Color(1.062, 1.011, 0.306, 1.0),
+}
+
+
+const SPRITES_TIPO := {
+	NoMapa.Tipo.INICIO: preload("res://assets/sprites/mapa/inicioMapa.png"),
+	NoMapa.Tipo.FACIL: preload("res://assets/sprites/mapa/facilMapa.png"),
+	NoMapa.Tipo.MEDIO: preload("res://assets/sprites/mapa/medioMapa.png"),
+	NoMapa.Tipo.DIFICIL: preload("res://assets/sprites/mapa/dicilMapa.png"),
+	NoMapa.Tipo.LOJA: preload("res://assets/sprites/mapa/lojaMapa.png"),
+	NoMapa.Tipo.BOSS: preload("res://assets/sprites/mapa/chefeMapa.png"),
+	NoMapa.Tipo.RELIQUIA: preload("res://assets/sprites/mapa/reliquiaMapa.png"),
 }
 
 const SIMBOLOS_TIPO := {
@@ -57,24 +72,56 @@ func _ready() -> void:
 	for no in Run.mapa:
 		var liberado := _acessivel(no)
 		var btn := Button.new()
-		var tam := Vector2(104, 104) if no.tipo == NoMapa.Tipo.BOSS else Vector2(84, 84)
+
+		var tam := Vector2(120, 120) if no.tipo == NoMapa.Tipo.BOSS else Vector2(100, 100)
 
 		btn.custom_minimum_size = tam
 		btn.size = tam
 		btn.position = no.posicao - tam / 2.0
 		btn.pivot_offset = tam / 2.0
+
 		btn.disabled = not liberado
-		btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if liberado else Control.CURSOR_ARROW
+		btn.mouse_default_cursor_shape = (
+			Control.CURSOR_POINTING_HAND if liberado
+			else Control.CURSOR_ARROW
+		)
 
-		var texto: String = SIMBOLOS_TIPO.get(no.tipo, "?")
+		# Sprite correspondente ao tipo do nó.
+		btn.text = ""
 
-		if no.visitado:
-			texto += "\n✓"
+		var sprite := TextureRect.new()
+		sprite.texture = SPRITES_TIPO[no.tipo]
+		sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 
-		btn.text = texto
-		btn.add_theme_constant_override("outline_size", 0)
+		# Tamanho da imagem.
+		var tamanho_sprite := 100.0 if no.tipo == NoMapa.Tipo.BOSS else 84.0
+
+		sprite.size = Vector2(tamanho_sprite, tamanho_sprite)
+		sprite.position = (tam - sprite.size) / 2.0
+
+		# Aplica a máscara circular.
+		var material := ShaderMaterial.new()
+		material.shader = SHADER_MASCARA_CIRCULAR
+		sprite.material = material
+
+		sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		btn.add_child(sprite)
 
 		_estilizar_no(btn, no, liberado)
+
+		# Marca os nós já visitados.
+		if no.visitado:
+			var marca := Label.new()
+			marca.text = "✓"
+			marca.position = Vector2(tam.x - 27, tam.y - 29)
+			marca.size = Vector2(24, 24)
+			marca.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			marca.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			marca.add_theme_font_size_override("font_size", 20)
+			marca.add_theme_color_override("font_color", Color(0.15, 0.65, 0.25))
+			marca.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			btn.add_child(marca)
 
 		if no.tipo == NoMapa.Tipo.RELIQUIA:
 			btn.pressed.connect(_resolver_reliquia.bind(no))
@@ -288,8 +335,8 @@ func _desenhar_conexoes() -> void:
 				# Contorno escuro da estrada.
 				c.draw_polyline(
 					pontos,
-					Color(0.24, 0.16, 0.09, 0.90),
-					14.0,
+					Color(0.732, 0.543, 0.379, 0.9),
+					10.0,
 					true
 				)
 
@@ -304,7 +351,7 @@ func _desenhar_conexoes() -> void:
 				c.draw_polyline(
 					pontos,
 					cor,
-					9.0,
+					6.0,
 					true
 				)
 
@@ -363,7 +410,7 @@ func _gerar_curva_estrada(
 
 func _estilizar_no(btn: Button, no: NoMapa, liberado: bool) -> void:
 	var cor_base: Color = CORES_TIPO.get(no.tipo, Color.SLATE_GRAY)
-	var raio_borda := 52 if no.tipo == NoMapa.Tipo.BOSS else 42
+	var raio_borda := 60 if no.tipo == NoMapa.Tipo.BOSS else 50
 
 	var estilo := StyleBoxFlat.new()
 

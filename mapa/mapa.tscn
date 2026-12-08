@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://biaq4ev0x427k"]
 
 [ext_resource type="Script" uid="uid://cet8qsieuqvru" path="res://mapa/mapa.gd" id="1_u657f"]
-[ext_resource type="Texture2D" uid="uid://cf1f8blviqmo" path="res://assets/sprites/mapa/mapao.png" id="2_k5xhj"]
+[ext_resource type="Texture2D" uid="uid://dxqtifbdicqj0" path="res://assets/sprites/mapa/mapaExpandido.png" id="2_k5xhj"]
 
 [node name="Mapa" type="Node2D" unique_id=1831598404]
 script = ExtResource("1_u657f")
