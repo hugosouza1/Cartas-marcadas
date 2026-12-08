@@ -46,8 +46,34 @@ func atualizar_intencao(inimigo: Control, _ctx: Dictionary) -> void:
 		Estacao.OUTONO:
 			inimigo.definir_intencao("[Outono] Vento Murchante (%d)" % inimigo.ataque)
 
-func ao_agir(inimigo: Control, _jogador: Control, ctx: Dictionary) -> bool:
+func ao_agir(inimigo: Control, jogador: Control, ctx: Dictionary) -> bool:
+	var dano_base: int = inimigo.ataque
+	if inimigo.status.fraco:
+		dano_base = int(dano_base * inimigo.status.fator_fraco)
+		inimigo.status.fraco = false
+
+	inimigo.animar_ataque(20.0)
+
+	match estacao_atual:
+		Estacao.INVERNO:
+			inimigo.adicionar_armadura(12)
+			jogador.receber_dano(Entity.DamageInfo.new(Entity.TipoDano.GELO, dano_base))
+			if jogador.has_method("congelar"):
+				jogador.congelar(1)
+		Estacao.PRIMAVERA:
+			inimigo.curar(15)
+			jogador.receber_dano(Entity.DamageInfo.new(Entity.TipoDano.VENTO, dano_base))
+		Estacao.VERAO:
+			var dano_verao := int(dano_base * 1.4)
+			jogador.receber_dano(Entity.DamageInfo.new(Entity.TipoDano.FOGO, dano_verao))
+			if jogador.has_method("adicionar_queimadura"):
+				jogador.adicionar_queimadura(4, 2)
+		Estacao.OUTONO:
+			jogador.receber_dano(Entity.DamageInfo.new(Entity.TipoDano.RAIO, dano_base))
+			if jogador.has_method("enfraquecer_proximo_ataque"):
+				jogador.enfraquecer_proximo_ataque(0.6)
+
 	estacao_atual = ((estacao_atual + 1) % 4) as Estacao
 	_aplicar_afinidade_estacao(inimigo)
 	atualizar_intencao(inimigo, ctx)
-	return true
+	return false
