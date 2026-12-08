@@ -7,11 +7,12 @@ enum Suit { VENTO, RAIO, GELO, FOGO }
 var suit: Suit
 var value: int
 
-const ELEVACAO_SELECIONADA := -26.0
-const ELEVACAO_HOVER := -10.0
+const TAMANHO_CARTA := Vector2(106.0, 148.0)
+const ELEVACAO_SELECIONADA := -28.0
+const ELEVACAO_HOVER := -12.0
 const ESCALA_SELECIONADA := 1.08
 const ESCALA_HOVER := 1.04
-const TAM_PIP := 13.0
+const TAM_PIP := 17.0
 
 const L := 0.0
 const C := 0.5
@@ -59,11 +60,20 @@ var _estilo_normal: StyleBoxFlat
 var _estilo_selecionada: StyleBoxFlat
 
 func _ready() -> void:
+	_aplicar_dimensoes()
 	_criar_moldura()
 	_botao.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	_botao.pressed.connect(_ao_apertar)
 	_botao.mouse_entered.connect(_ao_mouse_entrar)
 	_botao.mouse_exited.connect(_ao_mouse_sair)
+
+func _aplicar_dimensoes() -> void:
+	custom_minimum_size = TAMANHO_CARTA
+	custom_maximum_size = TAMANHO_CARTA
+	size = TAMANHO_CARTA
+	if is_instance_valid(_visual):
+		_visual.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_visual.size = TAMANHO_CARTA
 
 func _criar_moldura() -> void:
 	_moldura = Panel.new()
@@ -84,21 +94,22 @@ func _criar_moldura() -> void:
 	_visual.add_child(_moldura)
 
 func configurar(d: CardData) -> void:
+	_aplicar_dimensoes()
 	dados = d
 	var icone: Texture2D = ICONES[d.naipe]
 	var cor_naipe: Color = CORES_NAIPE.get(d.naipe, Color.BLACK)
 
 	for canto in _cantos:
-		canto.custom_minimum_size = Vector2(26, 38)
+		canto.custom_minimum_size = Vector2(32, 48)
 
 		var lbl_valor := canto.get_node("Valor") as Label
 		lbl_valor.text = _rotulo(d.valor)
-		lbl_valor.custom_minimum_size = Vector2(20, 0)
+		lbl_valor.custom_minimum_size = Vector2(26, 0)
 		lbl_valor.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		# Sobrescreve o vermelho fixo da cena pela cor do elemento da carta
 		lbl_valor.label_settings = null
 		lbl_valor.add_theme_color_override("font_color", cor_naipe)
-		lbl_valor.add_theme_font_size_override("font_size", 15)
+		lbl_valor.add_theme_font_size_override("font_size", 20)
 
 		var naipe_mini := canto.get_node("NaipeMini") as TextureRect
 		naipe_mini.texture = icone
@@ -117,7 +128,7 @@ func configurar(d: CardData) -> void:
 	_pips.visible = arte == null
 
 	if arte == null:
-		_montar_pips(d.valor, icone)
+		call_deferred("_montar_pips", d.valor, icone)
 
 func _rotulo(valor: int) -> String:
 	match valor:
@@ -139,9 +150,9 @@ func _montar_pips(valor: int, icone: Texture2D) -> void:
 	if layout.is_empty():
 		return
 
-	var tamanho_container = _pips.size
-	if tamanho_container == Vector2.ZERO:
-		tamanho_container = Vector2(40, 86)
+	var tamanho_container := _pips.size
+	if tamanho_container.x < 10.0 or tamanho_container.y < 10.0:
+		tamanho_container = Vector2(54.0, 118.0)
 
 	for pos: Vector2 in layout:
 		var pip := TextureRect.new()
@@ -152,6 +163,7 @@ func _montar_pips(valor: int, icone: Texture2D) -> void:
 		pip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 		pip.custom_minimum_size = Vector2(TAM_PIP, TAM_PIP)
+		pip.size = Vector2(TAM_PIP, TAM_PIP)
 		var margem_x := TAM_PIP / 2.0
 		var margem_y := TAM_PIP / 2.0
 		var posX := lerpf(margem_x, tamanho_container.x - margem_x, pos.x)
