@@ -716,7 +716,7 @@ func _turno_inimigos() -> void:
 			st.atraso -= 1
 			continue
 
-		if e.comportamento and not e.comportamento.ao_agir(e, _jogador, ctx):
+		if e.comportamento and not await e.comportamento.ao_agir(e, _jogador, ctx):
 			continue
 
 		var dano: int = e.ataque

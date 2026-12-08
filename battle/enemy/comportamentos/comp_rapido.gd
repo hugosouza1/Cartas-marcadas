@@ -13,8 +13,8 @@ func ao_agir(inimigo: Control, jogador: Control, ctx: Dictionary) -> bool:
 		dano = int(dano * inimigo.status.fator_fraco)
 		inimigo.status.fraco = false
 
-	jogador.receber_dano(dano)
-	jogador.receber_dano(dano)
+	jogador.receber_dano(Entity.DamageInfo.new(Entity.TipoDano.FISICO, dano))
+	jogador.receber_dano(Entity.DamageInfo.new(Entity.TipoDano.FISICO, dano))
 
 	atualizar_intencao(inimigo, ctx)
 	return false
