@@ -3,6 +3,10 @@ extends SecaoLoja
 ## Ofertas de Jokers + reroll. Rerolls grátis vêm de Run.rerolls_gratis().
 
 const QTD_OFERTAS := 3
+const TAM_JOKER := Vector2(140, 196) # proporção 5:7
+
+const CENA_JOKER_PADRAO: PackedScene = preload("res://jokers/joker.tscn")
+@export var cena_joker: PackedScene = CENA_JOKER_PADRAO
 
 var _ofertas: Array = []   # [{joker, comprado}]
 var _rerolls_usados := 0
@@ -11,6 +15,7 @@ var _btn_reroll: Button
 
 
 func _ready() -> void:
+	_garantir_estrutura()
 	_titulo("Jokers")
 	_fileira_ofertas = _fileira()
 	_btn_reroll = Button.new()
@@ -31,6 +36,37 @@ func atualizar() -> void:
 
 	for o in _ofertas:
 		var j: JokerData = o.joker
+		var card := VBoxContainer.new()
+		card.alignment = BoxContainer.ALIGNMENT_CENTER
+
+		# 1. Sprite do Joker (via cena_joker)
+		var slot := Control.new()
+		slot.custom_minimum_size = TAM_JOKER
+		slot.mouse_filter = Control.MOUSE_FILTER_PASS
+
+		if cena_joker != null:
+			var instancia := cena_joker.instantiate()
+			slot.add_child(instancia)
+
+			if instancia.has_method("apply_joker_data"):
+				instancia.apply_joker_data(j)
+
+			if instancia is Node2D:
+				var joker_2d := instancia as Node2D
+				joker_2d.position = TAM_JOKER * 0.5
+
+				var tex_size := Vector2(450, 630)
+				if joker_2d.has_node("Sprite2D"):
+					var spr: Sprite2D = joker_2d.get_node("Sprite2D")
+					if spr.texture != null:
+						tex_size = spr.texture.get_size()
+
+				var escala: float = minf(TAM_JOKER.x / tex_size.x, TAM_JOKER.y / tex_size.y)
+				joker_2d.scale = Vector2(escala, escala)
+
+		card.add_child(slot)
+
+		# 2. Botão de compra abaixo da carta
 		var b: Button
 		if o.comprado:
 			b = _botao("Comprado", "", true)
@@ -39,13 +75,21 @@ func atualizar() -> void:
 			var dica := _descricao(j)
 			if cheio:
 				dica = "Slots cheios: venda um Joker na aba Vender.\n" + dica
-			b = _botao("%s\n%d$" % [_nome(j), preco], dica, cheio or Run.dinheiro < preco)
+			b = _botao("Comprar (%d$)" % preco, dica, cheio or Run.dinheiro < preco)
 			b.pressed.connect(_comprar.bind(o))
-		_fileira_ofertas.add_child(b)
+
+		card.add_child(b)
+		_fileira_ofertas.add_child(card)
 
 	var custo := _custo_reroll()
 	_btn_reroll.text = "Reroll (grátis)" if custo == 0 else "Reroll (%d$)" % custo
 	_btn_reroll.disabled = Run.dinheiro < custo
+	
+func _garantir_estrutura() -> void:
+	if cena_joker == null:
+		cena_joker = CENA_JOKER_PADRAO
+	if _fileira_ofertas == null:
+		_fileira_ofertas = _fileira()
 
 
 func _custo_reroll() -> int:

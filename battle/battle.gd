@@ -60,12 +60,12 @@ func _ready() -> void:
 	if Run.dinheiro == 0:
 		Run.dinheiro = 0
 		
-	if Run.slots.is_empty():
-		Run.equipar(JokersDB.get_joker(&"zero_absoluto"))
-		Run.equipar(JokersDB.get_joker(&"ciclone"))
-		Run.equipar(JokersDB.get_joker(&"overclock_nucleo"))
-		Run.equipar(JokersDB.get_joker(&"colisao_enderecamento"))
-		Run.equipar(JokersDB.get_joker(&"memory_leak"))
+	#if Run.slots.is_empty():
+		#Run.equipar(JokersDB.get_joker(&"zero_absoluto"))
+		#Run.equipar(JokersDB.get_joker(&"ciclone"))
+		#Run.equipar(JokersDB.get_joker(&"overclock_nucleo"))
+		#Run.equipar(JokersDB.get_joker(&"colisao_enderecamento"))
+		#Run.equipar(JokersDB.get_joker(&"memory_leak"))
 
 	_montar_barra_jokers()
 
