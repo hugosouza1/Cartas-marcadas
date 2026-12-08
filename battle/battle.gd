@@ -5,6 +5,7 @@ extends Control
 @export var cena_inimigo: PackedScene   # enemy.tscn (script enemy.gd / Entity) - usada para inimigos e jogador
 @export var cena_lista: PackedScene
 @export var cena_spell_view: PackedScene
+@export var cena_joker: PackedScene = preload("res://jokers/joker.tscn")
 
 @onready var _jokers: GridContainer = $BarraLateral/JokerContainer
 @onready var _cartas: HBoxContainer = $GameContainer/DeckCard
@@ -19,6 +20,7 @@ extends Control
 @onready var Vida
 
 const PASTA_INIMIGOS := "res://battle/enemy/dados/"
+const JokerUIHelper = preload("res://jokers/joker_ui.gd")
 
 @export var textura_jogador: Texture2D
 @export var textura_vitoria: Texture2D
@@ -58,12 +60,13 @@ func _ready() -> void:
 
 	if Run.dinheiro == 0:
 		Run.dinheiro = 0
-
+		
 	#if Run.slots.is_empty():
 		#Run.equipar(JokersDB.get_joker(&"zero_absoluto"))
 		#Run.equipar(JokersDB.get_joker(&"ciclone"))
 		#Run.equipar(JokersDB.get_joker(&"overclock_nucleo"))
 		#Run.equipar(JokersDB.get_joker(&"colisao_enderecamento"))
+		#Run.equipar(JokersDB.get_joker(&"memory_leak"))
 
 	_montar_barra_jokers()
 
@@ -548,49 +551,11 @@ func _montar_barra_jokers() -> void:
 	for f in _jokers.get_children():
 		f.queue_free()
 	for j in Run.slots:
-		_jokers.add_child(_criar_joker_ui(j))
+		if j is JokerData:
+			_jokers.add_child(_criar_joker_ui(j))
 
 func _criar_joker_ui(j: JokerData) -> Control:
-	var tooltip := "%s\n%s" % [j.nome, j.desc]
-	var tam := Vector2(88, 110)
-
-	if j.arte:
-		var img := TextureRect.new()
-		img.texture = j.arte
-		img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		img.custom_minimum_size = tam
-		img.tooltip_text = tooltip
-		img.mouse_filter = Control.MOUSE_FILTER_STOP
-		return img
-
-	var painel := PanelContainer.new()
-	painel.custom_minimum_size = tam
-	painel.tooltip_text = tooltip
-	
-	var estilo_joker := StyleBoxFlat.new()
-	estilo_joker.bg_color = Color(0.10, 0.13, 0.20, 0.90)
-	estilo_joker.border_color = Color(0.85, 0.70, 0.30, 0.85)
-	estilo_joker.set_border_width_all(2)
-	estilo_joker.set_corner_radius_all(8)
-	painel.add_theme_stylebox_override("panel", estilo_joker)
-
-	var margem := MarginContainer.new()
-	margem.add_theme_constant_override("margin_left", 6)
-	margem.add_theme_constant_override("margin_right", 6)
-	margem.add_theme_constant_override("margin_top", 6)
-	margem.add_theme_constant_override("margin_bottom", 6)
-	painel.add_child(margem)
-
-	var lbl := Label.new()
-	lbl.text = j.nome
-	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	lbl.autowrap_mode = TextServer.AUTOWRAP_WORD
-	lbl.add_theme_font_size_override("font_size", 12)
-	margem.add_child(lbl)
-
-	return painel
+	return JokerUIHelper.criar_slot(j, cena_joker, JokerUIHelper.TAM_PADRAO)
 
 func criar_spell_ui() -> void:
 	var painel: PanelContainer = _spell_view

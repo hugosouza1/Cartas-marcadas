@@ -1,0 +1,29 @@
+[gd_scene format=3 uid="uid://mla8pmvx1cat"]
+
+[ext_resource type="Script" uid="uid://bj7wk4vx1b1g8" path="res://jokers/joker.gd" id="1_krq0w"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_p3ht2"]
+size = Vector2(24, 23.5)
+
+[node name="Joker" type="Node2D" unique_id=261817448]
+script = ExtResource("1_krq0w")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=601997314]
+
+[node name="Area2D" type="Area2D" parent="." unique_id=444737648]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=1867801402]
+shape = SubResource("RectangleShape2D_p3ht2")
+
+[node name="PanelContainer" type="PanelContainer" parent="." unique_id=1861033978]
+visible = false
+offset_left = -5.0
+offset_top = -3.0
+offset_right = 35.0
+offset_bottom = 37.0
+
+[node name="Label" type="Label" parent="PanelContainer" unique_id=1794689704]
+layout_mode = 2
+
+[connection signal="mouse_entered" from="Area2D" to="." method="_on_area_2d_mouse_entered"]
+[connection signal="mouse_exited" from="Area2D" to="." method="_on_area_2d_mouse_exited"]
