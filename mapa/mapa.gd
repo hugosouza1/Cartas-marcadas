@@ -1,5 +1,13 @@
 extends Node2D
 
+const CENA_CAIXA_DIALOGO = preload("res://dialogos/caixaDialogo.tscn")
+
+var caixa_dialogo: CanvasLayer
+var gerenciador_dialogos: GerenciadorDialogos
+
+var ato_atual: Run.Ato
+var dialogo_em_andamento := false
+
 const CORES_TIPO := {
 	NoMapa.Tipo.INICIO:  Color(0.20, 0.65, 0.90),
 	NoMapa.Tipo.FACIL:   Color(0.22, 0.72, 0.42),
@@ -20,6 +28,9 @@ func _ready() -> void:
 	_estilizar_hud()
 	_criar_dica_arrastar()
 	
+	ato_atual = Run.ato_atual
+
+	_inicializar_dialogos()
 
 	for no in Run.mapa:
 		var liberado := _acessivel(no)
@@ -41,7 +52,7 @@ func _ready() -> void:
 		if no.tipo == NoMapa.Tipo.RELIQUIA:
 			btn.pressed.connect(_resolver_reliquia.bind(no))
 		else:
-			btn.pressed.connect(Run.entrar_no.bind(no))
+			btn.pressed.connect(_ao_clicar_no.bind(no))
 		$Nos.add_child(btn)
 
 		if liberado:
@@ -49,8 +60,19 @@ func _ready() -> void:
 
 	_centralizar_no_inicio()
 	get_viewport().size_changed.connect(_centralizar_no_inicio)
+	
+	match Run.origem_mapa:
+		Run.OrigemMapa.NOVO_ATO:
+			_iniciar_dialogo_abertura()
+			await gerenciador_dialogos.dialogo_concluido
 
+		Run.OrigemMapa.RETORNO_EVENTO:
+			pass
 
+		Run.OrigemMapa.VITORIA_BOSS:
+			_iniciar_dialogo_encerramento()
+			await gerenciador_dialogos.dialogo_concluido
+	
 func _criar_dica_arrastar() -> void:
 	var painel := PanelContainer.new()
 	painel.position = Vector2(1600 - 270, 24)
@@ -114,8 +136,7 @@ func _input(event: InputEvent) -> void:
 
 		$Nos.position = _deslocamento_mapa
 		queue_redraw()
-		
-		
+			
 func _draw() -> void:
 	# Grade sutil de fundo para dar estética de rede / sistema
 	var cor_grade := Color(1.0, 1.0, 1.0, 0.03)
@@ -221,8 +242,7 @@ func _rotulo(t: NoMapa.Tipo) -> String:
 		NoMapa.Tipo.LOJA: "Loja", NoMapa.Tipo.BOSS: "BOSS",
 		NoMapa.Tipo.RELIQUIA: "Relíquia",
 	}[t]
-	
-	
+		
 func _resolver_reliquia(no: NoMapa) -> void:
 	if no.visitado:
 		return
@@ -288,3 +308,66 @@ func _resolver_reliquia(no: NoMapa) -> void:
 
 	add_child(dialogo)
 	dialogo.popup_centered()
+
+func _ao_clicar_no(no: NoMapa) -> void:
+	if dialogo_em_andamento:
+		return
+
+	if no.tipo == NoMapa.Tipo.BOSS:
+		dialogo_em_andamento = gerenciador_dialogos.iniciar_dialogo(ato_atual, GerenciadorDialogos.Momento.ANTES_BOSS)
+
+		if dialogo_em_andamento:
+			await gerenciador_dialogos.dialogo_concluido
+
+	Run.entrar_no(no)
+
+func _inicializar_dialogos() -> void:
+	caixa_dialogo = CENA_CAIXA_DIALOGO.instantiate()
+	add_child(caixa_dialogo)
+
+	gerenciador_dialogos = GerenciadorDialogos.new()
+	gerenciador_dialogos.caixa_dialogo = caixa_dialogo
+
+	add_child(gerenciador_dialogos)
+
+	gerenciador_dialogos.dialogo_concluido.connect(
+		_ao_concluir_dialogo
+	)
+	
+func _ao_concluir_dialogo() -> void:
+	dialogo_em_andamento = false
+
+	if Run.origem_mapa != Run.OrigemMapa.VITORIA_BOSS:
+		return
+
+	Run.dialogo_pos_boss_pendente = false
+
+	if Run.ato_atual == Run.Ato.ATO_3:
+		Run.encerrar_sequencia()
+		Run.origem_mapa = Run.OrigemMapa.RETORNO_EVENTO
+		get_tree().change_scene_to_file("res://inicio/inicio.tscn")
+		return
+
+	Run.avancar_ato()
+	Run.mapa = GeradorMapa.gerar(randi())
+
+	Run.origem_mapa = Run.OrigemMapa.NOVO_ATO
+
+	get_tree().change_scene_to_file("res://mapa/mapa.tscn")
+
+func _iniciar_dialogo_abertura() -> bool:
+	dialogo_em_andamento = gerenciador_dialogos.iniciar_dialogo(ato_atual, GerenciadorDialogos.Momento.ABERTURA)
+
+	return dialogo_em_andamento
+	
+func _iniciar_dialogo_encerramento() -> bool:
+	dialogo_em_andamento = gerenciador_dialogos.iniciar_dialogo(ato_atual, GerenciadorDialogos.Momento.ENCERRAMENTO)
+
+	if not dialogo_em_andamento:
+		_ao_concluir_dialogo()
+		return false
+
+	return true
+
+	if not dialogo_em_andamento:
+		_ao_concluir_dialogo()

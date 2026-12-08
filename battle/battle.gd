@@ -111,7 +111,6 @@ func _ready() -> void:
 	_aplicar_estilo_ui()
 	_mudar_estrutura(&"lista")
 
-
 func _carregar_inimigos(tipo_sala: NoMapa.Tipo) -> Array[EnemyData]:
 	var candidatos: Array[EnemyData] = []
 
@@ -150,7 +149,6 @@ func _carregar_inimigos(tipo_sala: NoMapa.Tipo) -> Array[EnemyData]:
 
 	return candidatos
 
-
 func _instanciar_inimigos(p: Dictionary) -> void:
 	var tipo_sala := Run.tipo_batalha
 
@@ -188,7 +186,6 @@ func _instanciar_inimigos(p: Dictionary) -> void:
 			"Inimigo criado: %s | Vida: %d | Ataque: %d" %
 			[escolhido.nome, escolhido.vida_max, escolhido.ataque]
 		)
-
 
 func _mudar_estrutura(nova_estrutura: StringName) -> void:
 	if _estrutura_atual == nova_estrutura and _view_atual != null:
@@ -360,14 +357,15 @@ func _mostrar_fim(textura: Texture2D, venceu: bool) -> void:
 
 func _ao_apertar_fim() -> void:
 	var era_boss := Run.tipo_batalha == NoMapa.Tipo.BOSS
+
 	if _venceu and era_boss:
-		Run.proximo_loop()
+		Run.fim_boss()
 		return
 
 	if not _venceu:
 		Run.encerrar_sequencia()
+
 	Run.fim_batalha(_venceu, _maos_jogadas)
-	
 	
 func _ao_apertar_jogar() -> void:
 	print("1 - Entrou no jogar")
@@ -485,7 +483,6 @@ func _resolver_jogada(usadas: Array[CardData], estrutura: StringName) -> void:
 func obter_alvo() -> EnemySlot:
 	return await _inimigos.obter_alvo()
 
-
 func aplicar_dano(alvo: Entity, tipo: CardData.Naipe, quantidade: int, ctx: Dictionary = {}) -> void:
 	if not is_instance_valid(alvo):
 		return
@@ -511,8 +508,6 @@ func aplicar_dano(alvo: Entity, tipo: CardData.Naipe, quantidade: int, ctx: Dict
 		Entity.DamageInfo.new(tipo_dano, maxi(quantidade, 0)),
 		ctx
 	)
-	
-
 
 func aplicar_queimadura(alvo: Entity, quantidade: int, turnos: int = 3) -> void:
 	if is_instance_valid(alvo):
@@ -596,7 +591,7 @@ func _criar_joker_ui(j: JokerData) -> Control:
 	margem.add_child(lbl)
 
 	return painel
-	
+
 func criar_spell_ui() -> void:
 	var painel: PanelContainer = _spell_view
 	
@@ -655,7 +650,6 @@ func criar_spell_ui() -> void:
 	var grafo: Control = conteudo.get_node("GraphView")
 	grafo.custom_minimum_size = Vector2(0, 180)
 	grafo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		
 
 func _aplicar_status(pedidos: Array) -> void:
 	for p in pedidos:

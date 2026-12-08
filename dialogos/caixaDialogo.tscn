@@ -80,10 +80,10 @@ theme_override_font_sizes/font_size = 32
 text = "V"
 
 [node name="CharacterPortrait" type="TextureRect" parent="." unique_id=726076774]
-offset_left = 1025.0
-offset_top = 455.0
-offset_right = 1319.0
-offset_bottom = 720.0
+offset_left = 1038.0
+offset_top = 456.0
+offset_right = 1332.0
+offset_bottom = 721.0
 texture = ExtResource("3_mbc2f")
 expand_mode = 1
 stretch_mode = 5

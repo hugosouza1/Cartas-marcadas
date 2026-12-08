@@ -1,10 +1,25 @@
 extends Node
 
+enum Ato {
+	ATO_1,
+	ATO_2,
+	ATO_3
+}
+
+enum OrigemMapa {
+	NOVO_ATO,
+	RETORNO_EVENTO,
+	VITORIA_BOSS
+}
+
+var origem_mapa: OrigemMapa = OrigemMapa.NOVO_ATO
+
+var ato_atual: Ato = Ato.ATO_1
+
 const CENA_INICIO := "res://inicio/inicio.tscn"
 const CENA_MAPA   := "res://mapa/mapa.tscn"
 const CENA_BATALHA := "res://battle/battle.tscn"
 const CENA_LOJA   := "res://loja/loja.tscn"
-
 
 # parâmetros por tipo de fase (ajuste depois)
 const PARAMS := {
@@ -28,6 +43,8 @@ var vida_atual: int = -1
 
 const DEBUG := true
 var cartas_extras: Array[CardData] = []
+
+var dialogo_pos_boss_pendente := false
 
 func dbg(msg: String) -> void:
 	if DEBUG:
@@ -364,6 +381,10 @@ func _tem_joker(id) -> bool:
 
 
 func nova_run() -> void:
+	ato_atual = Ato.ATO_1
+	origem_mapa = OrigemMapa.NOVO_ATO
+	dialogo_pos_boss_pendente = false
+
 	mapa = GeradorMapa.gerar(randi())
 	#no_atual = 0
 	#dinheiro = 0
@@ -396,6 +417,8 @@ func fim_batalha(vitoria: bool, maos_jogadas: int = 99) -> void:   # parâmetro 
 	mapa[no_atual].visitado = true
 	dinheiro += params_batalha["recompensa"]
 	dinheiro += bonus_moedas({"maos_jogadas": maos_jogadas})   # novo
+	
+	origem_mapa = OrigemMapa.RETORNO_EVENTO
 	get_tree().change_scene_to_file(CENA_MAPA)
 
 
@@ -412,11 +435,19 @@ func proximo_loop() -> void:
 	melhor_loop = maxi(melhor_loop, loop)
 	mapa = GeradorMapa.gerar(randi())  
 	no_atual = 0
+	origem_mapa = OrigemMapa.NOVO_ATO
 	get_tree().change_scene_to_file(CENA_MAPA)
-
-
 
 func encerrar_sequencia() -> int:
 	var pontuacao := loop
 	loop = 0
 	return pontuacao
+
+func avancar_ato() -> void:
+	if ato_atual < Ato.ATO_3:
+		ato_atual += 1
+
+func fim_boss() -> void:
+	dialogo_pos_boss_pendente = true
+	origem_mapa = OrigemMapa.VITORIA_BOSS
+	get_tree().change_scene_to_file(CENA_MAPA)
