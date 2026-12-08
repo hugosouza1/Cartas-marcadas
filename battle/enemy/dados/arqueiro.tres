@@ -4,7 +4,7 @@
 [ext_resource type="Script" uid="uid://bdxwagkempa8k" path="res://battle/enemy/enemy_comportamento.gd" id="2_xv1v8"]
 [ext_resource type="Script" uid="uid://bum7arsxu7e2m" path="res://battle/enemy/enemy_data.gd" id="3_byww6"]
 
-[sub_resource type="Resource" id="Resource_kubdt"]
+[sub_resource type="Resource" id="Resource_r2j1k"]
 script = ExtResource("2_xv1v8")
 
 [resource]
@@ -13,4 +13,4 @@ id = &"arqueiro"
 nome = "Arqueiro Grego"
 ataque = 6
 arte = ExtResource("1_kubdt")
-comportamento = SubResource("Resource_kubdt")
+comportamento = SubResource("Resource_r2j1k")

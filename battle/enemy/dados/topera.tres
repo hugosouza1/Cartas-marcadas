@@ -4,7 +4,7 @@
 [ext_resource type="Script" uid="uid://bdxwagkempa8k" path="res://battle/enemy/enemy_comportamento.gd" id="2_ss8bh"]
 [ext_resource type="Script" uid="uid://bum7arsxu7e2m" path="res://battle/enemy/enemy_data.gd" id="3_6e7p8"]
 
-[sub_resource type="Resource" id="Resource_gc36o"]
+[sub_resource type="Resource" id="Resource_annri"]
 script = ExtResource("2_ss8bh")
 
 [resource]
@@ -13,4 +13,4 @@ id = &"topera"
 nome = "Toupeira Mecânica"
 vida_max = 25
 arte = ExtResource("1_gc36o")
-comportamento = SubResource("Resource_gc36o")
+comportamento = SubResource("Resource_annri")
