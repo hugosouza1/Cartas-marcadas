@@ -177,16 +177,6 @@ func _instanciar_inimigos(p: Dictionary) -> void:
 			break
 
 		var escolhido: EnemyData = candidatos[i % candidatos.size()]
-		
-		print("Script de escolhido: ", escolhido.get_script())
-		for prop in escolhido.get_property_list():
-			if prop.usage & PROPERTY_USAGE_EDITOR:
-				print("EnemyData -> ", prop.name, " = ", escolhido.get(prop.name))
-
-		print("Filhos de e: ", e.get_children())
-		for prop in e.get_property_list():
-			if prop.usage & PROPERTY_USAGE_EDITOR or "arte" in prop.name or "sprite" in prop.name:
-				print("Entity -> ", prop.name, " = ", e.get(prop.name))
 
 		e.configurar_com_dados(escolhido)
 		_aplicar_recorte_tronco(e, 0.55)
