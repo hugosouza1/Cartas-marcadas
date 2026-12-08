@@ -6,6 +6,7 @@ const QTD_OFERTAS := 3
 const TAM_JOKER := Vector2(140, 196) # proporção 5:7
 
 const CENA_JOKER_PADRAO: PackedScene = preload("res://jokers/joker.tscn")
+const JokerUIHelper = preload("res://jokers/joker_ui.gd")
 @export var cena_joker: PackedScene = CENA_JOKER_PADRAO
 
 var _ofertas: Array = []   # [{joker, comprado}]
@@ -39,34 +40,9 @@ func atualizar() -> void:
 		var card := VBoxContainer.new()
 		card.alignment = BoxContainer.ALIGNMENT_CENTER
 
-		# 1. Sprite do Joker (via cena_joker)
-		var slot := Control.new()
-		slot.custom_minimum_size = TAM_JOKER
-		slot.mouse_filter = Control.MOUSE_FILTER_PASS
-
-		if cena_joker != null:
-			var instancia := cena_joker.instantiate()
-			slot.add_child(instancia)
-
-			if instancia.has_method("apply_joker_data"):
-				instancia.apply_joker_data(j)
-
-			if instancia is Node2D:
-				var joker_2d := instancia as Node2D
-				joker_2d.position = TAM_JOKER * 0.5
-
-				var tex_size := Vector2(450, 630)
-				if joker_2d.has_node("Sprite2D"):
-					var spr: Sprite2D = joker_2d.get_node("Sprite2D")
-					if spr.texture != null:
-						tex_size = spr.texture.get_size()
-
-				var escala: float = minf(TAM_JOKER.x / tex_size.x, TAM_JOKER.y / tex_size.y)
-				joker_2d.scale = Vector2(escala, escala)
-
+		var slot := JokerUIHelper.criar_slot(j, cena_joker, JokerUIHelper.TAM_LOJA)
 		card.add_child(slot)
 
-		# 2. Botão de compra abaixo da carta
 		var b: Button
 		if o.comprado:
 			b = _botao("Comprado", "", true)

@@ -20,6 +20,7 @@ extends Control
 @onready var Vida
 
 const PASTA_INIMIGOS := "res://battle/enemy/dados/"
+const JokerUIHelper = preload("res://jokers/joker_ui.gd")
 
 @export var textura_jogador: Texture2D
 @export var textura_vitoria: Texture2D
@@ -554,63 +555,7 @@ func _montar_barra_jokers() -> void:
 			_jokers.add_child(_criar_joker_ui(j))
 
 func _criar_joker_ui(j: JokerData) -> Control:
-	# Proporção 5:7
-	var tam := Vector2(90, 126)
-
-	var slot := Control.new()
-	slot.custom_minimum_size = tam
-	slot.mouse_filter = Control.MOUSE_FILTER_PASS
-
-	if cena_joker != null:
-		var instancia := cena_joker.instantiate()
-		slot.add_child(instancia)
-
-		if instancia.has_method("apply_joker_data"):
-			instancia.apply_joker_data(j)
-
-		if instancia is Node2D:
-			var joker_2d: Node2D = instancia as Node2D
-			joker_2d.position = tam * 0.5
-
-			var tex_size := Vector2(450, 630)
-			if joker_2d.has_node("Sprite2D"):
-				var spr: Sprite2D = joker_2d.get_node("Sprite2D")
-				if spr.texture != null:
-					tex_size = spr.texture.get_size()
-
-			var escala: float = minf(tam.x / tex_size.x, tam.y / tex_size.y)
-			joker_2d.scale = Vector2(escala, escala)
-
-		return slot
-
-	# Fallback caso cena_joker não esteja atribuída no Inspector
-	var painel := PanelContainer.new()
-	painel.custom_minimum_size = tam
-	painel.tooltip_text = "%s\n%s" % [j.nome, j.desc]
-
-	var estilo_joker := StyleBoxFlat.new()
-	estilo_joker.bg_color = Color(0.10, 0.13, 0.20, 0.90)
-	estilo_joker.border_color = Color(0.85, 0.70, 0.30, 0.85)
-	estilo_joker.set_border_width_all(2)
-	estilo_joker.set_corner_radius_all(8)
-	painel.add_theme_stylebox_override("panel", estilo_joker)
-
-	var margem := MarginContainer.new()
-	margem.add_theme_constant_override("margin_left", 6)
-	margem.add_theme_constant_override("margin_right", 6)
-	margem.add_theme_constant_override("margin_top", 6)
-	margem.add_theme_constant_override("margin_bottom", 6)
-	painel.add_child(margem)
-
-	var lbl := Label.new()
-	lbl.text = j.nome
-	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	lbl.autowrap_mode = TextServer.AUTOWRAP_WORD
-	lbl.add_theme_font_size_override("font_size", 12)
-	margem.add_child(lbl)
-
-	return painel
+	return JokerUIHelper.criar_slot(j, cena_joker, JokerUIHelper.TAM_PADRAO)
 
 func criar_spell_ui() -> void:
 	var painel: PanelContainer = _spell_view

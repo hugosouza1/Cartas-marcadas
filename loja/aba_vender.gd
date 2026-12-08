@@ -2,8 +2,8 @@ class_name AbaVender
 extends SecaoLoja
 ## Aba "Vender": lista os Jokers equipados (Run.slots) com o valor de venda.
 
-const TAM_JOKER := Vector2(140, 196) # proporção 5:7
-const CENA_JOKER_PADRAO: PackedScene = preload("res://jokers/joker.tscn") 
+const CENA_JOKER_PADRAO: PackedScene = preload("res://jokers/joker.tscn")
+const JokerUIHelper = preload("res://jokers/joker_ui.gd")
 
 @export var cena_joker: PackedScene = CENA_JOKER_PADRAO
 
@@ -47,38 +47,7 @@ func atualizar() -> void:
 		var card := VBoxContainer.new()
 		card.alignment = BoxContainer.ALIGNMENT_CENTER
 
-		var slot := Control.new()
-		slot.custom_minimum_size = TAM_JOKER
-		slot.mouse_filter = Control.MOUSE_FILTER_PASS
-
-		if cena_joker != null:
-			var instancia := cena_joker.instantiate()
-			slot.add_child(instancia)
-
-			if instancia.has_method("apply_joker_data"):
-				instancia.apply_joker_data(joker_data)
-
-			if instancia is Node2D:
-				var joker_2d: Node2D = instancia as Node2D
-				joker_2d.position = TAM_JOKER * 0.5
-
-				var tex_size := Vector2(450, 630)
-				if joker_2d.has_node("Sprite2D"):
-					var spr: Sprite2D = joker_2d.get_node("Sprite2D")
-					if spr.texture != null:
-						tex_size = spr.texture.get_size()
-
-				var escala: float = minf(TAM_JOKER.x / tex_size.x, TAM_JOKER.y / tex_size.y)
-				joker_2d.scale = Vector2(escala, escala)
-		else:
-			var aviso := Label.new()
-			aviso.text = "[sem cena_joker]\n%s" % joker_data.nome
-			aviso.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			aviso.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-			aviso.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-			aviso.add_theme_color_override("font_color", Color.YELLOW)
-			slot.add_child(aviso)
-
+		var slot := JokerUIHelper.criar_slot(joker_data, cena_joker, JokerUIHelper.TAM_LOJA)
 		card.add_child(slot)
 
 		var b := _botao(
