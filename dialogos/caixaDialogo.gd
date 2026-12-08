@@ -6,6 +6,7 @@ extends CanvasLayer
 @onready var end_symbol = $TextboxContainer/MarginContainer/HBoxContainer/End
 @onready var character_portrait = $CharacterPortrait
 @onready var nome_personagem = $Nome
+@onready var botao_pular = $Pular
 
 const FONTE_PADRAO = "res://assets/fonts/Born2bSportyV2.ttf"
 
@@ -26,6 +27,7 @@ signal dialogo_finalizado
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	botao_pular.pressed.connect(_ao_apertar_botao_pular)
 	print("Estado inicial: IDLE")
 	esconder_dialogo()
 
@@ -150,3 +152,10 @@ func mudar_estado(prox_estado: Estado):
 func ao_acabar_escrever():
 	end_symbol.text = "V"
 	mudar_estado(Estado.FINALIZADO)
+
+func _ao_apertar_botao_pular():
+	fila_dialogo.clear()
+	if current_tween and current_tween.is_running():
+		current_tween.kill()
+	esconder_dialogo()
+	dialogo_finalizado.emit()
