@@ -5,6 +5,7 @@ extends Control
 @export var cena_inimigo: PackedScene   # enemy.tscn (script enemy.gd / Entity) - usada para inimigos e jogador
 @export var cena_lista: PackedScene
 @export var cena_spell_view: PackedScene
+@export var cena_joker: PackedScene = preload("res://jokers/joker.tscn")
 
 @onready var _jokers: GridContainer = $BarraLateral/JokerContainer
 @onready var _cartas: HBoxContainer = $GameContainer/DeckCard
@@ -58,12 +59,13 @@ func _ready() -> void:
 
 	if Run.dinheiro == 0:
 		Run.dinheiro = 0
-
-	#if Run.slots.is_empty():
-		#Run.equipar(JokersDB.get_joker(&"zero_absoluto"))
-		#Run.equipar(JokersDB.get_joker(&"ciclone"))
-		#Run.equipar(JokersDB.get_joker(&"overclock_nucleo"))
-		#Run.equipar(JokersDB.get_joker(&"colisao_enderecamento"))
+		
+	if Run.slots.is_empty():
+		Run.equipar(JokersDB.get_joker(&"zero_absoluto"))
+		Run.equipar(JokersDB.get_joker(&"ciclone"))
+		Run.equipar(JokersDB.get_joker(&"overclock_nucleo"))
+		Run.equipar(JokersDB.get_joker(&"colisao_enderecamento"))
+		Run.equipar(JokersDB.get_joker(&"memory_leak"))
 
 	_montar_barra_jokers()
 
@@ -548,26 +550,44 @@ func _montar_barra_jokers() -> void:
 	for f in _jokers.get_children():
 		f.queue_free()
 	for j in Run.slots:
-		_jokers.add_child(_criar_joker_ui(j))
+		if j is JokerData:
+			_jokers.add_child(_criar_joker_ui(j))
 
 func _criar_joker_ui(j: JokerData) -> Control:
-	var tooltip := "%s\n%s" % [j.nome, j.desc]
-	var tam := Vector2(88, 110)
+	# Proporção 5:7
+	var tam := Vector2(90, 126)
 
-	if j.arte:
-		var img := TextureRect.new()
-		img.texture = j.arte
-		img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		img.custom_minimum_size = tam
-		img.tooltip_text = tooltip
-		img.mouse_filter = Control.MOUSE_FILTER_STOP
-		return img
+	var slot := Control.new()
+	slot.custom_minimum_size = tam
+	slot.mouse_filter = Control.MOUSE_FILTER_PASS
 
+	if cena_joker != null:
+		var instancia := cena_joker.instantiate()
+		slot.add_child(instancia)
+
+		if instancia.has_method("apply_joker_data"):
+			instancia.apply_joker_data(j)
+
+		if instancia is Node2D:
+			var joker_2d: Node2D = instancia as Node2D
+			joker_2d.position = tam * 0.5
+
+			var tex_size := Vector2(450, 630)
+			if joker_2d.has_node("Sprite2D"):
+				var spr: Sprite2D = joker_2d.get_node("Sprite2D")
+				if spr.texture != null:
+					tex_size = spr.texture.get_size()
+
+			var escala: float = minf(tam.x / tex_size.x, tam.y / tex_size.y)
+			joker_2d.scale = Vector2(escala, escala)
+
+		return slot
+
+	# Fallback caso cena_joker não esteja atribuída no Inspector
 	var painel := PanelContainer.new()
 	painel.custom_minimum_size = tam
-	painel.tooltip_text = tooltip
-	
+	painel.tooltip_text = "%s\n%s" % [j.nome, j.desc]
+
 	var estilo_joker := StyleBoxFlat.new()
 	estilo_joker.bg_color = Color(0.10, 0.13, 0.20, 0.90)
 	estilo_joker.border_color = Color(0.85, 0.70, 0.30, 0.85)
