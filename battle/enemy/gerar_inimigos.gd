@@ -4,6 +4,7 @@ extends EditorScript
 
 const SPRITE_TOPERA := "res://assets/sprites/enemy/topera.png"
 const SPRITE_TEMP := "res://assets/sprites/enemy/red.png"
+const SPRITES_PATH := "res://assets/sprites/enemy/"
 
 const PASTA_DADOS := "res://battle/enemy/dados/"
 const PASTA_COMPORTAMENTOS := "res://battle/enemy/comportamentos/"
@@ -215,7 +216,7 @@ const INIMIGOS := [
 		"vida": 25,
 		"ataque": 2,
 		"sala": NoMapa.Tipo.FACIL,
-		"sprite": SPRITE_TOPERA,
+		"sprite": "topera.png",
 		"comp": ""
 	},
 	{
@@ -224,7 +225,7 @@ const INIMIGOS := [
 		"vida": 40,
 		"ataque": 4,
 		"sala": NoMapa.Tipo.FACIL,
-		"sprite": SPRITE_TEMP,
+		"sprite": "hoplita.png",
 		"comp": "escudo"
 	},
 	{
@@ -233,7 +234,7 @@ const INIMIGOS := [
 		"vida": 30,
 		"ataque": 6,
 		"sala": NoMapa.Tipo.FACIL,
-		"sprite": SPRITE_TEMP,
+		"sprite": "red.png",
 		"comp": ""
 	},
 
@@ -245,7 +246,7 @@ const INIMIGOS := [
 		"vida": 65,
 		"ataque": 5,
 		"sala": NoMapa.Tipo.MEDIO,
-		"sprite": SPRITE_TEMP,
+		"sprite": "sacerdote.png",
 		"comp": "curandeiro"
 	},
 	{
@@ -254,7 +255,7 @@ const INIMIGOS := [
 		"vida": 100,
 		"ataque": 8,
 		"sala": NoMapa.Tipo.MEDIO,
-		"sprite": SPRITE_TEMP,
+		"sprite": "minotauro.png",
 		"comp": "pesado"
 	},
 	{
@@ -263,7 +264,7 @@ const INIMIGOS := [
 		"vida": 75,
 		"ataque": 7,
 		"sala": NoMapa.Tipo.MEDIO,
-		"sprite": SPRITE_TEMP,
+		"sprite": "medusa.png",
 		"comp": "regen"
 	},
 
@@ -275,7 +276,7 @@ const INIMIGOS := [
 		"vida": 150,
 		"ataque": 12,
 		"sala": NoMapa.Tipo.DIFICIL,
-		"sprite": SPRITE_TEMP,
+		"sprite": "ciclope.png",
 		"comp": "pesado"
 	},
 	{
@@ -284,7 +285,7 @@ const INIMIGOS := [
 		"vida": 120,
 		"ataque": 10,
 		"sala": NoMapa.Tipo.DIFICIL,
-		"sprite": SPRITE_TEMP,
+		"sprite": "red.png",
 		"comp": "berserker"
 	},
 
@@ -296,7 +297,7 @@ const INIMIGOS := [
 		"vida": 260,
 		"ataque": 6,
 		"sala": NoMapa.Tipo.BOSS,
-		"sprite": SPRITE_TEMP,
+		"sprite": "hidra.png",
 		"comp": "hidra"
 	},
 	{
@@ -305,7 +306,7 @@ const INIMIGOS := [
 		"vida": 300,
 		"ataque": 15,
 		"sala": NoMapa.Tipo.BOSS,
-		"sprite": SPRITE_TEMP,
+		"sprite": "red.png",
 		"comp": "rapido"
 	}
 ]
@@ -344,11 +345,14 @@ func _run() -> void:
 		e.vida_max = d.vida
 		e.ataque = d.ataque
 		e.tipo_sala = d.sala
+		
+		var sprite_name := String(d.get("sprite", "")).strip_edges()
+		var path := sprite_name if sprite_name.begins_with("res://") else SPRITES_PATH.path_join(sprite_name)
 
-		if ResourceLoader.exists(d.sprite):
-			e.arte = load(d.sprite)
+		if not sprite_name.is_empty() and ResourceLoader.exists(path):
+			e.arte = load(path)
 		else:
-			push_warning("Sprite não encontrado: " + d.sprite)
+			push_warning("Sprite não encontrado: " + path)
 
 		if d.comp != "":
 			var caminho_comp: String = PASTA_COMPORTAMENTOS + "comp_" + String(d.comp) + ".gd"

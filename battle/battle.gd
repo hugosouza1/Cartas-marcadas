@@ -177,8 +177,19 @@ func _instanciar_inimigos(p: Dictionary) -> void:
 			break
 
 		var escolhido: EnemyData = candidatos[i % candidatos.size()]
+		
+		print("Script de escolhido: ", escolhido.get_script())
+		for prop in escolhido.get_property_list():
+			if prop.usage & PROPERTY_USAGE_EDITOR:
+				print("EnemyData -> ", prop.name, " = ", escolhido.get(prop.name))
+
+		print("Filhos de e: ", e.get_children())
+		for prop in e.get_property_list():
+			if prop.usage & PROPERTY_USAGE_EDITOR or "arte" in prop.name or "sprite" in prop.name:
+				print("Entity -> ", prop.name, " = ", e.get(prop.name))
 
 		e.configurar_com_dados(escolhido)
+		_aplicar_recorte_tronco(e, 0.55)
 
 		# Escala vida e ataque conforme o loop atual.
 		e.escalar(Run.escala_inimigos())
@@ -189,6 +200,44 @@ func _instanciar_inimigos(p: Dictionary) -> void:
 			"Inimigo criado: %s | Vida: %d | Ataque: %d" %
 			[escolhido.nome, escolhido.vida_max, escolhido.ataque]
 		)
+func _aplicar_recorte_tronco(entidade: Control, altura_fator: float = 0.55) -> void:
+	var fator := clampf(altura_fator, 0.1, 1.0)
+	var rect := entidade.find_child("Imagem", true, false) as TextureRect
+
+	if rect == null:
+		for child in _coletar_nos_visuais(entidade):
+			if child is TextureRect:
+				rect = child as TextureRect
+				break
+
+	if rect == null or rect.texture == null:
+		return
+
+	var base_tex: Texture2D = rect.texture
+	if base_tex is AtlasTexture:
+		base_tex = (base_tex as AtlasTexture).atlas
+	if base_tex == null:
+		return
+
+	var tex_size := base_tex.get_size()
+	var h := float(roundi(tex_size.y * fator))
+	var atlas := AtlasTexture.new()
+	atlas.atlas = base_tex
+	atlas.region = Rect2(0.0, 0.0, tex_size.x, h)
+
+	rect.texture = atlas
+	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	rect.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+
+
+func _coletar_nos_visuais(raiz: Node) -> Array[Node]:
+	var resultado: Array[Node] = []
+	for filho in raiz.get_children():
+		resultado.append(filho)
+		resultado.append_array(_coletar_nos_visuais(filho))
+	return resultado
 
 func _mudar_estrutura(nova_estrutura: StringName) -> void:
 	if _estrutura_atual == nova_estrutura and _view_atual != null:
