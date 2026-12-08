@@ -16,6 +16,14 @@ border_color = Color(1, 1, 1, 1)
 bg_color = Color(0.33660764, 0.3366076, 0.3366076, 1)
 border_color = Color(0, 0, 0, 1)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_uode4"]
+bg_color = Color(0, 0, 0, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 1)
+
 [node name="caixaDialogo" type="CanvasLayer" unique_id=395935443]
 script = ExtResource("1_lgox2")
 
@@ -24,10 +32,10 @@ anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 276.0
-offset_top = -177.0
-offset_right = -281.0
-offset_bottom = -15.0
+offset_left = 289.0
+offset_top = -185.0
+offset_right = -268.0
+offset_bottom = -10.0
 grow_horizontal = 2
 grow_vertical = 0
 theme_override_constants/margin_left = 3
@@ -42,7 +50,7 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_dgynd")
 [node name="MarginContainer" type="MarginContainer" parent="TextboxContainer" unique_id=514652502]
 layout_mode = 2
 theme_override_constants/margin_left = 24
-theme_override_constants/margin_top = 24
+theme_override_constants/margin_top = 48
 theme_override_constants/margin_right = 24
 theme_override_constants/margin_bottom = 24
 
@@ -81,23 +89,39 @@ theme_override_font_sizes/font_size = 32
 text = "V"
 
 [node name="CharacterPortrait" type="TextureRect" parent="." unique_id=726076774]
-offset_left = 262.0
-offset_top = 458.0
-offset_right = 556.0
-offset_bottom = 723.0
+offset_left = 278.0
+offset_top = 452.0
+offset_right = 572.0
+offset_bottom = 717.0
 texture = ExtResource("3_mbc2f")
 expand_mode = 1
 stretch_mode = 5
 
 [node name="Nome" type="Label" parent="." unique_id=632274896]
 anchors_preset = -1
-anchor_right = 0.031000001
-anchor_bottom = 0.019000001
-offset_left = 279.0
-offset_top = 695.0
-offset_right = 480.4
-offset_bottom = 712.9
+offset_left = 316.0
+offset_top = 732.0
+offset_right = 1305.0
+offset_bottom = 764.0
 theme_override_constants/outline_size = 3
 theme_override_fonts/font = ExtResource("1_h85gv")
 theme_override_font_sizes/font_size = 32
 text = "Placeholder Nome"
+
+[node name="Pular" type="Button" parent="." unique_id=67401116]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -112.0
+offset_top = -51.0
+offset_right = -13.0
+offset_bottom = -11.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("1_h85gv")
+theme_override_font_sizes/font_size = 31
+theme_override_styles/normal = SubResource("StyleBoxFlat_uode4")
+text = "Pular"
