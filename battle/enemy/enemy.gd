@@ -10,7 +10,7 @@ class DamageInfo:
 	func _init(elemento: TipoDano, valor: int) -> void:
 		tipo = elemento
 		quantidade = valor
-		
+
 enum TipoDano {
 	FOGO,
 	GELO,
@@ -49,18 +49,27 @@ var resistencia_vento := 1.0
 var resistencia_raio := 1.0
 
 
-
 func _ready() -> void:
+	_configurar_qualidade_imagem()
 	_estilizar_barra()
-	
-	
+
+
+func _configurar_qualidade_imagem() -> void:
+	if is_instance_valid(_imagem):
+		_imagem.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+
+
 func escalar(f: float) -> void:
 	ataque = int(round(ataque * f))
 	_vida_max = int(round(_vida_max * f))
 	_vida = _vida_max
 	_atualizar_barra()
 
+
 func _estilizar_barra() -> void:
+	if not is_instance_valid(_barra):
+		return
+
 	var fundo := StyleBoxFlat.new()
 	fundo.bg_color = Color(0.12, 0.12, 0.16, 0.85)
 	fundo.set_corner_radius_all(4)
@@ -74,6 +83,7 @@ func _estilizar_barra() -> void:
 	_barra.add_theme_stylebox_override("background", fundo)
 	_barra.add_theme_stylebox_override("fill", preenchimento)
 
+
 func configurar_com_dados(d: EnemyData, mult_vida: float = 1.0) -> void:
 	dados = d
 	comportamento = d.comportamento.duplicate() if d.comportamento else EnemyComportamento.new()
@@ -81,21 +91,30 @@ func configurar_com_dados(d: EnemyData, mult_vida: float = 1.0) -> void:
 	configurar(d.nome, int(round(d.vida_max * mult_vida)), d.arte)
 	comportamento.ao_iniciar_batalha(self, {"inimigo": self})
 
+
 func configurar(nome: String, vida: int, textura: Texture2D = null) -> void:
 	_vida_max = vida
 	_vida = vida
-	_nome.text = nome
-	if textura:
+
+	if is_instance_valid(_nome):
+		_nome.text = nome
+
+	if textura != null and is_instance_valid(_imagem):
+		_configurar_qualidade_imagem()
 		_imagem.texture = textura
+
 	_atualizar_barra()
-	
+
+
 func sincronizar_vida_run() -> void:
 	if dados == null:
 		Run.registrar_vida_jogador(_vida)
 
+
 func definir_intencao(texto: String) -> void:
-	if _lbl_intencao:
+	if is_instance_valid(_lbl_intencao):
 		_lbl_intencao.text = texto
+
 
 func receber_dano(info, ctx: Dictionary = {}) -> void:
 	if _vida <= 0:
@@ -104,20 +123,18 @@ func receber_dano(info, ctx: Dictionary = {}) -> void:
 	if comportamento:
 		dano_final = comportamento.ao_receber_dano(self, dano_final, ctx)
 
-	
 	var tipo_dano: TipoDano = info.tipo if info is DamageInfo else TipoDano.FISICO
-	
+
 	match tipo_dano:
 		TipoDano.FOGO:
-			dano_final = dano_final * resistencia_fogo
+			dano_final = int(round(dano_final * resistencia_fogo))
 		TipoDano.GELO:
-			dano_final = dano_final * resistencia_gelo
+			dano_final = int(round(dano_final * resistencia_gelo))
 		TipoDano.VENTO:
-			dano_final = dano_final * resistencia_vento
+			dano_final = int(round(dano_final * resistencia_vento))
 		TipoDano.RAIO:
-			dano_final = dano_final * resistencia_raio
-	
-	
+			dano_final = int(round(dano_final * resistencia_raio))
+
 	var absorvido := 0
 	if armadura > 0 && tipo_dano != TipoDano.VENTO:
 		absorvido = mini(armadura, dano_final)
@@ -127,7 +144,6 @@ func receber_dano(info, ctx: Dictionary = {}) -> void:
 	_vida = maxi(_vida - dano_final, 0)
 	sincronizar_vida_run()
 	_atualizar_barra()
-	
 
 	if dano_final > 0:
 		_animar_impacto(Color(1.0, 0.25, 0.25))
@@ -139,6 +155,7 @@ func receber_dano(info, ctx: Dictionary = {}) -> void:
 	if _vida == 0:
 		morreu.emit(self)
 
+
 func curar(valor: int) -> void:
 	if _vida <= 0 or valor <= 0:
 		return
@@ -147,11 +164,13 @@ func curar(valor: int) -> void:
 	_animar_impacto(Color(0.35, 1.0, 0.45))
 	_mostrar_texto_flutuante("+%d" % valor, Color(0.4, 1.0, 0.5))
 	sincronizar_vida_run()
-	
+
+
 func definir_vida_atual(valor: int) -> void:
 	_vida = clampi(valor, 0, _vida_max)
 	_atualizar_barra()
 	sincronizar_vida_run()
+
 
 func adicionar_armadura(valor: int) -> void:
 	if valor <= 0:
@@ -160,9 +179,11 @@ func adicionar_armadura(valor: int) -> void:
 	_atualizar_barra()
 	_mostrar_texto_flutuante("+%d Escudo" % valor, Color(0.45, 0.85, 1.0))
 
+
 func zerar_armadura() -> void:
 	armadura = 0
 	_atualizar_barra()
+
 
 func animar_ataque(direcao_y: float = 22.0) -> void:
 	if not is_instance_valid(_imagem):
@@ -171,6 +192,7 @@ func animar_ataque(direcao_y: float = 22.0) -> void:
 	var tw := create_tween()
 	tw.tween_property(_imagem, "position:y", pos_original.y + direcao_y, 0.10).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.tween_property(_imagem, "position:y", pos_original.y, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+
 
 func _animar_impacto(cor_flash: Color) -> void:
 	if not is_instance_valid(_imagem):
@@ -182,6 +204,7 @@ func _animar_impacto(cor_flash: Color) -> void:
 	tw.tween_property(_imagem, "position:x", pos_original.x + 6.0, 0.06)
 	tw.tween_property(_imagem, "position:x", pos_original.x, 0.05)
 	tw.parallel().tween_property(_imagem, "modulate", Color.WHITE, 0.14)
+
 
 func _mostrar_texto_flutuante(texto: String, cor: Color) -> void:
 	var lbl := Label.new()
@@ -201,35 +224,48 @@ func _mostrar_texto_flutuante(texto: String, cor: Color) -> void:
 	tw.parallel().tween_property(lbl, "modulate:a", 0.0, 0.65).set_delay(0.15)
 	tw.tween_callback(lbl.queue_free)
 
+
 func queimar(dano: float, turnos: int) -> void:
 	status.queima_dano = int(dano)
 	status.queima_turnos = turnos
 	_atualizar_status()
+
 
 func adicionar_queimadura(dano: int, turnos: int = 3) -> void:
 	status.queima_dano += dano
 	status.queima_turnos = maxi(status.queima_turnos, turnos)
 	_atualizar_status()
 
+
 func congelar(turnos: int) -> void:
 	status.congelado = maxi(status.congelado, turnos)
 	_atualizar_status()
+
 
 func atrasar_ataque(rodadas: int) -> void:
 	status.atraso += rodadas
 	_atualizar_status()
 
+
 func enfraquecer_proximo_ataque(fator: float) -> void:
 	status.fraco = true
 	status.fator_fraco = fator
 
+
 func _atualizar_barra() -> void:
-	_barra.max_value = _vida_max
-	_barra.value = _vida
-	var txt_armadura := " (+%d)" % armadura if armadura > 0 else ""
-	_lbl_vida.text = "%d / %d%s" % [maxi(_vida, 0), _vida_max, txt_armadura]
+	if is_instance_valid(_barra):
+		_barra.max_value = _vida_max
+		_barra.value = _vida
+
+	if is_instance_valid(_lbl_vida):
+		var txt_armadura := " (+%d)" % armadura if armadura > 0 else ""
+		_lbl_vida.text = "%d / %d%s" % [maxi(_vida, 0), _vida_max, txt_armadura]
+
 
 func _atualizar_status() -> void:
+	if not is_instance_valid(_lbl_status):
+		return
+
 	var efeitos: Array[String] = []
 
 	if status.congelado > 0:
@@ -248,11 +284,8 @@ func _atualizar_status() -> void:
 		)
 
 	_lbl_status.text = "\n".join(efeitos)
-	
-	
-	
-	
-	
+
+
 func animar_ataque_contra(alvo: Control) -> void:
 	if not is_instance_valid(_imagem) or not is_instance_valid(alvo):
 		return
@@ -260,10 +293,11 @@ func animar_ataque_contra(alvo: Control) -> void:
 	var centro_origem := global_position + size / 2.0
 	var centro_alvo := alvo.global_position + alvo.size / 2.0
 
-	var direcao_global := (centro_alvo - centro_origem).normalized()
-
 	# Converte a direção global para o espaço local da imagem.
 	var pai_imagem := _imagem.get_parent() as CanvasItem
+	if pai_imagem == null:
+		return
+
 	var origem_local: Vector2 = pai_imagem.get_global_transform_with_canvas().affine_inverse() * centro_origem
 	var alvo_local: Vector2 = pai_imagem.get_global_transform_with_canvas().affine_inverse() * centro_alvo
 	var direcao_local: Vector2 = (alvo_local - origem_local).normalized()

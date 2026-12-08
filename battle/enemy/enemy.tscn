@@ -4,12 +4,11 @@
 [ext_resource type="Script" uid="uid://ca401kj1bq136" path="res://battle/enemy/enemy.gd" id="1_umwho"]
 
 [node name="Enemy" type="Control" unique_id=1893816936]
-custom_minimum_size = Vector2(120, 200)
-custom_maximum_size = Vector2(120, 200)
+custom_minimum_size = Vector2(180, 280)
 layout_mode = 3
 anchors_preset = 0
-offset_right = 120.0
-offset_bottom = 200.0
+offset_right = 180.0
+offset_bottom = 280.0
 size_flags_vertical = 4
 script = ExtResource("1_umwho")
 
@@ -22,6 +21,7 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Imagem" type="TextureRect" parent="VBoxContainer" unique_id=398968146]
+texture_filter = 4
 layout_mode = 2
 size_flags_vertical = 3
 texture = ExtResource("1_g01sw")
