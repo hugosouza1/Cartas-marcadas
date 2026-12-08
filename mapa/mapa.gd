@@ -73,7 +73,7 @@ func _ready() -> void:
 		var liberado := _acessivel(no)
 		var btn := Button.new()
 
-		var tam := Vector2(120, 120) if no.tipo == NoMapa.Tipo.BOSS else Vector2(100, 100)
+		var tam := Vector2(160, 160) if no.tipo == NoMapa.Tipo.BOSS else Vector2(140, 140)
 
 		btn.custom_minimum_size = tam
 		btn.size = tam
@@ -95,7 +95,7 @@ func _ready() -> void:
 		sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 
 		# Tamanho da imagem.
-		var tamanho_sprite := 100.0 if no.tipo == NoMapa.Tipo.BOSS else 84.0
+		var tamanho_sprite := 150.0 if no.tipo == NoMapa.Tipo.BOSS else 132.0
 
 		sprite.size = Vector2(tamanho_sprite, tamanho_sprite)
 		sprite.position = (tam - sprite.size) / 2.0
@@ -410,8 +410,10 @@ func _gerar_curva_estrada(
 
 func _estilizar_no(btn: Button, no: NoMapa, liberado: bool) -> void:
 	var cor_base: Color = CORES_TIPO.get(no.tipo, Color.SLATE_GRAY)
-	var raio_borda := 60 if no.tipo == NoMapa.Tipo.BOSS else 50
-
+	#var raio_borda := 60 if no.tipo == NoMapa.Tipo.BOSS else 50
+	var raio_borda := 80
+	
+	
 	var estilo := StyleBoxFlat.new()
 
 	estilo.set_corner_radius_all(raio_borda)
