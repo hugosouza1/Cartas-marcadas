@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://wcbqvdk0fuip" path="res://battle/enemy/enemy.tscn" id="3_qubjc"]
 [ext_resource type="Texture2D" uid="uid://lrpd0prlewm3" path="res://assets/sprites/battle/wind.png" id="4_6hnvb"]
 [ext_resource type="PackedScene" uid="uid://d7qa3tfdhay3" path="res://battle/spell/spellView.tscn" id="5_hvjow"]
-[ext_resource type="Texture2D" uid="uid://dhyi3gungmdb8" path="res://assets/sprites/hero/mario.png" id="5_l1kiu"]
+[ext_resource type="Texture2D" uid="uid://rkp35aof2im3" path="res://assets/sprites/hero/Atheos V3.png" id="6_hvjow"]
 [ext_resource type="Texture2D" uid="uid://dq544w1snitye" path="res://assets/sprites/endGame/victory.png" id="6_iorop"]
 [ext_resource type="Texture2D" uid="uid://b4i0tbxwxvfhy" path="res://assets/sprites/endGame/win.png" id="7_rxlun"]
 [ext_resource type="Script" uid="uid://cv1c7nki8yeke" path="res://battle/enemyContainer/enemy_container.gd" id="8_enemy"]
@@ -43,7 +43,7 @@ cena_carta = ExtResource("2_qubjc")
 cena_inimigo = ExtResource("3_qubjc")
 cena_lista = ExtResource("3_6hnvb")
 cena_spell_view = ExtResource("5_hvjow")
-textura_jogador = ExtResource("5_l1kiu")
+textura_jogador = ExtResource("6_hvjow")
 textura_vitoria = ExtResource("6_iorop")
 textura_derrota = ExtResource("7_rxlun")
 
