@@ -272,7 +272,6 @@ func _gerar_composicao(
 	# Prioriza um inimigo do ato atual.
 	var garantidos := candidatos_atuais
 
-	# Se não existir, utiliza um do ato anterior.
 	if garantidos.is_empty():
 		garantidos = candidatos_anteriores
 

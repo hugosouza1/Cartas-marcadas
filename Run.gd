@@ -21,7 +21,7 @@ const CENA_MAPA   := "res://mapa/mapa.tscn"
 const CENA_BATALHA := "res://battle/battle.tscn"
 const CENA_LOJA   := "res://loja/loja.tscn"
 
-# parâmetros por tipo de fase (ajuste depois)
+# parâmetros por tipo de fase
 const PARAMS := {
 	NoMapa.Tipo.INICIO:  {"vida_inimigo": 20, "inimigos": 1, "recompensa": 10},
 	NoMapa.Tipo.FACIL:   {"vida_inimigo": 30, "inimigos": 1, "recompensa": 20},

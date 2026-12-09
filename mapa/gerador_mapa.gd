@@ -4,14 +4,24 @@ class_name GeradorMapa
 const ANEIS := 6
 const ESPACO := 220.0
 
+const TESTAR_BOSS := false
+
 static func gerar(seed: int) -> Array[NoMapa]:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed
 
 	var nos: Array[NoMapa] = []
 
+	#var inicio := _novo_no(nos, NoMapa.Tipo.INICIO, Vector2.ZERO)
+	#var anel_anterior: Array[NoMapa] = [inicio]
+	
 	var inicio := _novo_no(nos, NoMapa.Tipo.INICIO, Vector2.ZERO)
 	var anel_anterior: Array[NoMapa] = [inicio]
+
+	if TESTAR_BOSS:
+		var boss := _novo_no(nos, NoMapa.Tipo.BOSS, Vector2(ESPACO, 0))
+		_ligar(inicio, boss)
+		return nos
 
 	# Uma mesma referência angular para todos os anéis.
 	var ang_base := rng.randf() * TAU
