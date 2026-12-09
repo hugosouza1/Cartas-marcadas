@@ -1,44 +1,61 @@
 class_name ListaEncadeada
 extends RefCounted
 
+# A Lista considera a maior progressão aritmética encontrada.
+# A diferença entre os valores deve ser constante; não há bônus de dano
+# pela posição da carta na sequência.
 static func calcular(cartas: Array[CardData]) -> Dictionary:
-	var resultado_cartas := {}
-	var dano_total := 0
-
-	var sequencia := 0
-
-	var sequencias: Array[Array] = []
-	var sequencia_atual: Array[CardData] = []
-
-	cartas.sort_custom(func(a: CardData, b: CardData):
-		return a.valor < b.valor
+	var ordenadas: Array[CardData] = cartas.duplicate()
+	ordenadas.sort_custom(func(a: CardData, b: CardData):
+		if a.valor != b.valor:
+			return a.valor < b.valor
+		return a.naipe < b.naipe
 	)
 
-	for i in cartas.size():
-		if i > 0 and cartas[i].valor == cartas[i - 1].valor + 1:
-			sequencia += 1
-			sequencia_atual.append(cartas[i])
-		else:
-			sequencia = 0
-			sequencia_atual = [cartas[i]]
+	var cartas_validas: Array[CardData] = []
 
-		var dano_carta := cartas[i].valor * (1 + sequencia)
-		dano_total += dano_carta
+	if ordenadas.size() == 1:
+		cartas_validas.append(ordenadas[0])
+	else:
+		for i in range(ordenadas.size()):
+			for j in range(i + 1, ordenadas.size()):
+				var passo := ordenadas[j].valor - ordenadas[i].valor
+				if passo <= 0:
+					continue
 
-		resultado_cartas[i] = {
-			"carta": cartas[i],
-			"sequencia": sequencia,
-			"dano_carta": dano_carta
-		}
+				var sequencia: Array[CardData] = [
+					ordenadas[i],
+					ordenadas[j]
+				]
+				var ultimo_indice := j
+				var proximo_valor := ordenadas[j].valor + passo
 
-		if i == cartas.size() - 1 or cartas[i + 1].valor != cartas[i].valor + 1:
-			if sequencia_atual.size() >= 2:
-				sequencias.append(sequencia_atual.duplicate())
+				while true:
+					var indice_encontrado := -1
+					for k in range(ultimo_indice + 1, ordenadas.size()):
+						if ordenadas[k].valor == proximo_valor:
+							indice_encontrado = k
+							break
 
-	var cartas_validas: Array[CardData] = cartas.duplicate()
+					if indice_encontrado == -1:
+						break
+
+					sequencia.append(ordenadas[indice_encontrado])
+					ultimo_indice = indice_encontrado
+					proximo_valor += passo
+
+				if sequencia.size() > cartas_validas.size():
+					cartas_validas = sequencia
+
+	# Uma única carta ainda pode formar um feitiço de rank 1.
+	if cartas_validas.is_empty() and not ordenadas.is_empty():
+		cartas_validas.append(ordenadas[0])
+
+	var dano_total := 0
+	for carta in cartas_validas:
+		dano_total += carta.valor
 
 	return {
-		"cartas": resultado_cartas,
-		"dano_total": dano_total,
-		"cartas_validas": cartas_validas
+		"cartas_validas": cartas_validas,
+		"dano_total": dano_total
 	}

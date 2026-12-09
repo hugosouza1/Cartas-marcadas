@@ -4,10 +4,15 @@ signal alternada(carta: Control, selecionada: bool)
 
 const PASTA_SPRITES := "res://assets/sprites/cards/padrao/"
 
-enum Suit { VENTO, RAIO, GELO, FOGO }
-
-var suit: Suit
-var value: int
+# Os arquivos de sprite usam esta ordem de índices:
+# 0 = Vento, 1 = Raio, 2 = Gelo, 3 = Fogo.
+# Ela é diferente da ordem dos valores no enum CardData.Naipe.
+const INDICE_SPRITE_NAIPE := {
+	CardData.Naipe.VENTO: 0,
+	CardData.Naipe.RAIO: 1,
+	CardData.Naipe.GELO: 2,
+	CardData.Naipe.FOGO: 3,
+}
 
 const TAMANHO_CARTA := Vector2(106.0, 148.0)
 const ELEVACAO_SELECIONADA := -28.0
@@ -35,16 +40,16 @@ const LAYOUT_PIPS := {
 
 const ICONES := {
 	CardData.Naipe.VENTO: preload("res://assets/sprites/suits/wind.png"),
-	CardData.Naipe.RAIO:  preload("res://assets/sprites/suits/lightning.png"),
-	CardData.Naipe.GELO:  preload("res://assets/sprites/suits/ice.png"),
-	CardData.Naipe.FOGO:  preload("res://assets/sprites/suits/fire.png"),
+	CardData.Naipe.RAIO: preload("res://assets/sprites/suits/lightning.png"),
+	CardData.Naipe.GELO: preload("res://assets/sprites/suits/ice.png"),
+	CardData.Naipe.FOGO: preload("res://assets/sprites/suits/fire.png"),
 }
 
 const CORES_NAIPE := {
 	CardData.Naipe.VENTO: Color(0.10, 0.58, 0.30),
-	CardData.Naipe.RAIO:  Color(0.82, 0.55, 0.05),
-	CardData.Naipe.GELO:  Color(0.12, 0.48, 0.85),
-	CardData.Naipe.FOGO:  Color(0.85, 0.15, 0.15),
+	CardData.Naipe.RAIO: Color(0.82, 0.55, 0.05),
+	CardData.Naipe.GELO: Color(0.12, 0.48, 0.85),
+	CardData.Naipe.FOGO: Color(0.85, 0.15, 0.15),
 }
 
 @onready var _visual: Control = $Visual
@@ -95,48 +100,24 @@ func _criar_moldura() -> void:
 	_moldura.add_theme_stylebox_override("panel", _estilo_normal)
 	_visual.add_child(_moldura)
 
-#func configurar(d: CardData) -> void:
-	#_aplicar_dimensoes()
-	#dados = d
-	#var icone: Texture2D = ICONES[d.naipe]
-	#var cor_naipe: Color = CORES_NAIPE.get(d.naipe, Color.BLACK)
-#
-	#for canto in _cantos:
-		#canto.custom_minimum_size = Vector2(32, 48)
-#
-		#var lbl_valor := canto.get_node("Valor") as Label
-		#lbl_valor.text = _rotulo(d.valor)
-		#lbl_valor.custom_minimum_size = Vector2(26, 0)
-		#lbl_valor.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		## Sobrescreve o vermelho fixo da cena pela cor do elemento da carta
-		#lbl_valor.label_settings = null
-		#lbl_valor.add_theme_color_override("font_color", cor_naipe)
-		#lbl_valor.add_theme_font_size_override("font_size", 20)
-#
-		#var naipe_mini := canto.get_node("NaipeMini") as TextureRect
-		#naipe_mini.texture = icone
-		#naipe_mini.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		#naipe_mini.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		#naipe_mini.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		#var comum := d.valor >= 2 and d.valor <= 10
-		#naipe_mini.visible = not comum
-		#naipe_mini.modulate = Color(1, 1, 1, 0.0 if comum else 1.0)
-#
-	#var arte := _buscar_arte(d)
-	#_arte.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	#_arte.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	#_arte.texture = arte
-	#_arte.visible = arte != null
-	#_pips.visible = arte == null
-#
-	#if arte == null:
-		#call_deferred("_montar_pips", d.valor, icone)
-
 func configurar(d: CardData) -> void:
 	_aplicar_dimensoes()
 	dados = d
 
-	var caminho := PASTA_SPRITES + "%d_%d.png" % [d.valor, d.naipe]
+	var indice_naipe: int = INDICE_SPRITE_NAIPE.get(d.naipe, -1)
+	if indice_naipe < 0:
+		push_warning("Naipe sem índice de sprite: %s" % d.naipe)
+		_arte.texture = null
+		_arte.visible = false
+		return
+
+	var caminho := PASTA_SPRITES + "%d_%d.png" % [d.valor, indice_naipe]
+
+	# Algumas imagens do projeto foram salvas em JPEG.
+	if not ResourceLoader.exists(caminho):
+		var caminho_jpeg := PASTA_SPRITES + "%d_%d.jpeg" % [d.valor, indice_naipe]
+		if ResourceLoader.exists(caminho_jpeg):
+			caminho = caminho_jpeg
 
 	if ResourceLoader.exists(caminho):
 		_arte.texture = load(caminho)
@@ -148,7 +129,6 @@ func configurar(d: CardData) -> void:
 		_arte.texture = null
 		_arte.visible = false
 
-
 func _rotulo(valor: int) -> String:
 	match valor:
 		1: return "A"
@@ -158,7 +138,8 @@ func _rotulo(valor: int) -> String:
 		_: return str(valor)
 
 func _buscar_arte(d: CardData) -> Texture2D:
-	var caminho := "res://cards/art/%d_%d.png" % [d.valor, d.naipe]
+	var indice_naipe: int = INDICE_SPRITE_NAIPE.get(d.naipe, -1)
+	var caminho := PASTA_SPRITES + "%d_%d.png" % [d.valor, indice_naipe]
 	return load(caminho) if ResourceLoader.exists(caminho) else null
 
 func _montar_pips(valor: int, icone: Texture2D) -> void:
@@ -229,8 +210,6 @@ func _atualizar_visual() -> void:
 	_tween_anim.tween_property(_visual, "position:y", alvo_y, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	_tween_anim.tween_property(_visual, "scale", Vector2.ONE * alvo_escala, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	_tween_anim.tween_property(_visual, "rotation", alvo_rot, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-
-
 
 # Na loja a carta não fica "levantada" depois do clique
 func desmarcar() -> void:

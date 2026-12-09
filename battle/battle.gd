@@ -118,6 +118,9 @@ func _ready() -> void:
 func _carregar_inimigos(tipo_sala: NoMapa.Tipo) -> Array[EnemyData]:
 	var candidatos: Array[EnemyData] = []
 
+	var ato_atual := int(Run.ato_atual)
+	var ato_anterior := ato_atual - 1
+
 	var dir := DirAccess.open(PASTA_INIMIGOS)
 
 	if dir == null:
@@ -134,7 +137,14 @@ func _carregar_inimigos(tipo_sala: NoMapa.Tipo) -> Array[EnemyData]:
 			var dados := load(caminho) as EnemyData
 
 			if dados != null:
-				if dados.tipo_sala == tipo_sala:
+				var origem := int(dados.ato)
+
+				var ato_permitido := (
+					origem == ato_atual or
+					origem == ato_anterior
+				)
+
+				if dados.tipo_sala == tipo_sala and ato_permitido:
 					candidatos.append(dados)
 
 		arquivo = dir.get_next()
@@ -163,11 +173,15 @@ func _instanciar_inimigos(p: Dictionary) -> void:
 		push_error("Nenhum inimigo cadastrado para a sala: %s" % tipo_sala)
 		return
 
-	candidatos.shuffle()
+	var composicao: Array[EnemyData]
 
-	var quantidade: int = 1 if tipo_sala == NoMapa.Tipo.BOSS else p.get("inimigos", 1)
+	if tipo_sala == NoMapa.Tipo.BOSS:
+		composicao = candidatos
+	else:
+		var orcamento := _gerar_orcamento(tipo_sala)
+		composicao = _gerar_composicao(candidatos, orcamento)
 
-	for i in range(quantidade):
+	for escolhido in composicao:
 		var e := cena_inimigo.instantiate() as Entity
 
 		if not _inimigos.adicionar_inimigo(e):
@@ -175,13 +189,15 @@ func _instanciar_inimigos(p: Dictionary) -> void:
 			push_warning("Limite de slots de inimigos atingido.")
 			break
 
-		var escolhido: EnemyData = candidatos[i % candidatos.size()]
-
 		e.configurar_com_dados(escolhido)
 		_aplicar_recorte_tronco(e, 0.55)
 
-		# Escala vida e ataque conforme o loop atual.
-		e.escalar(Run.escala_inimigos())
+		# Escala conforme o ato de origem.
+		var diferenca_atos := int(Run.ato_atual) - int(escolhido.ato)
+		var multiplicador_ato := 1.0 + (0.5 * diferenca_atos)
+
+		# Combina a escala do ato com a escala do loop.
+		e.escalar(multiplicador_ato * Run.escala_inimigos())
 
 		e.morreu.connect(_ao_inimigo_morrer)
 
@@ -189,10 +205,107 @@ func _instanciar_inimigos(p: Dictionary) -> void:
 			"Inimigo criado: %s | Vida: %d | Ataque: %d" %
 			[escolhido.nome, escolhido.vida_max, escolhido.ataque]
 		)
-		
-		print("Ato atual: ", Run.ato_atual)
-		print("Tipo de batalha: ", Run.tipo_batalha)
 
+func _gerar_orcamento(tipo_sala: NoMapa.Tipo) -> int:
+	var base: int
+
+	match tipo_sala:
+		NoMapa.Tipo.FACIL:
+			base = 3
+		NoMapa.Tipo.MEDIO:
+			base = 6
+		NoMapa.Tipo.DIFICIL:
+			base = 9
+		_:
+			return 0
+
+	var mod_ato: int
+
+	match Run.ato_atual:
+		Run.Ato.ATO_1:
+			mod_ato = 1
+		Run.Ato.ATO_2:
+			mod_ato = 2
+		Run.Ato.ATO_3:
+			mod_ato = 3
+		_:
+			mod_ato = 1
+
+	var variacao := randf_range(1.0, 1.5)
+
+	return ceili(base * mod_ato * variacao)
+
+func _gerar_composicao(
+	candidatos: Array[EnemyData],
+	orcamento: int
+) -> Array[EnemyData]:
+
+	var resultado: Array[EnemyData] = []
+	var ato_atual := int(Run.ato_atual)
+	var ato_anterior := _obter_ato_anterior()
+
+	var candidatos_atuais: Array[EnemyData] = []
+	var candidatos_anteriores: Array[EnemyData] = []
+
+	for inimigo in candidatos:
+		if inimigo.pontos <= 0:
+			continue
+
+		if int(inimigo.ato) == ato_atual:
+			candidatos_atuais.append(inimigo)
+		elif int(inimigo.ato) == ato_anterior:
+			candidatos_anteriores.append(inimigo)
+
+	# Prioriza um inimigo do ato atual.
+	var garantidos := candidatos_atuais
+
+	# Se não existir, utiliza um do ato anterior.
+	if garantidos.is_empty():
+		garantidos = candidatos_anteriores
+
+	if garantidos.is_empty():
+		push_error("Não existem inimigos disponíveis para garantir na composição.")
+		return resultado
+
+	# Garante pelo menos um inimigo.
+	var garantido: EnemyData = garantidos.pick_random()
+	resultado.append(garantido)
+
+	var pontos_restantes := maxi(orcamento - garantido.pontos, 0)
+
+	# Permite repetir inimigos enquanto houver orçamento.
+	while pontos_restantes > 0:
+		var possiveis: Array[EnemyData] = []
+
+		for inimigo in candidatos:
+			if inimigo.pontos > 0 and inimigo.pontos <= pontos_restantes:
+				possiveis.append(inimigo)
+
+		if possiveis.is_empty():
+			break
+
+		var escolhido: EnemyData = possiveis.pick_random()
+
+		resultado.append(escolhido)
+		pontos_restantes -= escolhido.pontos
+
+	print("Orçamento: %d | Gasto: %d | Restante: %d" % [
+		orcamento,
+		orcamento - pontos_restantes,
+		pontos_restantes
+	])
+
+	return resultado
+
+func _obter_ato_anterior() -> int:
+	match Run.ato_atual:
+		Run.Ato.ATO_2:
+			return Run.Ato.ATO_1
+		Run.Ato.ATO_3:
+			return Run.Ato.ATO_2
+		_:
+			return -1
+			
 func _carregar_chefe_do_ato() -> EnemyData:
 	var caminho: String
 
@@ -249,7 +362,6 @@ func _aplicar_recorte_tronco(entidade: Control, altura_fator: float = 0.55) -> v
 	rect.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 
-
 func _coletar_nos_visuais(raiz: Node) -> Array[Node]:
 	var resultado: Array[Node] = []
 	for filho in raiz.get_children():
@@ -296,42 +408,55 @@ func _atualizar_view_estrutura() -> void:
 			_view_atual._abrir(Run.modulo(MODULO_BASE), _selecionadas)
 
 func _ao_confirmar_lista(arranjo: Array) -> void:
-	print("4 - Entrou em confirmar lista")
-	print("Arranjo: ", arranjo.size())
-	print("Cartas válidas: ", _spell.cartas_validas.size())
-
 	if _terminou or _resolvendo or arranjo.is_empty():
-		print("5 - Retornou pela condição inicial")
 		return
 
-	if _spell.cartas_validas.is_empty():
-		print("6 - Nenhuma carta válida")
-		return
+	var selecionadas: Array[CardData] = []
+	selecionadas.assign(arranjo)
 
-	print("7 - Começando resolução")
-	_resolvendo = true
+	# Recalcula a estrutura usando exatamente o arranjo confirmado.
+	var resultado := ListaEncadeada.calcular(selecionadas)
+	var cartas_validas: Array[CardData] = []
+	cartas_validas.assign(resultado.get("cartas_validas", []))
+
+	if cartas_validas.is_empty():
+		return
 
 	var usadas: Array[CardData] = []
 	usadas.assign(arranjo)
 
-	await _resolver_jogada(usadas, &"lista")
+	_resolvendo = true
+	_spell.update(self, cartas_validas, _somar_valores(cartas_validas))
+	_atualizar_spell_view()
+
+	await _resolver_jogada(usadas, &"lista", cartas_validas)
 	_finalizar_jogada(usadas)
+
 
 func _ao_confirmar_hash(arranjo_hash: Dictionary) -> void:
 	if _terminou or _resolvendo or arranjo_hash.is_empty():
 		return
 
 	var usadas: Array[CardData] = []
-
 	for chave in arranjo_hash:
 		usadas.append_array(arranjo_hash[chave])
 
-	if usadas.is_empty() or _spell.cartas_validas.is_empty():
+	if usadas.is_empty():
+		return
+
+	# Recalcula a estrutura usando exatamente o hash confirmado.
+	var resultado := HashCalc.calcular(arranjo_hash)
+	var cartas_validas: Array[CardData] = []
+	cartas_validas.assign(resultado.get("cartas_validas", []))
+
+	if cartas_validas.is_empty():
 		return
 
 	_resolvendo = true
+	_spell.update(self, cartas_validas, _somar_valores(cartas_validas))
+	_atualizar_spell_view()
 
-	await _resolver_jogada(usadas, &"hash")
+	await _resolver_jogada(usadas, &"hash", cartas_validas)
 	_finalizar_jogada(usadas)
 
 func _finalizar_jogada(usadas: Array[CardData], passar_turno: bool = true) -> void:
@@ -382,11 +507,18 @@ func _atualizar_spell() -> void:
 	var cartas_validas: Array[CardData] = []
 	cartas_validas.assign(resultado.get("cartas_validas", []))
 
-	var dano_base: int = int(round(resultado.get("dano_total", 0)))
+	# A estrutura apenas escolhe as cartas válidas. Não concede dano extra.
+	var dano_base := _somar_valores(cartas_validas)
 
 	_spell.update(self, cartas_validas, dano_base)
-
 	_atualizar_spell_view()
+
+
+func _somar_valores(cartas: Array[CardData]) -> int:
+	var total := 0
+	for carta in cartas:
+		total += carta.valor
+	return total
 
 func _criar_spell_view() -> void:
 	_spell_view = cena_spell_view.instantiate() as SpellView
@@ -513,11 +645,15 @@ func _criar_baralho() -> Array[CardData]:
 		b.append(c.duplicate())   # duplicate: a batalha não altera o original
 	return b
 
-func _resolver_jogada(usadas: Array[CardData], estrutura: StringName) -> void:
+func _resolver_jogada(
+	usadas: Array[CardData],
+	estrutura: StringName,
+	cartas_validas: Array[CardData]
+) -> void:
 	_maos_jogadas += 1
 
 	var valores: Array[int] = []
-	for carta in _spell.cartas_validas:
+	for carta in cartas_validas:
 		valores.append(carta.valor)
 
 	var ctx := {
@@ -534,11 +670,9 @@ func _resolver_jogada(usadas: Array[CardData], estrutura: StringName) -> void:
 	Run.jogou_mao(ctx)
 
 	var poder := int(round(Run.dano_bruto(_spell.poder_base, ctx)))
-
 	ctx["dano_bruto"] = poder
 
 	_spell.recalcular_dano(poder)
-
 	await _spell.cast(self, ctx)
 
 	_aplicar_status(ctx["status"])

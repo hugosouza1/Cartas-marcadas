@@ -124,7 +124,7 @@ func adicionar_carta(naipe: int, valor: int) -> void:
 
 var mapa: Array[NoMapa] = []
 var no_atual := 0
-var dinheiro := 200
+var dinheiro := 50
 var params_batalha := {}
 var tipo_batalha := NoMapa.Tipo.FACIL
 
