@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://4bn7nlffldje"
-path="res://.godot/imported/3_-2.png-e78a5757510f44b0c2bb8b39ae09d826.ctex"
+uid="uid://cdpupr1dh4rdn"
+path="res://.godot/imported/3_2.png-8128229fcc4d207d205bb5071de06984.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/cards/padrao/3_-2.png"
-dest_files=["res://.godot/imported/3_-2.png-e78a5757510f44b0c2bb8b39ae09d826.ctex"]
+source_file="res://assets/sprites/cards/padrao/3_2.png"
+dest_files=["res://.godot/imported/3_2.png-8128229fcc4d207d205bb5071de06984.ctex"]
 
 [params]
 
