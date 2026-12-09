@@ -2,6 +2,8 @@ extends Control
 
 signal alternada(carta: Control, selecionada: bool)
 
+const PASTA_SPRITES := "res://assets/sprites/cards/padrao/"
+
 enum Suit { VENTO, RAIO, GELO, FOGO }
 
 var suit: Suit
@@ -93,42 +95,59 @@ func _criar_moldura() -> void:
 	_moldura.add_theme_stylebox_override("panel", _estilo_normal)
 	_visual.add_child(_moldura)
 
+#func configurar(d: CardData) -> void:
+	#_aplicar_dimensoes()
+	#dados = d
+	#var icone: Texture2D = ICONES[d.naipe]
+	#var cor_naipe: Color = CORES_NAIPE.get(d.naipe, Color.BLACK)
+#
+	#for canto in _cantos:
+		#canto.custom_minimum_size = Vector2(32, 48)
+#
+		#var lbl_valor := canto.get_node("Valor") as Label
+		#lbl_valor.text = _rotulo(d.valor)
+		#lbl_valor.custom_minimum_size = Vector2(26, 0)
+		#lbl_valor.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		## Sobrescreve o vermelho fixo da cena pela cor do elemento da carta
+		#lbl_valor.label_settings = null
+		#lbl_valor.add_theme_color_override("font_color", cor_naipe)
+		#lbl_valor.add_theme_font_size_override("font_size", 20)
+#
+		#var naipe_mini := canto.get_node("NaipeMini") as TextureRect
+		#naipe_mini.texture = icone
+		#naipe_mini.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		#naipe_mini.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		#naipe_mini.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		#var comum := d.valor >= 2 and d.valor <= 10
+		#naipe_mini.visible = not comum
+		#naipe_mini.modulate = Color(1, 1, 1, 0.0 if comum else 1.0)
+#
+	#var arte := _buscar_arte(d)
+	#_arte.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	#_arte.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	#_arte.texture = arte
+	#_arte.visible = arte != null
+	#_pips.visible = arte == null
+#
+	#if arte == null:
+		#call_deferred("_montar_pips", d.valor, icone)
+
 func configurar(d: CardData) -> void:
 	_aplicar_dimensoes()
 	dados = d
-	var icone: Texture2D = ICONES[d.naipe]
-	var cor_naipe: Color = CORES_NAIPE.get(d.naipe, Color.BLACK)
 
-	for canto in _cantos:
-		canto.custom_minimum_size = Vector2(32, 48)
+	var caminho := PASTA_SPRITES + "%d_%d.png" % [d.valor, d.naipe]
 
-		var lbl_valor := canto.get_node("Valor") as Label
-		lbl_valor.text = _rotulo(d.valor)
-		lbl_valor.custom_minimum_size = Vector2(26, 0)
-		lbl_valor.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		# Sobrescreve o vermelho fixo da cena pela cor do elemento da carta
-		lbl_valor.label_settings = null
-		lbl_valor.add_theme_color_override("font_color", cor_naipe)
-		lbl_valor.add_theme_font_size_override("font_size", 20)
+	if ResourceLoader.exists(caminho):
+		_arte.texture = load(caminho)
+		_arte.visible = true
+		_arte.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_arte.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	else:
+		push_warning("Sprite da carta não encontrado: " + caminho)
+		_arte.texture = null
+		_arte.visible = false
 
-		var naipe_mini := canto.get_node("NaipeMini") as TextureRect
-		naipe_mini.texture = icone
-		naipe_mini.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		naipe_mini.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		naipe_mini.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		var comum := d.valor >= 2 and d.valor <= 10
-		naipe_mini.visible = not comum
-		naipe_mini.modulate = Color(1, 1, 1, 0.0 if comum else 1.0)
-
-	var arte := _buscar_arte(d)
-	_arte.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_arte.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_arte.texture = arte
-	_arte.visible = arte != null
-	_pips.visible = arte == null
-
-	if arte == null:
-		call_deferred("_montar_pips", d.valor, icone)
 
 func _rotulo(valor: int) -> String:
 	match valor:
