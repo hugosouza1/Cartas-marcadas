@@ -100,9 +100,19 @@ func _ready() -> void:
 		sprite.size = Vector2(tamanho_sprite, tamanho_sprite)
 		sprite.position = (tam - sprite.size) / 2.0
 
-		# Aplica a máscara circular.
+		# Aplica a máscara circular; desfoca e escurece somente os nós já visitados.
 		var material := ShaderMaterial.new()
 		material.shader = SHADER_MASCARA_CIRCULAR
+
+		if no.visitado:
+			material.set_shader_parameter("blur_amount", 2.4)
+			material.set_shader_parameter("dim_amount", 0.35)
+			sprite.modulate = Color(0.55, 0.52, 0.48, 0.55)
+		else:
+			material.set_shader_parameter("blur_amount", 0.0)
+			material.set_shader_parameter("dim_amount", 1.0)
+			sprite.modulate = Color.WHITE
+
 		sprite.material = material
 
 		sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -119,7 +129,7 @@ func _ready() -> void:
 			marca.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			marca.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 			marca.add_theme_font_size_override("font_size", 20)
-			marca.add_theme_color_override("font_color", Color(0.15, 0.65, 0.25))
+			marca.add_theme_color_override("font_color", Color(0.45, 0.85, 0.50, 0.90))
 			marca.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			btn.add_child(marca)
 
@@ -410,42 +420,47 @@ func _gerar_curva_estrada(
 
 func _estilizar_no(btn: Button, no: NoMapa, liberado: bool) -> void:
 	var cor_base: Color = CORES_TIPO.get(no.tipo, Color.SLATE_GRAY)
-	#var raio_borda := 60 if no.tipo == NoMapa.Tipo.BOSS else 50
 	var raio_borda := 80
-	
-	
-	var estilo := StyleBoxFlat.new()
 
+	var estilo := StyleBoxFlat.new()
 	estilo.set_corner_radius_all(raio_borda)
-	estilo.set_border_width_all(4 if liberado else 3)
+	estilo.set_border_width_all(4 if liberado else 2)
 
 	# Interior bege, inspirado em pergaminho.
 	estilo.bg_color = Color(0.78, 0.69, 0.53, 0.98)
 
 	# Mantém a cor de cada tipo na borda.
-	estilo.border_color = cor_base if liberado else cor_base.darkened(0.35)
+	estilo.border_color = cor_base if liberado else cor_base.darkened(0.60)
 
 	if liberado:
 		estilo.shadow_color = Color(0.85, 0.65, 0.30, 0.35)
 		estilo.shadow_size = 10
-
 		btn.add_theme_color_override("font_color", Color(0.25, 0.19, 0.12))
 	else:
 		btn.add_theme_color_override(
 			"font_disabled_color",
-			Color(0.35, 0.29, 0.21, 0.65)
+			Color(0.35, 0.29, 0.21, 0.55)
 		)
 
 	var estilo_hover := estilo.duplicate()
-
 	estilo_hover.bg_color = Color(0.91, 0.81, 0.64, 1.0)
 	estilo_hover.border_color = Color(1.0, 0.82, 0.40)
 	estilo_hover.shadow_size = 14
 
+	var estilo_disabled := StyleBoxFlat.new()
+	estilo_disabled.set_corner_radius_all(raio_borda)
+	estilo_disabled.set_border_width_all(2)
+	if no.visitado:
+		estilo_disabled.bg_color = Color(0.20, 0.18, 0.15, 0.55)
+		estilo_disabled.border_color = cor_base.darkened(0.68) * Color(1, 1, 1, 0.55)
+	else:
+		estilo_disabled.bg_color = Color(0.26, 0.23, 0.19, 0.65)
+		estilo_disabled.border_color = cor_base.darkened(0.55) * Color(1, 1, 1, 0.65)
+
 	btn.add_theme_stylebox_override("normal", estilo)
 	btn.add_theme_stylebox_override("hover", estilo_hover)
 	btn.add_theme_stylebox_override("pressed", estilo)
-	btn.add_theme_stylebox_override("disabled", estilo)
+	btn.add_theme_stylebox_override("disabled", estilo_disabled)
 
 	btn.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	btn.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -467,7 +482,6 @@ func _estilizar_hud() -> void:
 	var lbl: Label = $HUD/LabelDinheiro
 
 	lbl.position = Vector2(24, 20)
-	#lbl.text = "  $ %d   |   Coringas: %d/%d  " % [Run.dinheiro, Run.slots.size(), Run.MAX_SLOTS if "MAX_SLOTS" in Run else 4]
 	lbl.text = "  Loop %d   |   $ %d   |   Coringas: %d/%d  " % [Run.loop + 1, Run.dinheiro, Run.slots.size(), Run.MAX_SLOTS]
 
 	lbl.add_theme_font_size_override("font_size", 18)
