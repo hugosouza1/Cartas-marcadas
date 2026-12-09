@@ -626,10 +626,17 @@ func _criar_joker_ui(j: JokerData) -> Control:
 
 func criar_spell_ui() -> void:
 	var painel: PanelContainer = _spell_view
-	
-	painel.position = Vector2(1080, 200)
-	painel.size = Vector2(200, 200)
-	painel.custom_minimum_size = Vector2(200, 200)
+	if not is_instance_valid(painel):
+		return
+
+	# Remove camada artificial caso tenha sido adicionada antes
+	var visual_antigo := painel.get_node_or_null("Margem/Conteudo/GraphView/VisualGrafo")
+	if is_instance_valid(visual_antigo):
+		visual_antigo.queue_free()
+
+	painel.position = Vector2(1010, 120)
+	painel.size = Vector2(280, 440)
+	painel.custom_minimum_size = Vector2(280, 420)
 
 	var estilo := StyleBoxFlat.new()
 	estilo.bg_color = Color(0.07, 0.09, 0.15, 0.96)
@@ -640,16 +647,16 @@ func criar_spell_ui() -> void:
 	estilo.content_margin_right = 12
 	estilo.content_margin_top = 12
 	estilo.content_margin_bottom = 12
-
 	painel.add_theme_stylebox_override("panel", estilo)
+
 	var margem: MarginContainer = painel.get_node("Margem")
-	margem.add_theme_constant_override("margin_left", 4)
-	margem.add_theme_constant_override("margin_right", 4)
-	margem.add_theme_constant_override("margin_top", 4)
-	margem.add_theme_constant_override("margin_bottom", 4)
+	margem.add_theme_constant_override("margin_left", 6)
+	margem.add_theme_constant_override("margin_right", 6)
+	margem.add_theme_constant_override("margin_top", 6)
+	margem.add_theme_constant_override("margin_bottom", 6)
 
 	var conteudo: VBoxContainer = margem.get_node("Conteudo")
-	conteudo.add_theme_constant_override("separation", 7)
+	conteudo.add_theme_constant_override("separation", 6)
 
 	var labels: Array[Label] = [
 		conteudo.get_node("Elemento"),
@@ -662,26 +669,34 @@ func criar_spell_ui() -> void:
 	]
 
 	for lbl in labels:
-		lbl.add_theme_color_override("font_color", Color(0.90, 0.93, 1.0))
-		lbl.add_theme_font_size_override("font_size", 14)
+		if is_instance_valid(lbl):
+			lbl.add_theme_color_override("font_color", Color(0.90, 0.93, 1.0))
+			lbl.add_theme_font_size_override("font_size", 13)
 
 	var elemento: Label = conteudo.get_node("Elemento")
-	elemento.add_theme_color_override("font_color", Color(1.0, 0.82, 0.42))
-	elemento.add_theme_font_size_override("font_size", 17)
+	if is_instance_valid(elemento):
+		elemento.add_theme_color_override("font_color", Color(1.0, 0.82, 0.42))
+		elemento.add_theme_font_size_override("font_size", 16)
 
 	var dano_base: Label = conteudo.get_node("DanoBase")
-	dano_base.add_theme_color_override("font_color", Color(0.55, 0.85, 1.0))
-	dano_base.add_theme_font_size_override("font_size", 16)
+	if is_instance_valid(dano_base):
+		dano_base.add_theme_color_override("font_color", Color(0.55, 0.85, 1.0))
+		dano_base.add_theme_font_size_override("font_size", 15)
 
 	for nome in ["HSeparator", "HSeparator2"]:
-		var separador: HSeparator = conteudo.get_node(nome)
-		separador.add_theme_constant_override("separation", 8)
-		separador.add_theme_stylebox_override("separator", StyleBoxLine.new())
-		separador.get_theme_stylebox("separator").color = Color(0.75, 0.62, 0.35, 0.55)
+		var separador: HSeparator = conteudo.get_node_or_null(nome)
+		if is_instance_valid(separador):
+			var linha := StyleBoxLine.new()
+			linha.color = Color(0.75, 0.62, 0.35, 0.55)
+			linha.thickness = 2
+			separador.add_theme_constant_override("separation", 6)
+			separador.add_theme_stylebox_override("separator", linha)
 
-	var grafo: Control = conteudo.get_node("GraphView")
-	grafo.custom_minimum_size = Vector2(0, 180)
-	grafo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var grafo: Control = conteudo.get_node_or_null("GraphView")
+	if is_instance_valid(grafo):
+		grafo.custom_minimum_size = Vector2(0, 180)
+		grafo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		grafo.size_flags_vertical = Control.SIZE_EXPAND_FILL
 
 func _aplicar_status(pedidos: Array) -> void:
 	for p in pedidos:

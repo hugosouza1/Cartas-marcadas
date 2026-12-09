@@ -30,10 +30,6 @@ theme_override_constants/margin_bottom = 10
 [node name="Caixa" type="VBoxContainer" parent="Container" unique_id=258022683]
 layout_mode = 2
 
-[node name="Titulo" type="Label" parent="Container/Caixa" unique_id=1287970196]
-layout_mode = 2
-text = "Lista Encadeada"
-
 [node name="Trilho" type="HBoxContainer" parent="Container/Caixa" unique_id=826643555]
 custom_minimum_size = Vector2(100, 150)
 layout_mode = 2
