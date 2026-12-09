@@ -83,14 +83,12 @@ func _estilizar_barra() -> void:
 	_barra.add_theme_stylebox_override("background", fundo)
 	_barra.add_theme_stylebox_override("fill", preenchimento)
 
-
 func configurar_com_dados(d: EnemyData, mult_vida: float = 1.0) -> void:
 	dados = d
 	comportamento = d.comportamento.duplicate() if d.comportamento else EnemyComportamento.new()
 	ataque = d.ataque
 	configurar(d.nome, int(round(d.vida_max * mult_vida)), d.arte)
 	comportamento.ao_iniciar_batalha(self, {"inimigo": self})
-
 
 func configurar(nome: String, vida: int, textura: Texture2D = null) -> void:
 	_vida_max = vida

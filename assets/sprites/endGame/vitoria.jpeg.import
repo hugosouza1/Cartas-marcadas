@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dq544w1snitye"
-path="res://.godot/imported/victory.png-57964efaf5906180d6cf21fce8981610.ctex"
+uid="uid://d3w4dra1qwcaj"
+path="res://.godot/imported/vitoria.jpeg-8b71a19ff92479f5da500adfe8a45c66.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/endGame/victory.png"
-dest_files=["res://.godot/imported/victory.png-57964efaf5906180d6cf21fce8981610.ctex"]
+source_file="res://assets/sprites/endGame/vitoria.jpeg"
+dest_files=["res://.godot/imported/vitoria.jpeg-8b71a19ff92479f5da500adfe8a45c66.ctex"]
 
 [params]
 
