@@ -3,9 +3,55 @@
 [ext_resource type="Script" uid="uid://bl055ck05fhrp" path="res://loja/loja.gd" id="1_loja"]
 [ext_resource type="Texture2D" uid="uid://ut6rsx8hf8rr" path="res://assets/sprites/Loja/lojaItens.png" id="2_i411f"]
 [ext_resource type="Script" uid="uid://dpcli46d0ntmp" path="res://loja/secao_cartas.gd" id="3_cartas"]
+[ext_resource type="FontFile" uid="uid://djiy8yb0gpxdk" path="res://assets/fonts/CinzelDecorative-Black.ttf" id="3_ghytf"]
+[ext_resource type="FontFile" uid="uid://60y310tk3me" path="res://assets/fonts/CinzelDecorative-Bold.ttf" id="4_3tdni"]
 [ext_resource type="Script" uid="uid://btxmihlflgode" path="res://loja/secao_jokers.gd" id="4_jokers"]
 [ext_resource type="Script" uid="uid://b24da7j3n4pdj" path="res://loja/secao_itens.gd" id="5_itens"]
 [ext_resource type="Script" uid="uid://cp1ua4b2j6xyn" path="res://loja/aba_vender.gd" id="6_vender"]
+[ext_resource type="FontFile" uid="uid://bh1narc1tk6fb" path="res://assets/fonts/CinzelDecorative-Regular.ttf" id="8_3tdni"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qybyd"]
+draw_center = false
+border_width_left = 5
+border_width_top = 5
+border_width_right = 5
+border_width_bottom = 5
+border_color = Color(1, 0.8509804, 0, 1)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_detail = 20
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vnyyt"]
+bg_color = Color(0, 0, 0, 0)
+border_width_top = 1
+border_color = Color(1, 0.8509804, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_k3yal"]
+bg_color = Color(0.8911356, 0.8717114, 0.62911665, 1)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+expand_margin_left = 20.0
+expand_margin_right = 20.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_eqlpm"]
+bg_color = Color(0, 0, 0, 1)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+expand_margin_left = 20.0
+expand_margin_right = 20.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5u6mp"]
+bg_color = Color(1, 0.8509804, 0, 1)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+expand_margin_left = 20.0
+expand_margin_right = 20.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_eu6g2"]
+bg_color = Color(0.6891207, 0.8523615, 0.9890912, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_t8p1f"]
+bg_color = Color(0.9490871, 0.85861945, 0.48999566, 1)
 
 [node name="Loja" type="Control" unique_id=1566750430]
 layout_mode = 3
@@ -34,22 +80,42 @@ anchor_left = 0.501
 anchor_top = 0.167
 anchor_right = 0.887
 anchor_bottom = 0.847
+offset_left = -24.380005
+offset_top = -50.300003
+offset_right = -24.38208
+offset_bottom = 87.70001
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_qybyd")
 
 [node name="VBox" type="VBoxContainer" parent="Painel" unique_id=374543135]
+self_modulate = Color(1, 1, 1, 0)
 layout_mode = 2
 theme_override_constants/separation = 8
 
 [node name="Dinheiro" type="Label" parent="Painel/VBox" unique_id=2107608374]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_fonts/font = ExtResource("3_ghytf")
+theme_override_font_sizes/font_size = 30
 text = "0$"
-horizontal_alignment = 2
+horizontal_alignment = 1
 
 [node name="Abas" type="TabContainer" parent="Painel/VBox" unique_id=381021899]
 layout_mode = 2
 size_flags_vertical = 3
+theme_override_colors/font_selected_color = Color(0.2, 0.2, 0.2, 1)
+theme_override_colors/font_hovered_color = Color(1, 0.8509804, 0, 1)
+theme_override_colors/font_unselected_color = Color(0.46666667, 0.46666667, 0.46666667, 1)
+theme_override_constants/side_margin = 20
+theme_override_constants/tab_separation = 100
+theme_override_fonts/font = ExtResource("4_3tdni")
+theme_override_font_sizes/font_size = 20
+theme_override_styles/panel = SubResource("StyleBoxFlat_vnyyt")
+theme_override_styles/tab_unselected = SubResource("StyleBoxFlat_k3yal")
+theme_override_styles/tab_hovered = SubResource("StyleBoxFlat_eqlpm")
+theme_override_styles/tab_selected = SubResource("StyleBoxFlat_5u6mp")
+tab_alignment = 1
 current_tab = 0
 
 [node name="Comprar" type="ScrollContainer" parent="Painel/VBox/Abas" unique_id=59065584]
@@ -65,16 +131,19 @@ theme_override_constants/separation = 16
 [node name="SecaoCartas" type="VBoxContainer" parent="Painel/VBox/Abas/Comprar/Secoes" unique_id=712286920]
 unique_name_in_owner = true
 layout_mode = 2
+alignment = 1
 script = ExtResource("3_cartas")
 
 [node name="SecaoJokers" type="VBoxContainer" parent="Painel/VBox/Abas/Comprar/Secoes" unique_id=133614079]
 unique_name_in_owner = true
 layout_mode = 2
+alignment = 1
 script = ExtResource("4_jokers")
 
 [node name="SecaoItens" type="VBoxContainer" parent="Painel/VBox/Abas/Comprar/Secoes" unique_id=239739066]
 unique_name_in_owner = true
 layout_mode = 2
+alignment = 1
 script = ExtResource("5_itens")
 
 [node name="Vender" type="VBoxContainer" parent="Painel/VBox/Abas" unique_id=1000805401]
@@ -87,4 +156,10 @@ metadata/_tab_index = 1
 [node name="BotaoSair" type="Button" parent="Painel/VBox" unique_id=627473703]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Sair da loja"
+theme_override_colors/font_color = Color(0.0005581523, 0.0003872861, 0, 1)
+theme_override_colors/font_hover_color = Color(0, 0, 0, 1)
+theme_override_fonts/font = ExtResource("8_3tdni")
+theme_override_font_sizes/font_size = 25
+theme_override_styles/normal = SubResource("StyleBoxFlat_eu6g2")
+theme_override_styles/hover = SubResource("StyleBoxFlat_t8p1f")
+text = "VOLTAR AO MAPA"

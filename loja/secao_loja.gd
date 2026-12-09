@@ -5,7 +5,7 @@ extends VBoxContainer
 ## e avisa a Loja com o sinal "mudou" para redesenhar tudo.
 
 signal mudou
-
+const FONTE_TITULO: Font = preload("res://assets/fonts/CinzelDecorative-Black.ttf")
 
 # Sobrescreva nas seções: redesenha botões, preços e estados desabilitados.
 func atualizar() -> void:
@@ -15,10 +15,19 @@ func atualizar() -> void:
 # ---------- helpers de UI ----------
 
 func _titulo(texto: String) -> Label:
-	var l := Label.new()
-	l.text = texto
-	add_child(l)
-	return l
+	var lbl := Label.new()
+	lbl.text = texto.to_upper()
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lbl.add_theme_font_override("font", FONTE_TITULO)
+	lbl.add_theme_font_size_override("font_size", 20)
+	lbl.add_theme_color_override("font_color", Color("e2e8f0"))
+
+	lbl.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.65))
+	lbl.add_theme_constant_override("shadow_offset_x", 0)
+	lbl.add_theme_constant_override("shadow_offset_y", 2)
+	add_child(lbl)
+	return lbl
 
 
 func _fileira() -> HBoxContainer:
