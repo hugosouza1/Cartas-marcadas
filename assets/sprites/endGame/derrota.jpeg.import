@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b4i0tbxwxvfhy"
-path="res://.godot/imported/win.png-ac8e2b10f0e214b999427bf6cc8d2c12.ctex"
+uid="uid://d2t78d3f14rb7"
+path="res://.godot/imported/derrota.jpeg-9291d0ae43fb2d415b4f3dcac02ec900.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/endGame/win.png"
-dest_files=["res://.godot/imported/win.png-ac8e2b10f0e214b999427bf6cc8d2c12.ctex"]
+source_file="res://assets/sprites/endGame/derrota.jpeg"
+dest_files=["res://.godot/imported/derrota.jpeg-9291d0ae43fb2d415b4f3dcac02ec900.ctex"]
 
 [params]
 

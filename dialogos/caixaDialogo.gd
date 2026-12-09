@@ -59,6 +59,7 @@ func esconder_dialogo():
 	character_portrait.texture = null
 	trocar_fonte(FONTE_PADRAO)
 	
+	botao_pular.hide()
 	textbox_container.hide()
 	mudar_estado(Estado.IDLE)
 
@@ -78,6 +79,7 @@ func mostrar_dialogo():
 	texto.visible_ratio = 0.0
 	
 	textbox_container.show()
+	botao_pular.show()
 	
 	current_tween  = create_tween()
 	current_tween .set_trans(Tween.TRANS_LINEAR)
