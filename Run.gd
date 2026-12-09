@@ -14,7 +14,7 @@ enum OrigemMapa {
 
 var origem_mapa: OrigemMapa = OrigemMapa.NOVO_ATO
 
-var ato_atual: Ato = Ato.ATO_3
+var ato_atual: Ato = Ato.ATO_1
 
 const CENA_INICIO := "res://inicio/inicio.tscn"
 const CENA_MAPA   := "res://mapa/mapa.tscn"
