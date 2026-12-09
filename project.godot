@@ -20,6 +20,7 @@ config/icon="res://icon.svg"
 Run="*uid://dktiw2hcq8wk5"
 JokersDB="*uid://b6lxaywcfsle2"
 EnemiesDB="*uid://cjjhabr8u2jr1"
+UiViewportHelper="*uid://bpbfk1k6gp67b"
 
 [display]
 
