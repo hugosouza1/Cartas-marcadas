@@ -15,4 +15,5 @@ vida_max = 75
 ataque = 7
 arte = ExtResource("1_c07ua")
 tipo_sala = 2
+ato = 1
 comportamento = SubResource("Resource_c07ua")

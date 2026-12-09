@@ -14,7 +14,7 @@ enum OrigemMapa {
 
 var origem_mapa: OrigemMapa = OrigemMapa.NOVO_ATO
 
-var ato_atual: Ato = Ato.ATO_1
+var ato_atual: Ato = Ato.ATO_3
 
 const CENA_INICIO := "res://inicio/inicio.tscn"
 const CENA_MAPA   := "res://mapa/mapa.tscn"
@@ -168,7 +168,6 @@ func obter_inimigos(tipo: NoMapa.Tipo) -> Array[EnemyData]:
 
 	return disponiveis
 
-
 func sortear_inimigos(tipo: NoMapa.Tipo) -> Array[EnemyData]:
 	var disponiveis := obter_inimigos(tipo)
 	var selecionados: Array[EnemyData] = []
@@ -185,8 +184,6 @@ func sortear_inimigos(tipo: NoMapa.Tipo) -> Array[EnemyData]:
 		selecionados.append(disponiveis[i % disponiveis.size()])
 
 	return selecionados
-
-
 
 # --- Ganchos dos Jokers ---
 

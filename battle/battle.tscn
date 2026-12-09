@@ -115,6 +115,7 @@ offset_right = 217.0
 offset_bottom = 767.0
 size_flags_vertical = 6
 size_flags_stretch_ratio = 0.25
+mouse_filter = 2
 alignment = 1
 
 [node name="btnLista" type="Button" parent="BarraLateral/BotoesEstruturas" unique_id=1508540115]

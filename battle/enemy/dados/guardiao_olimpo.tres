@@ -14,5 +14,6 @@ nome = "Guardião do Olimpo"
 vida_max = 300
 ataque = 15
 arte = ExtResource("1_18t72")
-tipo_sala = 5
+tipo_sala = 3
+ato = 2
 comportamento = SubResource("Resource_18t72")
