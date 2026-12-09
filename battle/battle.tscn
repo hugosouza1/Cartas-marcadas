@@ -11,6 +11,7 @@
 [ext_resource type="Script" uid="uid://cv1c7nki8yeke" path="res://battle/enemyContainer/enemy_container.gd" id="8_enemy"]
 [ext_resource type="Texture2D" uid="uid://d2t78d3f14rb7" path="res://assets/sprites/endGame/derrota.jpeg" id="8_qybyd"]
 [ext_resource type="Script" uid="uid://rcojqq80w7t8" path="res://battle/spell/spellView.gd" id="10_vlrs1"]
+[ext_resource type="FontFile" uid="uid://djiy8yb0gpxdk" path="res://assets/fonts/CinzelDecorative-Black.ttf" id="12_qybyd"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jpt4w"]
 bg_color = Color(1, 0, 0, 1)
@@ -29,7 +30,17 @@ border_width_bottom = 3
 border_color = Color(1, 0, 0, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rxlun"]
-bg_color = Color(0.87193346, 0.396, 0.88, 1)
+bg_color = Color(1, 0.8509804, 0, 1)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+expand_margin_left = 20.0
+expand_margin_top = 5.0
+expand_margin_right = 20.0
+expand_margin_bottom = 5.0
+shadow_color = Color(0, 0, 0, 0.13333334)
+shadow_size = 20
 
 [node name="Battle" type="Control" unique_id=443625533]
 layout_mode = 3
@@ -249,7 +260,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-expand_mode = 1
+expand_mode = 3
 stretch_mode = 5
 
 [node name="BtnReiniciar" type="Button" parent="TelaFim" unique_id=356293599]
@@ -265,5 +276,9 @@ offset_right = 71.5
 offset_bottom = -69.0
 grow_horizontal = 2
 grow_vertical = 0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_fonts/font = ExtResource("12_qybyd")
 theme_override_styles/normal = SubResource("StyleBoxFlat_rxlun")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_rxlun")
+theme_override_styles/hover = SubResource("StyleBoxFlat_rxlun")
 text = "Jogar Novamente"
