@@ -10,9 +10,7 @@ script = ExtResource("2_i5cel")
 [resource]
 script = ExtResource("3_rvhke")
 id = &"arqueira"
-nome = "Arqueira Fanática"
-vida_max = 50
+nome = "Arqueira Grega"
 ataque = 6
 arte = ExtResource("1_386xh")
-pontos = 2
 comportamento = SubResource("Resource_awc11")

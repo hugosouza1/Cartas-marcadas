@@ -35,9 +35,9 @@ var melhor_loop := 0   # recorde da sessão
 
 const ESCALA_POR_LOOP := 1.15
 
-const VIDA_BASE := 50
+const VIDA_BASE := 500
 
-var multiplicador_dano: float = 1.0
+var multiplicador_dano: float = 1.2
 var multiplicador_vida: float = 1.0
 var vida_atual: int = -1
 

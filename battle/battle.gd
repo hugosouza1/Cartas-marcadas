@@ -34,7 +34,7 @@ var _resolvendo := false   # impede nova jogada enquanto espera o clique no alvo
 var _jogador: Entity
 
 const TAM_MAO := 8
-const MODULO_BASE := 12
+const MODULO_BASE := 13
 
 var _baralho: Array[CardData] = []
 var _selecionadas: Array[CardData] = []
@@ -527,10 +527,18 @@ func _atualizar_spell() -> void:
 	_atualizar_spell_view()
 
 
+func _valor_dano_carta(carta: CardData) -> int:
+	if carta == null:
+		return 0
+	if carta.valor == 1:
+		return 15
+	return carta.valor
+
+
 func _somar_valores(cartas: Array[CardData]) -> int:
 	var total := 0
 	for carta in cartas:
-		total += carta.valor
+		total += _valor_dano_carta(carta)
 	return total
 
 func _criar_spell_view() -> void:
@@ -667,7 +675,7 @@ func _resolver_jogada(
 
 	var valores: Array[int] = []
 	for carta in cartas_validas:
-		valores.append(carta.valor)
+		valores.append(_valor_dano_carta(carta))
 
 	var ctx := {
 		"batalha": self,
@@ -923,68 +931,171 @@ func _turno_inimigos() -> void:
 
 	# A armadura do jogador dura só até o fim do turno dos inimigos.
 	_jogador.zerar_armadura()
-	
+
+func _criar_estilo_botao(
+	bg: Color,
+	borda: Color,
+	largura_borda: int = 2,
+	raio: int = 6,
+	pad_x: int = 12,
+	pad_y: int = 6
+) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg
+	sb.border_color = borda
+	sb.set_border_width_all(largura_borda)
+	sb.set_corner_radius_all(raio)
+	sb.content_margin_left = pad_x
+	sb.content_margin_right = pad_x
+	sb.content_margin_top = pad_y
+	sb.content_margin_bottom = pad_y
+	return sb
+
+func _aplicar_estilo_grupo_botoes(
+	botoes: Array[Button],
+	normal: StyleBoxFlat,
+	hover: StyleBoxFlat,
+	pressed: StyleBoxFlat,
+	cor_texto: Color = Color(0.95, 0.97, 1.0)
+) -> void:
+	for btn in botoes:
+		if not is_instance_valid(btn):
+			continue
+		btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		btn.add_theme_stylebox_override("normal", normal)
+		btn.add_theme_stylebox_override("hover", hover)
+		btn.add_theme_stylebox_override("pressed", pressed)
+		btn.add_theme_color_override("font_color", cor_texto)
+		btn.add_theme_color_override("font_hover_color", Color.WHITE)
+		btn.add_theme_color_override("font_disabled_color", Color(0.55, 0.58, 0.65))
+
 func _aplicar_estilo_ui() -> void:
-	var estilo_btn_normal := StyleBoxFlat.new()
-	estilo_btn_normal.bg_color = Color(0.12, 0.16, 0.24, 0.88)
-	estilo_btn_normal.border_color = Color(0.45, 0.62, 0.85, 0.7)
-	estilo_btn_normal.set_border_width_all(2)
-	estilo_btn_normal.set_corner_radius_all(6)
-	estilo_btn_normal.content_margin_left = 10
-	estilo_btn_normal.content_margin_right = 10
-	estilo_btn_normal.content_margin_top = 6
-	estilo_btn_normal.content_margin_bottom = 6
+	# 1. Botões de estrutura (Lista / Hash)
+	var est_normal := _criar_estilo_botao(
+		Color(0.12, 0.16, 0.24, 0.90),
+		Color(0.45, 0.62, 0.85, 0.70),
+		2, 6, 12, 6
+	)
+	var est_hover := _criar_estilo_botao(
+		Color(0.20, 0.28, 0.42, 0.96),
+		Color(0.75, 0.88, 1.0, 1.0),
+		2, 6, 12, 6
+	)
+	var est_pressed := _criar_estilo_botao(
+		Color(0.08, 0.11, 0.18, 1.0),
+		Color(0.45, 0.62, 0.85, 0.90),
+		2, 6, 12, 6
+	)
 
-	var estilo_btn_hover := estilo_btn_normal.duplicate()
-	estilo_btn_hover.bg_color = Color(0.20, 0.28, 0.42, 0.95)
-	estilo_btn_hover.border_color = Color(0.75, 0.88, 1.0, 1.0)
-
-	var estilo_btn_pressed := estilo_btn_normal.duplicate()
-	estilo_btn_pressed.bg_color = Color(0.08, 0.11, 0.18, 1.0)
-
-	var botoes: Array[Button] = [
+	var btns_estrutura: Array[Button] = [
 		$BarraLateral/BotoesEstruturas/btnLista,
 		$BarraLateral/BotoesEstruturas/btnHash,
+	]
+	_aplicar_estilo_grupo_botoes(btns_estrutura, est_normal, est_hover, est_pressed)
+
+	# 2. Botões de ordenação (Naipe / Valor) - mais discretos
+	var sort_normal := _criar_estilo_botao(
+		Color(0.10, 0.12, 0.18, 0.82),
+		Color(0.32, 0.40, 0.54, 0.65),
+		1, 5, 10, 4
+	)
+	var sort_hover := _criar_estilo_botao(
+		Color(0.16, 0.21, 0.31, 0.95),
+		Color(0.60, 0.74, 0.92, 0.90),
+		1, 5, 10, 4
+	)
+	var sort_pressed := _criar_estilo_botao(
+		Color(0.07, 0.09, 0.14, 1.0),
+		Color(0.32, 0.40, 0.54, 0.85),
+		1, 5, 10, 4
+	)
+
+	var btns_sort: Array[Button] = [
 		$GameContainer/BotoesSort/SortSuitButton,
 		$GameContainer/BotoesSort/SortValueButton,
 	]
+	_aplicar_estilo_grupo_botoes(btns_sort, sort_normal, sort_hover, sort_pressed, Color(0.85, 0.89, 0.96))
 
-	for btn in botoes:
-		if is_instance_valid(btn):
-			btn.add_theme_stylebox_override("normal", estilo_btn_normal)
-			btn.add_theme_stylebox_override("hover", estilo_btn_hover)
-			btn.add_theme_stylebox_override("pressed", estilo_btn_pressed)
-			btn.add_theme_color_override("font_color", Color(0.95, 0.97, 1.0))
-
-	# Destaque mais vibrante para o botão JOGAR
+	# 3. Botão JOGAR - destaque principal
 	if is_instance_valid(_jogar_btn):
-		var estilo_jogar := StyleBoxFlat.new()
-		estilo_jogar.bg_color = Color(0.85, 0.16, 0.22, 0.95)
-		estilo_jogar.border_color = Color(1.0, 0.85, 0.4, 0.9)
-		estilo_jogar.set_border_width_all(2)
-		estilo_jogar.set_corner_radius_all(8)
-
-		var estilo_jogar_hover := estilo_jogar.duplicate()
-		estilo_jogar_hover.bg_color = Color(0.98, 0.24, 0.30, 1.0)
-		estilo_jogar_hover.border_color = Color.WHITE
-
-		_jogar_btn.add_theme_stylebox_override("normal", estilo_jogar)
-		_jogar_btn.add_theme_stylebox_override("hover", estilo_jogar_hover)
+		var jogar_normal := _criar_estilo_botao(
+			Color(0.85, 0.16, 0.22, 0.96),
+			Color(1.0, 0.85, 0.40, 0.95),
+			2, 8, 16, 8
+		)
+		var jogar_hover := _criar_estilo_botao(
+			Color(0.98, 0.24, 0.30, 1.0),
+			Color.WHITE,
+			2, 8, 16, 8
+		)
+		var jogar_pressed := _criar_estilo_botao(
+			Color(0.62, 0.10, 0.15, 1.0),
+			Color(1.0, 0.85, 0.40, 0.80),
+			2, 8, 16, 8
+		)
+		var jogar_disabled := _criar_estilo_botao(
+			Color(0.25, 0.14, 0.16, 0.55),
+			Color(0.45, 0.35, 0.38, 0.50),
+			1, 8, 16, 8
+		)
+		_jogar_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		_jogar_btn.add_theme_stylebox_override("normal", jogar_normal)
+		_jogar_btn.add_theme_stylebox_override("hover", jogar_hover)
+		_jogar_btn.add_theme_stylebox_override("pressed", jogar_pressed)
+		_jogar_btn.add_theme_stylebox_override("disabled", jogar_disabled)
 		_jogar_btn.add_theme_color_override("font_color", Color.WHITE)
 		_jogar_btn.add_theme_color_override("font_hover_color", Color.WHITE)
+		_jogar_btn.add_theme_color_override("font_disabled_color", Color(0.65, 0.60, 0.62))
+
+	# 4. Botão DESCARTAR - ação secundária / neutra
+	if is_instance_valid(_descartar_btn):
+		var desc_normal := _criar_estilo_botao(
+			Color(0.16, 0.18, 0.24, 0.90),
+			Color(0.50, 0.55, 0.65, 0.70),
+			2, 8, 14, 7
+		)
+		var desc_hover := _criar_estilo_botao(
+			Color(0.24, 0.27, 0.35, 0.98),
+			Color(0.80, 0.85, 0.95, 0.95),
+			2, 8, 14, 7
+		)
+		var desc_pressed := _criar_estilo_botao(
+			Color(0.11, 0.13, 0.18, 1.0),
+			Color(0.50, 0.55, 0.65, 0.85),
+			2, 8, 14, 7
+		)
+		var desc_disabled := _criar_estilo_botao(
+			Color(0.12, 0.13, 0.16, 0.50),
+			Color(0.30, 0.32, 0.38, 0.45),
+			1, 8, 14, 7
+		)
+		_descartar_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		_descartar_btn.add_theme_stylebox_override("normal", desc_normal)
+		_descartar_btn.add_theme_stylebox_override("hover", desc_hover)
+		_descartar_btn.add_theme_stylebox_override("pressed", desc_pressed)
+		_descartar_btn.add_theme_stylebox_override("disabled", desc_disabled)
+		_descartar_btn.add_theme_color_override("font_color", Color(0.90, 0.92, 0.96))
+		_descartar_btn.add_theme_color_override("font_hover_color", Color.WHITE)
+		_descartar_btn.add_theme_color_override("font_disabled_color", Color(0.55, 0.58, 0.64))
+
+	_atualizar_destaque_estrutura()
 
 func _atualizar_destaque_estrutura() -> void:
 	var btn_lista: Button = $BarraLateral/BotoesEstruturas/btnLista
 	var btn_hash: Button = $BarraLateral/BotoesEstruturas/btnHash
 
-	var estilo_ativo := StyleBoxFlat.new()
-	estilo_ativo.bg_color = Color(0.18, 0.45, 0.78, 0.95)
-	estilo_ativo.border_color = Color(0.4, 0.9, 1.0, 1.0)
-	estilo_ativo.set_border_width_all(2)
-	estilo_ativo.set_corner_radius_all(6)
+	var inativo := _criar_estilo_botao(
+		Color(0.12, 0.16, 0.24, 0.90),
+		Color(0.45, 0.62, 0.85, 0.70),
+		2, 6, 12, 6
+	)
+	var ativo := _criar_estilo_botao(
+		Color(0.18, 0.45, 0.78, 0.98),
+		Color(0.45, 0.92, 1.0, 1.0),
+		2, 6, 12, 6
+	)
 
-	_aplicar_estilo_ui()
-	if _estrutura_atual == &"lista":
-		btn_lista.add_theme_stylebox_override("normal", estilo_ativo)
-	elif _estrutura_atual == &"hash":
-		btn_hash.add_theme_stylebox_override("normal", estilo_ativo)
+	if is_instance_valid(btn_lista):
+		btn_lista.add_theme_stylebox_override("normal", ativo if _estrutura_atual == &"lista" else inativo)
+	if is_instance_valid(btn_hash):
+		btn_hash.add_theme_stylebox_override("normal", ativo if _estrutura_atual == &"hash" else inativo)

@@ -14,6 +14,5 @@ nome = "Minotauro"
 vida_max = 100
 ataque = 8
 arte = ExtResource("1_ialyb")
-ato = 1
-pontos = 3
+tipo_sala = 2
 comportamento = SubResource("Resource_lf5te")

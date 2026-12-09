@@ -527,6 +527,43 @@ func _rotulo(t: NoMapa.Tipo) -> String:
 	}[t]
 
 
+func _estilizar_modal_reliquia(dialogo: AcceptDialog) -> void:
+	var estilo_modal := StyleBoxFlat.new()
+	estilo_modal.bg_color = Color(0.08, 0.10, 0.16, 0.97)
+	estilo_modal.border_color = Color(0.85, 0.70, 0.30, 0.90)
+	estilo_modal.set_border_width_all(2)
+	estilo_modal.set_corner_radius_all(10)
+	estilo_modal.content_margin_left = 18
+	estilo_modal.content_margin_right = 18
+	estilo_modal.content_margin_top = 14
+	estilo_modal.content_margin_bottom = 14
+
+	var estilo_btn := StyleBoxFlat.new()
+	estilo_btn.bg_color = Color(0.18, 0.24, 0.36, 0.95)
+	estilo_btn.border_color = Color(0.85, 0.70, 0.30, 0.85)
+	estilo_btn.set_border_width_all(2)
+	estilo_btn.set_corner_radius_all(6)
+	estilo_btn.content_margin_left = 16
+	estilo_btn.content_margin_right = 16
+	estilo_btn.content_margin_top = 6
+	estilo_btn.content_margin_bottom = 6
+
+	var estilo_btn_hover := estilo_btn.duplicate()
+	estilo_btn_hover.bg_color = Color(0.28, 0.36, 0.52, 1.0)
+	estilo_btn_hover.border_color = Color(1.0, 0.85, 0.45, 1.0)
+
+	dialogo.add_theme_stylebox_override("panel", estilo_modal)
+	dialogo.add_theme_color_override("font_color", Color(0.95, 0.92, 0.84))
+	dialogo.add_theme_color_override("title_color", Color(1.0, 0.85, 0.42))
+
+	var btn_ok := dialogo.get_ok_button()
+	if is_instance_valid(btn_ok):
+		btn_ok.add_theme_stylebox_override("normal", estilo_btn)
+		btn_ok.add_theme_stylebox_override("hover", estilo_btn_hover)
+		btn_ok.add_theme_stylebox_override("pressed", estilo_btn)
+		btn_ok.add_theme_color_override("font_color", Color(1.0, 0.92, 0.65))
+
+
 func _resolver_reliquia(no: NoMapa) -> void:
 	if no.visitado:
 		return
@@ -587,6 +624,7 @@ func _resolver_reliquia(no: NoMapa) -> void:
 
 	dialogo.title = "Relíquia de Hades"
 	dialogo.dialog_text = mensagem
+	_estilizar_modal_reliquia(dialogo)
 
 	dialogo.confirmed.connect(
 		func():

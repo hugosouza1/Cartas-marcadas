@@ -365,7 +365,7 @@ const INIMIGOS := [
 		"id": "berserker",
 		"nome": "Guerreiro Berserker",
 		"vida": 120,
-		"ataque": 10,
+		"ataque": 7,
 		"sala": NoMapa.Tipo.DIFICIL,
 		"sprite": "berserker.png",
 		"comp": "berserker"
