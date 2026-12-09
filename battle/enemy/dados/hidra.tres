@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://co1pfveuynnmi"]
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://hga3c11fgi2r"]
 
 [ext_resource type="Texture2D" uid="uid://du2sufu5fxhca" path="res://assets/sprites/enemy/hidra.png" id="1_507al"]
 [ext_resource type="Script" uid="uid://dsgb1iuyw1tcm" path="res://battle/enemy/comportamentos/comp_hidra.gd" id="2_jr1m7"]

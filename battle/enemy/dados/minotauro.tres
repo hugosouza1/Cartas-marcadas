@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://xld1v2iucgr5"]
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://bs8tj480rucds"]
 
 [ext_resource type="Texture2D" uid="uid://ds5cj1kve13jj" path="res://assets/sprites/enemy/minotauro.png" id="1_ialyb"]
 [ext_resource type="Script" uid="uid://dxru3wno6yfmk" path="res://battle/enemy/comportamentos/comp_pesado.gd" id="2_q1frr"]

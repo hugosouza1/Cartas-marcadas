@@ -210,15 +210,15 @@ func ao_agir(inimigo: Control, jogador: Control, ctx: Dictionary) -> bool:
 const INIMIGOS := [
 	# MAPA 1 - INIMIGOS FÁCEIS
 
-	{
-		"id": "topera",
-		"nome": "Toupeira Mecânica",
-		"vida": 25,
-		"ataque": 2,
-		"sala": NoMapa.Tipo.FACIL,
-		"sprite": "topera.png",
-		"comp": ""
-	},
+	#{
+		#"id": "topera",
+		#"nome": "Toupeira Mecânica",
+		#"vida": 25,
+		#"ataque": 2,
+		#"sala": NoMapa.Tipo.FACIL,
+		#"sprite": "topera.png",
+		#"comp": ""
+	#},
 	{
 		"id": "hoplita",
 		"nome": "Hoplita",
@@ -229,12 +229,12 @@ const INIMIGOS := [
 		"comp": "escudo"
 	},
 	{
-		"id": "arqueiro",
-		"nome": "Arqueiro Grego",
+		"id": "arqueira",
+		"nome": "Arqueira Grega",
 		"vida": 30,
 		"ataque": 6,
 		"sala": NoMapa.Tipo.FACIL,
-		"sprite": "red.png",
+		"sprite": "arqueira.png",
 		"comp": ""
 	},
 
@@ -285,7 +285,7 @@ const INIMIGOS := [
 		"vida": 120,
 		"ataque": 10,
 		"sala": NoMapa.Tipo.DIFICIL,
-		"sprite": "red.png",
+		"sprite": "berserker.png",
 		"comp": "berserker"
 	},
 
@@ -306,7 +306,7 @@ const INIMIGOS := [
 		"vida": 300,
 		"ataque": 15,
 		"sala": NoMapa.Tipo.BOSS,
-		"sprite": "red.png",
+		"sprite": "guardiao_olimpo.png",
 		"comp": "rapido"
 	}
 ]

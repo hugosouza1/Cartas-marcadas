@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://l3uyodut4ls7"]
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://bohchc24awe5l"]
 
 [ext_resource type="Texture2D" uid="uid://dxu6h5tevtba5" path="res://assets/sprites/enemy/sacerdote.png" id="1_pnwla"]
 [ext_resource type="Script" uid="uid://b0npgw4upbr7n" path="res://battle/enemy/comportamentos/comp_curandeiro.gd" id="2_1a723"]

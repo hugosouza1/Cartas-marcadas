@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://djmoq0lkpq2sd"]
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://c3h630bvmsy4i"]
 
 [ext_resource type="Texture2D" uid="uid://b7smrrp1y0s5s" path="res://assets/sprites/enemy/hoplita.png" id="1_rjwbr"]
 [ext_resource type="Script" uid="uid://duc0srsblxpr" path="res://battle/enemy/comportamentos/comp_escudo.gd" id="2_nfp5e"]

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://crl3h08wt6018"]
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://c6jefnystcjdm"]
 
 [ext_resource type="Texture2D" uid="uid://dj6skb7aot3iq" path="res://assets/sprites/enemy/ciclope.png" id="1_3wec0"]
 [ext_resource type="Script" uid="uid://dxru3wno6yfmk" path="res://battle/enemy/comportamentos/comp_pesado.gd" id="2_hqegt"]

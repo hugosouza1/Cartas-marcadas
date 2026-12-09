@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://0gl8cqd6y5ss"]
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://c3bkuefjyx6ng"]
 
-[ext_resource type="Texture2D" uid="uid://bx5444b6g6ftf" path="res://assets/sprites/enemy/red.png" id="1_18t72"]
+[ext_resource type="Texture2D" uid="uid://b1kqbdt3kj8fu" path="res://assets/sprites/enemy/guardiao_olimpo.png" id="1_18t72"]
 [ext_resource type="Script" uid="uid://cae31bsyi7hr5" path="res://battle/enemy/comportamentos/comp_rapido.gd" id="2_d63nr"]
 [ext_resource type="Script" uid="uid://bum7arsxu7e2m" path="res://battle/enemy/enemy_data.gd" id="3_7ngy0"]
 
