@@ -19,6 +19,8 @@ extends Control
 @onready var _descartar_btn: Button = $BarraLateral/BotoesAcoes/Descartar
 @onready var Vida
 
+var _ultimo_controle_hover: Control = null
+
 const PASTA_INIMIGOS := "res://battle/enemy/dados/"
 const JokerUIHelper = preload("res://jokers/joker_ui.gd")
 
@@ -114,6 +116,17 @@ func _ready() -> void:
 	_aplicar_estilo_ui()
 	_mudar_estrutura(&"lista")
 
+func _process(_delta: float) -> void:
+	var controle := get_viewport().gui_get_hovered_control()
+
+	if controle != _ultimo_controle_hover:
+		_ultimo_controle_hover = controle
+
+		if controle != null:
+			print("Mouse sobre: ", controle.get_path())
+			print("Retângulo: ", controle.get_global_rect())
+		else:
+			print("Mouse fora dos controles.")
 
 func _carregar_inimigos(tipo_sala: NoMapa.Tipo) -> Array[EnemyData]:
 	var candidatos: Array[EnemyData] = []

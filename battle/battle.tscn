@@ -159,6 +159,7 @@ offset_left = 226.0
 offset_right = 1599.0
 offset_bottom = 899.0
 offset_transform_enabled = true
+mouse_filter = 2
 
 [node name="SpellView" type="PanelContainer" parent="GameContainer" unique_id=1228426858]
 layout_mode = 0
