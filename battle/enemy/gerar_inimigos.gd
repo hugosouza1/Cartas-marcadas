@@ -388,7 +388,7 @@ const INIMIGOS := [
 		"vida": 340,
 		"ataque": 10,
 		"sala": NoMapa.Tipo.BOSS,
-		"sprite": "red.png",
+		"sprite": "demeter.png",
 		"comp": "demeter"
 	},
 	{

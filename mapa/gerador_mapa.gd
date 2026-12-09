@@ -4,7 +4,7 @@ class_name GeradorMapa
 const ANEIS := 6
 const ESPACO := 220.0
 
-const TESTAR_BOSS := false
+const TESTAR_BOSS := true
 
 static func gerar(seed: int) -> Array[NoMapa]:
 	var rng := RandomNumberGenerator.new()

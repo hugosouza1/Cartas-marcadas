@@ -4,7 +4,7 @@
 [ext_resource type="Script" uid="uid://b0npgw4upbr7n" path="res://battle/enemy/comportamentos/comp_curandeiro.gd" id="2_1a723"]
 [ext_resource type="Script" uid="uid://bum7arsxu7e2m" path="res://battle/enemy/enemy_data.gd" id="3_lme3c"]
 
-[sub_resource type="Resource" id="Resource_wowo7"]
+[sub_resource type="Resource" id="Resource_pnwla"]
 script = ExtResource("2_1a723")
 
 [resource]
@@ -15,4 +15,4 @@ vida_max = 65
 ataque = 5
 arte = ExtResource("1_pnwla")
 tipo_sala = 2
-comportamento = SubResource("Resource_wowo7")
+comportamento = SubResource("Resource_pnwla")

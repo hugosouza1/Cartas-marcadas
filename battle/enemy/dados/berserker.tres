@@ -4,7 +4,7 @@
 [ext_resource type="Script" uid="uid://c1ojgfm76c5bt" path="res://battle/enemy/comportamentos/comp_berserker.gd" id="2_i3ory"]
 [ext_resource type="Script" uid="uid://bum7arsxu7e2m" path="res://battle/enemy/enemy_data.gd" id="3_mob8l"]
 
-[sub_resource type="Resource" id="Resource_1qmef"]
+[sub_resource type="Resource" id="Resource_m00ae"]
 script = ExtResource("2_i3ory")
 
 [resource]
@@ -15,4 +15,4 @@ vida_max = 120
 ataque = 7
 arte = ExtResource("1_m00ae")
 tipo_sala = 3
-comportamento = SubResource("Resource_1qmef")
+comportamento = SubResource("Resource_m00ae")

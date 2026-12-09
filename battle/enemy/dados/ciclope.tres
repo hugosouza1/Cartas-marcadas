@@ -4,7 +4,7 @@
 [ext_resource type="Script" uid="uid://dxru3wno6yfmk" path="res://battle/enemy/comportamentos/comp_pesado.gd" id="2_hqegt"]
 [ext_resource type="Script" uid="uid://bum7arsxu7e2m" path="res://battle/enemy/enemy_data.gd" id="3_nk6vo"]
 
-[sub_resource type="Resource" id="Resource_kby2r"]
+[sub_resource type="Resource" id="Resource_3wec0"]
 script = ExtResource("2_hqegt")
 
 [resource]
@@ -15,4 +15,4 @@ vida_max = 150
 ataque = 12
 arte = ExtResource("1_3wec0")
 tipo_sala = 3
-comportamento = SubResource("Resource_kby2r")
+comportamento = SubResource("Resource_3wec0")

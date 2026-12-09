@@ -4,7 +4,7 @@
 [ext_resource type="Script" uid="uid://dsgb1iuyw1tcm" path="res://battle/enemy/comportamentos/comp_hidra.gd" id="2_jr1m7"]
 [ext_resource type="Script" uid="uid://bum7arsxu7e2m" path="res://battle/enemy/enemy_data.gd" id="3_p1lba"]
 
-[sub_resource type="Resource" id="Resource_vk1vi"]
+[sub_resource type="Resource" id="Resource_507al"]
 script = ExtResource("2_jr1m7")
 
 [resource]
@@ -15,4 +15,4 @@ vida_max = 260
 ataque = 6
 arte = ExtResource("1_507al")
 tipo_sala = 5
-comportamento = SubResource("Resource_vk1vi")
+comportamento = SubResource("Resource_507al")

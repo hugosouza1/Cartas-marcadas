@@ -4,7 +4,7 @@
 [ext_resource type="Script" uid="uid://duc0srsblxpr" path="res://battle/enemy/comportamentos/comp_escudo.gd" id="2_nfp5e"]
 [ext_resource type="Script" uid="uid://bum7arsxu7e2m" path="res://battle/enemy/enemy_data.gd" id="3_5mvmi"]
 
-[sub_resource type="Resource" id="Resource_cqitw"]
+[sub_resource type="Resource" id="Resource_rjwbr"]
 script = ExtResource("2_nfp5e")
 
 [resource]
@@ -14,4 +14,4 @@ nome = "Hoplita"
 vida_max = 40
 ataque = 4
 arte = ExtResource("1_rjwbr")
-comportamento = SubResource("Resource_cqitw")
+comportamento = SubResource("Resource_rjwbr")
