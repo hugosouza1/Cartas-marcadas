@@ -381,22 +381,26 @@ func _tem_joker(id) -> bool:
 
 
 func nova_run() -> void:
-	ato_atual = Ato.ATO_1
-	origem_mapa = OrigemMapa.NOVO_ATO
-	dialogo_pos_boss_pendente = false
+	# Progresso da run
+	mapa.clear()
+	no_atual = 0
+	dinheiro = 200
+	params_batalha = {}
+	tipo_batalha = NoMapa.Tipo.FACIL
+	loop = 0
 
-	mapa = GeradorMapa.gerar(randi())
-	#no_atual = 0
-	#dinheiro = 0
-	#slots.clear()
-	get_tree().change_scene_to_file(CENA_MAPA)
 	multiplicador_dano = 1.0
 	multiplicador_vida = 1.0
-	vida_atual = vida_maxima_jogador()	
-	#slots.clear()
-	#cartas_extras.clear()
+	vida_atual = vida_maxima_jogador()
+
 	compras_vida = 0
 	compras_forca = 0
+	slots.clear()
+	cartas_extras.clear()
+
+	mapa = GeradorMapa.gerar(randi())
+
+	get_tree().change_scene_to_file(CENA_MAPA)
 
 
 func entrar_no(no: NoMapa) -> void:

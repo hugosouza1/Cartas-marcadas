@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://48i3ooaltmhl"]
 
-[ext_resource type="Texture2D" uid="uid://bx5444b6g6ftf" path="res://assets/sprites/enemy/red.png" id="1_l21yw"]
+[ext_resource type="Texture2D" uid="uid://cirf0ktlbnnjq" path="res://assets/sprites/enemy/Demeter v2.png" id="1_l21yw"]
 [ext_resource type="Script" uid="uid://f47cguljva5t" path="res://battle/enemy/comportamentos/comp_demeter.gd" id="2_uu0oe"]
 [ext_resource type="Script" uid="uid://bum7arsxu7e2m" path="res://battle/enemy/enemy_data.gd" id="3_mhlqh"]
 

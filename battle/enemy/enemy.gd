@@ -102,6 +102,7 @@ func configurar(nome: String, vida: int, textura: Texture2D = null) -> void:
 		_imagem.texture = textura
 
 	_atualizar_barra()
+	_atualizar_status()
 
 
 func sincronizar_vida_run() -> void:
@@ -280,6 +281,24 @@ func _atualizar_status() -> void:
 			"Queimadura: %d (%d turnos)" %
 			[status.queima_dano, status.queima_turnos]
 		)
+		
+	var resistencias := {
+	"Fogo": resistencia_fogo,
+	"Gelo": resistencia_gelo,
+	"Vento": resistencia_vento,
+	"Raio": resistencia_raio
+	}
+
+	for elemento in resistencias:
+		var modificador: float = resistencias[elemento] - 1.0
+
+		if not is_zero_approx(modificador):
+			var sinal := "+" if modificador > 0 else ""
+
+			efeitos.append(
+				"Mod resistência %s: %s%.2f" %
+				[elemento, sinal, modificador]
+			)
 
 	_lbl_status.text = "\n".join(efeitos)
 

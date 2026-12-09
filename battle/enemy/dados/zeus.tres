@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://1qebfcbqbnca"]
+
+[ext_resource type="Texture2D" uid="uid://ci0gcsgpj3n0k" path="res://assets/sprites/enemy/Zeus v2.png" id="1_l42dc"]
+[ext_resource type="Script" uid="uid://cs8dymdx3xl2x" path="res://battle/enemy/comportamentos/comp_zeus.gd" id="1_n6o1d"]
+[ext_resource type="Script" uid="uid://bum7arsxu7e2m" path="res://battle/enemy/enemy_data.gd" id="2_l42dc"]
+
+[sub_resource type="Resource" id="Resource_ewyq2"]
+script = ExtResource("1_n6o1d")
+metadata/_custom_type_script = "uid://cs8dymdx3xl2x"
+
+[resource]
+script = ExtResource("2_l42dc")
+id = &"zeus"
+nome = "Zeus, Deus dos Deuses"
+vida_max = 800
+ataque = 15
+arte = ExtResource("1_l42dc")
+tipo_sala = 5
+comportamento = SubResource("Resource_ewyq2")
+metadata/_custom_type_script = "uid://bum7arsxu7e2m"

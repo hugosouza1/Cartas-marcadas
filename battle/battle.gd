@@ -114,6 +114,7 @@ func _ready() -> void:
 	_aplicar_estilo_ui()
 	_mudar_estrutura(&"lista")
 
+
 func _carregar_inimigos(tipo_sala: NoMapa.Tipo) -> Array[EnemyData]:
 	var candidatos: Array[EnemyData] = []
 
@@ -129,22 +130,12 @@ func _carregar_inimigos(tipo_sala: NoMapa.Tipo) -> Array[EnemyData]:
 
 	while arquivo != "":
 		if not dir.current_is_dir() and arquivo.ends_with(".tres"):
-			var caminho: String = PASTA_INIMIGOS + arquivo
+			var caminho := PASTA_INIMIGOS + arquivo
 			var dados := load(caminho) as EnemyData
 
-			if dados != null and dados.tipo_sala == tipo_sala:
-				candidatos.append(dados)
-				
 			if dados != null:
-				print(
-					"Inimigo: ", dados.nome,
-					" | Tipo: ", dados.tipo_sala,
-					" | Comportamento: ", dados.comportamento
-				)
-
 				if dados.tipo_sala == tipo_sala:
 					candidatos.append(dados)
-			
 
 		arquivo = dir.get_next()
 
@@ -158,7 +149,15 @@ func _instanciar_inimigos(p: Dictionary) -> void:
 	if tipo_sala == NoMapa.Tipo.INICIO:
 		tipo_sala = NoMapa.Tipo.FACIL
 
-	var candidatos := _carregar_inimigos(tipo_sala)
+	var candidatos: Array[EnemyData] = []
+
+	if tipo_sala == NoMapa.Tipo.BOSS:
+		var chefe := _carregar_chefe_do_ato()
+
+		if chefe != null:
+			candidatos.append(chefe)
+	else:
+		candidatos = _carregar_inimigos(tipo_sala)
 
 	if candidatos.is_empty():
 		push_error("Nenhum inimigo cadastrado para a sala: %s" % tipo_sala)
@@ -166,7 +165,7 @@ func _instanciar_inimigos(p: Dictionary) -> void:
 
 	candidatos.shuffle()
 
-	var quantidade: int = p.get("inimigos", 1)
+	var quantidade: int = 1 if tipo_sala == NoMapa.Tipo.BOSS else p.get("inimigos", 1)
 
 	for i in range(quantidade):
 		var e := cena_inimigo.instantiate() as Entity
@@ -190,6 +189,35 @@ func _instanciar_inimigos(p: Dictionary) -> void:
 			"Inimigo criado: %s | Vida: %d | Ataque: %d" %
 			[escolhido.nome, escolhido.vida_max, escolhido.ataque]
 		)
+		
+		print("Ato atual: ", Run.ato_atual)
+		print("Tipo de batalha: ", Run.tipo_batalha)
+
+func _carregar_chefe_do_ato() -> EnemyData:
+	var caminho: String
+
+	match Run.ato_atual:
+		Run.Ato.ATO_1:
+			caminho = PASTA_INIMIGOS + "hidra.tres"
+
+		Run.Ato.ATO_2:
+			caminho = PASTA_INIMIGOS + "demeter.tres"
+
+		Run.Ato.ATO_3:
+			caminho = PASTA_INIMIGOS + "zeus.tres"
+
+		_:
+			push_error("Ato desconhecido ao selecionar chefe.")
+			return null
+
+	var chefe := load(caminho) as EnemyData
+
+	if chefe == null:
+		push_error("Não foi possível carregar: " + caminho)
+		return null
+
+	return chefe
+		
 func _aplicar_recorte_tronco(entidade: Control, altura_fator: float = 0.55) -> void:
 	var fator := clampf(altura_fator, 0.1, 1.0)
 	var rect := entidade.find_child("Imagem", true, false) as TextureRect
