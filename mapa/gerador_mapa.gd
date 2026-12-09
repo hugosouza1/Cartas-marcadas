@@ -4,7 +4,7 @@ class_name GeradorMapa
 const ANEIS := 6
 const ESPACO := 220.0
 
-const TESTAR_BOSS := true
+const TESTAR_BOSS := false
 
 static func gerar(seed: int) -> Array[NoMapa]:
 	var rng := RandomNumberGenerator.new()
@@ -12,9 +12,6 @@ static func gerar(seed: int) -> Array[NoMapa]:
 
 	var nos: Array[NoMapa] = []
 
-	#var inicio := _novo_no(nos, NoMapa.Tipo.INICIO, Vector2.ZERO)
-	#var anel_anterior: Array[NoMapa] = [inicio]
-	
 	var inicio := _novo_no(nos, NoMapa.Tipo.INICIO, Vector2.ZERO)
 	var anel_anterior: Array[NoMapa] = [inicio]
 
@@ -41,8 +38,8 @@ static func gerar(seed: int) -> Array[NoMapa]:
 
 		# Conecta os anéis preservando a ordem angular.
 		if eh_boss:
-			# Todas as conexões terminam no mesmo nó.
 			var candidatos: Array = anel_anterior.duplicate()
+
 			candidatos.sort_custom(func(a: NoMapa, b: NoMapa) -> bool:
 				return a.posicao.distance_to(anel[0].posicao) < b.posicao.distance_to(anel[0].posicao)
 			)
@@ -50,32 +47,35 @@ static func gerar(seed: int) -> Array[NoMapa]:
 			for j in mini(3, candidatos.size()):
 				_ligar(anel[0], candidatos[j] as NoMapa)
 		else:
-			# Cada nó recebe uma conexão ordenada com o anel anterior.
 			for i in range(qtd):
 				var indice_anterior := int(floor(float(i) * anel_anterior.size() / qtd))
 				_ligar(anel[i], anel_anterior[indice_anterior])
 
 		anel_anterior = anel
 
-	# Garante pelo menos uma loja no mapa.
-	var tem_loja := false
+	# Garante pelo menos 5 lojas.
+	var quantidade_lojas := 0
 
 	for no in nos:
 		if no.tipo == NoMapa.Tipo.LOJA:
-			tem_loja = true
-			break
+			quantidade_lojas += 1
 
-	if not tem_loja:
+	if quantidade_lojas < 5:
 		var candidatos_loja: Array[NoMapa] = []
 
 		for no in nos:
-			if no.tipo != NoMapa.Tipo.INICIO and no.tipo != NoMapa.Tipo.BOSS:
+			if no.tipo != NoMapa.Tipo.INICIO \
+			and no.tipo != NoMapa.Tipo.BOSS \
+			and no.tipo != NoMapa.Tipo.LOJA:
 				candidatos_loja.append(no)
 
-		if not candidatos_loja.is_empty():
-			var escolhido := candidatos_loja[rng.randi_range(0, candidatos_loja.size() - 1)]
+		candidatos_loja.shuffle()
+
+		while quantidade_lojas < 5 and not candidatos_loja.is_empty():
+			var escolhido: NoMapa = candidatos_loja.pop_back() as NoMapa
 			escolhido.tipo = NoMapa.Tipo.LOJA
-	
+			quantidade_lojas += 1
+
 	# Garante pelo menos uma relíquia.
 	var tem_reliquia := false
 
@@ -85,20 +85,19 @@ static func gerar(seed: int) -> Array[NoMapa]:
 			break
 
 	if not tem_reliquia:
-		var candidatos: Array[NoMapa] = []
+		var candidatos_reliquia: Array[NoMapa] = []
 
 		for no in nos:
 			if no.tipo != NoMapa.Tipo.INICIO \
 			and no.tipo != NoMapa.Tipo.BOSS \
 			and no.tipo != NoMapa.Tipo.LOJA:
-				candidatos.append(no)
+				candidatos_reliquia.append(no)
 
-		if not candidatos.is_empty():
-			var escolhido := candidatos[rng.randi_range(0, candidatos.size() - 1)]
+		if not candidatos_reliquia.is_empty():
+			var escolhido := candidatos_reliquia[rng.randi_range(0, candidatos_reliquia.size() - 1)]
 			escolhido.tipo = NoMapa.Tipo.RELIQUIA
 
 	return nos
-
 
 static func _novo_no(nos: Array[NoMapa], tipo: NoMapa.Tipo, pos: Vector2) -> NoMapa:
 	var n := NoMapa.new()
