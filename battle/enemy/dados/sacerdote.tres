@@ -8,11 +8,12 @@
 script = ExtResource("2_1a723")
 
 [resource]
+ato = 1
 script = ExtResource("3_lme3c")
 id = &"sacerdote"
 nome = "Sacerdote de Apolo"
 vida_max = 65
 ataque = 5
+pontos = 3
 arte = ExtResource("1_pnwla")
-tipo_sala = 2
 comportamento = SubResource("Resource_pnwla")

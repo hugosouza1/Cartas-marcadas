@@ -63,8 +63,9 @@ func atualizar() -> void:
 	for o in _ofertas:
 		_montar_oferta(o, preco)
 
-	var pode_reroll := Run.dinheiro >= Run.PRECO_REROLL
-	_btn_reroll.text = "🎲 Reroll (%d$)" % Run.PRECO_REROLL
+	var custo_reroll := Run.preco_reroll_atual()
+	var pode_reroll := Run.dinheiro >= custo_reroll
+	_btn_reroll.text = "🎲 Reroll (%d$)" % custo_reroll
 	_btn_reroll.disabled = not pode_reroll
 	_btn_reroll.mouse_default_cursor_shape = Control.CURSOR_ARROW if not pode_reroll else Control.CURSOR_POINTING_HAND
 	_btn_reroll.add_theme_color_override("font_color", Color.WHITE if pode_reroll else Color(0.5, 0.5, 0.55))
@@ -167,7 +168,9 @@ func _ao_clicar(carta: Control, _selecionada: bool, o: Dictionary) -> void:
 
 
 func _reroll() -> void:
-	if not Run.pagar(Run.PRECO_REROLL):
+	var custo := Run.preco_reroll_atual()
+	if not Run.pagar(custo):
 		return
+	Run.registrar_reroll()
 	_sortear()
 	mudou.emit()

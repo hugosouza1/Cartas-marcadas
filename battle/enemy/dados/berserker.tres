@@ -14,5 +14,5 @@ nome = "Guerreiro Berserker"
 vida_max = 120
 ataque = 7
 arte = ExtResource("1_m00ae")
-tipo_sala = 3
+pontos = 5
 comportamento = SubResource("Resource_m00ae")

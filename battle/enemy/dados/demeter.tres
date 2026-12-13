@@ -8,11 +8,12 @@
 script = ExtResource("2_uu0oe")
 
 [resource]
+ato = 1
 script = ExtResource("3_mhlqh")
 id = &"demeter"
 nome = "Deméter"
 vida_max = 340
 ataque = 10
+pontos = 0
 arte = ExtResource("1_l21yw")
-tipo_sala = 5
 comportamento = SubResource("Resource_l21yw")

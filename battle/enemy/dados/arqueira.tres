@@ -8,9 +8,11 @@
 script = ExtResource("2_i5cel")
 
 [resource]
+ato = 0
 script = ExtResource("3_rvhke")
 id = &"arqueira"
 nome = "Arqueira Grega"
 ataque = 6
+pontos = 2
 arte = ExtResource("1_386xh")
 comportamento = SubResource("Resource_386xh")

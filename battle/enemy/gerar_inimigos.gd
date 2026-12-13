@@ -120,6 +120,9 @@ func ao_agir(inimigo: Control, jogador: Control, ctx: Dictionary) -> bool:
 	},
 	{
 		"id": "berserker",
+		"ato": 2,
+		"pontos": 5,
+		"ato": 2,
 		"classe": "CompBerserker",
 		"corpo": """
 func atualizar_intencao(inimigo: Control, _ctx: Dictionary) -> void:
@@ -148,6 +151,9 @@ func ao_agir(inimigo: Control, jogador: Control, ctx: Dictionary) -> bool:
 	},
 	{
 		"id": "hidra",
+		"ato": 0,
+		"pontos": 0,
+		"ato": 0,
 		"classe": "CompHidra",
 		"corpo": """
 const CABECAS_INICIAIS := 3
@@ -207,6 +213,9 @@ func ao_agir(inimigo: Control, jogador: Control, ctx: Dictionary) -> bool:
 	},
 	{
 		"id": "demeter",
+		"ato": 1,
+		"pontos": 0,
+		"ato": 1,
 		"classe": "CompDemeter",
 		"corpo": """
 enum Estacao {
@@ -303,19 +312,21 @@ const INIMIGOS := [
 	#},
 	{
 		"id": "hoplita",
+		"pontos": 2,
+		"ato": 0,
 		"nome": "Hoplita",
 		"vida": 40,
 		"ataque": 4,
-		"sala": NoMapa.Tipo.FACIL,
 		"sprite": "hoplita.png",
 		"comp": "escudo"
 	},
 	{
 		"id": "arqueira",
+		"pontos": 2,
+		"ato": 0,
 		"nome": "Arqueira Grega",
 		"vida": 30,
 		"ataque": 6,
-		"sala": NoMapa.Tipo.FACIL,
 		"sprite": "arqueira.png",
 		"comp": ""
 	},
@@ -324,28 +335,31 @@ const INIMIGOS := [
 
 	{
 		"id": "sacerdote",
+		"pontos": 3,
+		"ato": 1,
 		"nome": "Sacerdote de Apolo",
 		"vida": 65,
 		"ataque": 5,
-		"sala": NoMapa.Tipo.MEDIO,
 		"sprite": "sacerdote.png",
 		"comp": "curandeiro"
 	},
 	{
 		"id": "minotauro",
+		"pontos": 4,
+		"ato": 1,
 		"nome": "Minotauro",
 		"vida": 100,
 		"ataque": 8,
-		"sala": NoMapa.Tipo.MEDIO,
 		"sprite": "minotauro.png",
 		"comp": "pesado"
 	},
 	{
 		"id": "medusa",
+		"pontos": 3,
+		"ato": 1,
 		"nome": "Medusa",
 		"vida": 75,
 		"ataque": 7,
-		"sala": NoMapa.Tipo.MEDIO,
 		"sprite": "medusa.png",
 		"comp": "regen"
 	},
@@ -354,10 +368,11 @@ const INIMIGOS := [
 
 	{
 		"id": "ciclope",
+		"pontos": 6,
+		"ato": 2,
 		"nome": "Ciclope",
 		"vida": 150,
 		"ataque": 12,
-		"sala": NoMapa.Tipo.DIFICIL,
 		"sprite": "ciclope.png",
 		"comp": "pesado"
 	},
@@ -366,7 +381,6 @@ const INIMIGOS := [
 		"nome": "Guerreiro Berserker",
 		"vida": 120,
 		"ataque": 7,
-		"sala": NoMapa.Tipo.DIFICIL,
 		"sprite": "berserker.png",
 		"comp": "berserker"
 	},
@@ -378,7 +392,6 @@ const INIMIGOS := [
 		"nome": "Hidra de Lerna",
 		"vida": 260,
 		"ataque": 6,
-		"sala": NoMapa.Tipo.BOSS,
 		"sprite": "hidra.png",
 		"comp": "hidra"
 	},
@@ -387,16 +400,17 @@ const INIMIGOS := [
 		"nome": "Deméter",
 		"vida": 340,
 		"ataque": 10,
-		"sala": NoMapa.Tipo.BOSS,
 		"sprite": "demeter.png",
 		"comp": "demeter"
 	},
 	{
 		"id": "guardiao_olimpo",
+		"ato": 2,
+		"pontos": 8,
+		"ato": 2,
 		"nome": "Guardião do Olimpo",
 		"vida": 300,
 		"ataque": 15,
-		"sala": NoMapa.Tipo.BOSS,
 		"sprite": "guardiao_olimpo.png",
 		"comp": "rapido"
 	}
@@ -435,7 +449,8 @@ func _run() -> void:
 		e.nome = d.nome
 		e.vida_max = d.vida
 		e.ataque = d.ataque
-		e.tipo_sala = d.sala
+		e.pontos = d.get("pontos", 1)
+		e.ato = d.get("ato", Run.Ato.ATO_1)
 		
 		var sprite_name := String(d.get("sprite", "")).strip_edges()
 		var path := sprite_name if sprite_name.begins_with("res://") else SPRITES_PATH.path_join(sprite_name)

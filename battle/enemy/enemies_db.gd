@@ -20,10 +20,10 @@ func _ready() -> void:
 func get_enemy(id: StringName) -> EnemyData:
 	return _todos.get(id)
 
-func por_tipo_sala(tipo: NoMapa.Tipo) -> Array[EnemyData]:
+func por_ato(ato: Run.Ato) -> Array[EnemyData]:
 	var lista: Array[EnemyData] = []
 	for e: EnemyData in _todos.values():
-		if e.tipo_sala == tipo:
+		if e.pontos > 0 and int(e.ato) <= int(ato):
 			lista.append(e)
 	return lista
 

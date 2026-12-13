@@ -35,7 +35,7 @@ var melhor_loop := 0   # recorde da sessão
 
 const ESCALA_POR_LOOP := 1.15
 
-const VIDA_BASE := 500
+const VIDA_BASE := 80
 
 var multiplicador_dano: float = 1.2
 var multiplicador_vida: float = 1.0
@@ -141,50 +141,6 @@ func equipar(j: JokerData) -> bool:
 	return true
 
 
-const PASTA_INIMIGOS := "res://battle/enemy/dados/"
-
-func obter_inimigos(tipo: NoMapa.Tipo) -> Array[EnemyData]:
-	var disponiveis: Array[EnemyData] = []
-
-	var dir := DirAccess.open(PASTA_INIMIGOS)
-	if dir == null:
-		push_error("Não foi possível abrir a pasta de inimigos.")
-		return disponiveis
-
-	dir.list_dir_begin()
-
-	var arquivo := dir.get_next()
-
-	while arquivo != "":
-		if not dir.current_is_dir() and arquivo.ends_with(".tres"):
-			var inimigo := load(PASTA_INIMIGOS + arquivo) as EnemyData
-
-			if inimigo != null and inimigo.tipo_sala == tipo:
-				disponiveis.append(inimigo)
-
-		arquivo = dir.get_next()
-
-	dir.list_dir_end()
-
-	return disponiveis
-
-func sortear_inimigos(tipo: NoMapa.Tipo) -> Array[EnemyData]:
-	var disponiveis := obter_inimigos(tipo)
-	var selecionados: Array[EnemyData] = []
-
-	var quantidade: int = PARAMS[tipo]["inimigos"]
-
-	if disponiveis.is_empty():
-		push_error("Nenhum inimigo cadastrado para este tipo de sala.")
-		return selecionados
-
-	disponiveis.shuffle()
-
-	for i in range(quantidade):
-		selecionados.append(disponiveis[i % disponiveis.size()])
-
-	return selecionados
-
 # --- Ganchos dos Jokers ---
 
 func _efeitos() -> Array:
@@ -285,6 +241,19 @@ const PASTA_JOKERS := "res://jokers/dados/"   # AJUSTE: pasta dos .tres de Joker
 
 var compras_vida := 0
 var compras_forca := 0
+var aumentos_reroll_loja := 0
+
+
+func preco_reroll_atual() -> int:
+	return PRECO_REROLL + aumentos_reroll_loja * 2
+
+
+func registrar_reroll() -> void:
+	aumentos_reroll_loja += 1
+
+
+func resetar_rerolls_loja() -> void:
+	aumentos_reroll_loja = 0
 
 
 func pagar(valor: int) -> bool:
@@ -381,7 +350,7 @@ func nova_run() -> void:
 	# Progresso da run
 	mapa.clear()
 	no_atual = 0
-	dinheiro = 200
+	dinheiro = 50
 	params_batalha = {}
 	tipo_batalha = NoMapa.Tipo.FACIL
 	loop = 0
@@ -404,6 +373,7 @@ func entrar_no(no: NoMapa) -> void:
 	no_atual = no.id
 	match no.tipo:
 		NoMapa.Tipo.LOJA:
+			resetar_rerolls_loja()
 			get_tree().change_scene_to_file(CENA_LOJA)
 		_:
 			tipo_batalha = no.tipo

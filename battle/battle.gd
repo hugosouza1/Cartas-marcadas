@@ -128,7 +128,7 @@ func _process(_delta: float) -> void:
 		else:
 			print("Mouse fora dos controles.")
 
-func _carregar_inimigos(tipo_sala: NoMapa.Tipo) -> Array[EnemyData]:
+func _carregar_inimigos() -> Array[EnemyData]:
 	var candidatos: Array[EnemyData] = []
 
 	var ato_atual := int(Run.ato_atual)
@@ -152,12 +152,10 @@ func _carregar_inimigos(tipo_sala: NoMapa.Tipo) -> Array[EnemyData]:
 			if dados != null:
 				var origem := int(dados.ato)
 
-				var ato_permitido := (
-					origem == ato_atual or
-					origem == ato_anterior
-				)
+				# Inimigos de qualquer ato anterior podem reaparecer.
+				var ato_permitido := origem <= ato_atual
 
-				if dados.tipo_sala == tipo_sala and ato_permitido:
+				if dados.pontos > 0 and ato_permitido:
 					candidatos.append(dados)
 
 		arquivo = dir.get_next()
@@ -180,7 +178,7 @@ func _instanciar_inimigos(p: Dictionary) -> void:
 		if chefe != null:
 			candidatos.append(chefe)
 	else:
-		candidatos = _carregar_inimigos(tipo_sala)
+		candidatos = _carregar_inimigos()
 
 	if candidatos.is_empty():
 		push_error("Nenhum inimigo cadastrado para a sala: %s" % tipo_sala)
@@ -205,12 +203,9 @@ func _instanciar_inimigos(p: Dictionary) -> void:
 		e.configurar_com_dados(escolhido)
 		_aplicar_recorte_tronco(e, 0.55)
 
-		# Escala conforme o ato de origem.
-		var diferenca_atos := int(Run.ato_atual) - int(escolhido.ato)
-		var multiplicador_ato := 1.0 + (0.5 * diferenca_atos)
-
-		# Combina a escala do ato com a escala do loop.
-		e.escalar(multiplicador_ato * Run.escala_inimigos())
+		# A força base vem do próprio inimigo e do custo em pontos.
+		# A escala de loop continua sendo aplicada separadamente.
+		e.escalar(Run.escala_inimigos())
 
 		e.morreu.connect(_ao_inimigo_morrer)
 
@@ -255,38 +250,27 @@ func _gerar_composicao(
 
 	var resultado: Array[EnemyData] = []
 	var ato_atual := int(Run.ato_atual)
-	var ato_anterior := _obter_ato_anterior()
-
-	var candidatos_atuais: Array[EnemyData] = []
-	var candidatos_anteriores: Array[EnemyData] = []
-
-	for inimigo in candidatos:
-		if inimigo.pontos <= 0:
-			continue
-
-		if int(inimigo.ato) == ato_atual:
-			candidatos_atuais.append(inimigo)
-		elif int(inimigo.ato) == ato_anterior:
-			candidatos_anteriores.append(inimigo)
+	candidatos = candidatos.filter(func(inimigo): return inimigo.pontos > 0)
 
 	# Prioriza um inimigo do ato atual.
-	var garantidos := candidatos_atuais
-
-	if garantidos.is_empty():
-		garantidos = candidatos_anteriores
-
-	if garantidos.is_empty():
-		push_error("Não existem inimigos disponíveis para garantir na composição.")
+	if candidatos.is_empty():
+		push_error("Não existem inimigos disponíveis para a composição.")
 		return resultado
 
-	# Garante pelo menos um inimigo.
-	var garantido: EnemyData = garantidos.pick_random()
+	# Só considera inimigos que caibam no orçamento da sala.
+	candidatos = candidatos.filter(func(inimigo): return inimigo.pontos <= orcamento)
+	if candidatos.is_empty():
+		push_warning("Nenhum inimigo cabe no orçamento de %d pontos." % orcamento)
+		return resultado
+
+	# Garante pelo menos um inimigo, favorecendo o ato atual.
+	var garantido := _sortear_inimigo_ponderado(candidatos, ato_atual)
 	resultado.append(garantido)
 
-	var pontos_restantes := maxi(orcamento - garantido.pontos, 0)
+	var pontos_restantes := orcamento - garantido.pontos
 
 	# Permite repetir inimigos enquanto houver orçamento.
-	while pontos_restantes > 0:
+	while pontos_restantes > 0 and resultado.size() < EnemyContainer.MAX_INIMIGOS:
 		var possiveis: Array[EnemyData] = []
 
 		for inimigo in candidatos:
@@ -296,7 +280,7 @@ func _gerar_composicao(
 		if possiveis.is_empty():
 			break
 
-		var escolhido: EnemyData = possiveis.pick_random()
+		var escolhido := _sortear_inimigo_ponderado(possiveis, ato_atual)
 
 		resultado.append(escolhido)
 		pontos_restantes -= escolhido.pontos
@@ -309,15 +293,37 @@ func _gerar_composicao(
 
 	return resultado
 
-func _obter_ato_anterior() -> int:
-	match Run.ato_atual:
-		Run.Ato.ATO_2:
-			return Run.Ato.ATO_1
-		Run.Ato.ATO_3:
-			return Run.Ato.ATO_2
-		_:
-			return -1
-			
+# Peso 6 para o ato atual, 2 para o anterior e 1 para atos ainda mais antigos.
+# Assim, inimigos antigos continuam aparecendo, mas são menos frequentes.
+func _sortear_inimigo_ponderado(
+	candidatos: Array[EnemyData],
+	ato_atual: int
+) -> EnemyData:
+	var peso_total := 0
+
+	for inimigo in candidatos:
+		var diferenca := ato_atual - int(inimigo.ato)
+		peso_total += _peso_inimigo(diferenca)
+
+	var sorteio := randi_range(1, peso_total)
+
+	for inimigo in candidatos:
+		var diferenca := ato_atual - int(inimigo.ato)
+		sorteio -= _peso_inimigo(diferenca)
+		if sorteio <= 0:
+			return inimigo
+
+	return candidatos.back()
+
+
+func _peso_inimigo(diferenca_atos: int) -> int:
+	if diferenca_atos <= 0:
+		return 6
+	if diferenca_atos == 1:
+		return 2
+	return 1
+
+
 func _carregar_chefe_do_ato() -> EnemyData:
 	var caminho: String
 

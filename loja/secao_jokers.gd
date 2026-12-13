@@ -195,7 +195,7 @@ func _garantir_estrutura() -> void:
 
 
 func _custo_reroll() -> int:
-	return 0 if _rerolls_usados < Run.rerolls_gratis() else Run.PRECO_REROLL
+	return 0 if _rerolls_usados < Run.rerolls_gratis() else Run.preco_reroll_atual()
 
 
 func _comprar(o: Dictionary) -> void:
@@ -210,5 +210,6 @@ func _reroll() -> void:
 	if not Run.pagar(_custo_reroll()):
 		return
 	_rerolls_usados += 1
+	Run.registrar_reroll()
 	_sortear()
 	mudou.emit()

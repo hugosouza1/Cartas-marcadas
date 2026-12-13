@@ -8,11 +8,12 @@
 script = ExtResource("2_jr1m7")
 
 [resource]
+ato = 0
 script = ExtResource("3_p1lba")
 id = &"hidra"
 nome = "Hidra de Lerna"
 vida_max = 260
 ataque = 6
+pontos = 0
 arte = ExtResource("1_507al")
-tipo_sala = 5
 comportamento = SubResource("Resource_507al")

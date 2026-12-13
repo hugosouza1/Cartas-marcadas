@@ -214,9 +214,9 @@ alignment = 1
 [node name="BotoesSort" type="HBoxContainer" parent="GameContainer" unique_id=2058578113]
 custom_minimum_size = Vector2(0, 50)
 layout_mode = 0
-offset_left = -120.0
+offset_left = 24.0
 offset_top = 800.0
-offset_right = 1279.0
+offset_right = 1164.0
 offset_bottom = 850.0
 size_flags_vertical = 10
 size_flags_stretch_ratio = 0.25

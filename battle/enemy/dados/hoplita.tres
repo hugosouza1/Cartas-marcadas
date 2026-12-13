@@ -8,10 +8,12 @@
 script = ExtResource("2_nfp5e")
 
 [resource]
+ato = 0
 script = ExtResource("3_5mvmi")
 id = &"hoplita"
 nome = "Hoplita"
 vida_max = 40
 ataque = 4
+pontos = 2
 arte = ExtResource("1_rjwbr")
 comportamento = SubResource("Resource_rjwbr")

@@ -8,11 +8,12 @@
 script = ExtResource("2_hqegt")
 
 [resource]
+ato = 2
 script = ExtResource("3_nk6vo")
 id = &"ciclope"
 nome = "Ciclope"
 vida_max = 150
 ataque = 12
+pontos = 6
 arte = ExtResource("1_3wec0")
-tipo_sala = 3
 comportamento = SubResource("Resource_3wec0")
